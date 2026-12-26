@@ -244,12 +244,12 @@ export const subscriptionPlans: SubscriptionPlan[] = [
     name: "Standard",
     audience: "job-seeker",
     description:
-      "Expanded job applications and public portfolio visibility for healthcare professionals.",
-    price: 799,
-    durationMonths: 3,
+      "Two-month healthcare job search access with portfolio listing and direct messaging.",
+    price: 0,
+    durationMonths: 2,
     currency: "INR",
     features: [
-      "3-month membership duration",
+      "2-month membership duration",
       "Up to 40 job applications",
       "Public portfolio directory listing",
       "Direct messaging & chat access",
@@ -263,12 +263,12 @@ export const subscriptionPlans: SubscriptionPlan[] = [
     name: "Premium",
     audience: "job-seeker",
     description:
-      "Unlimited job applications, portfolio showcase, and featured professional profile.",
-    price: 2499,
-    durationMonths: 12,
+      "Three-month membership with unlimited job applications, portfolio showcase, and featured profile.",
+    price: 0,
+    durationMonths: 3,
     currency: "INR",
     features: [
-      "12-month membership duration",
+      "3-month membership duration",
       "Unlimited job applications",
       "Featured professional profile placement",
       "Public portfolio directory listing",
@@ -282,7 +282,7 @@ export const subscriptionPlans: SubscriptionPlan[] = [
     name: "Starter",
     audience: "employer",
     description:
-      "Essential healthcare hiring access for clinics and smaller facilities.",
+      "Essential 1-month healthcare hiring access for clinics and smaller facilities.",
     price: 1999,
     durationMonths: 1,
     currency: "INR",
@@ -300,12 +300,12 @@ export const subscriptionPlans: SubscriptionPlan[] = [
     name: "Business",
     audience: "employer",
     description:
-      "Multi-month hiring with talent search and direct candidate messaging.",
-    price: 4999,
-    durationMonths: 3,
+      "Two-month hiring plan with talent search and direct candidate messaging.",
+    price: 0,
+    durationMonths: 2,
     currency: "INR",
     features: [
-      "3-month membership duration",
+      "2-month membership duration",
       "Up to 15 job postings",
       "Talent search directory access",
       "Direct messaging & chat access",
@@ -319,12 +319,12 @@ export const subscriptionPlans: SubscriptionPlan[] = [
     name: "Enterprise",
     audience: "employer",
     description:
-      "Full-year unlimited hiring with featured jobs and talent discovery.",
-    price: 14999,
-    durationMonths: 12,
+      "Three-month unlimited hiring with featured jobs and talent discovery.",
+    price: 0,
+    durationMonths: 3,
     currency: "INR",
     features: [
-      "12-month membership duration",
+      "3-month membership duration",
       "Unlimited job postings",
       "Featured job listings access",
       "Talent search directory access",
@@ -338,7 +338,7 @@ export const subscriptionPlans: SubscriptionPlan[] = [
 export const jobSeekerComparison = [
   {
     feature: "Duration",
-    values: ["1 Month", "3 Months", "12 Months"],
+    values: ["1 Month", "2 Months", "3 Months"],
   },
   {
     feature: "Job Application Allowance",
@@ -365,7 +365,7 @@ export const jobSeekerComparison = [
 export const employerComparison = [
   {
     feature: "Duration",
-    values: ["1 Month", "3 Months", "12 Months"],
+    values: ["1 Month", "2 Months", "3 Months"],
   },
   {
     feature: "Job Posting Allowance",
@@ -402,7 +402,7 @@ export const pricingFAQs = [
   {
     question: "How do plan durations and renewals work?",
     answer:
-      "Each plan has its own validity period (such as 1, 3, or 12 months). Early renewals of your active plan start automatically after your current subscription expires.",
+      "New membership plans are offered in 1-month, 2-month, and 3-month durations. Early renewals of your active plan start automatically after your current subscription expires.",
   },
   {
     question: "Do existing subscribers lose benefits if a plan changes later?",

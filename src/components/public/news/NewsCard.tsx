@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
-import SafeImage from "@/components/common/SafeImage";
+import { useState } from "react";
+import NewsMediaViewer from "@/components/public/news/NewsMediaViewer";
 
 import {
   ArrowRight,
@@ -12,6 +15,9 @@ import {
   BookOpen,
   Eye,
   Pin,
+  Play,
+  Share2,
+  Check,
 } from "lucide-react";
 
 import type { NewsArticle } from "@/types/news";
@@ -89,6 +95,25 @@ export default function NewsCard({
   };
 
   const Icon = category.icon;
+  const [copied, setCopied] = useState(false);
+  const isVideo = (article.mediaType || "").toUpperCase() === "VIDEO" && Boolean(article.videoUrl);
+
+  async function handleShare(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    const url = `${window.location.origin}/news/${article.slug}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: article.title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // ignore cancel
+    }
+  }
 
   const parsedDate = article.publishedAt
     ? new Date(article.publishedAt)
@@ -106,42 +131,36 @@ export default function NewsCard({
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-950/5">
 
-      {/* Article Cover Image */}
+      {/* Article Cover / Carousel / Video */}
 
-      <Link
-        href={`/news/${article.slug}`}
+      <div
         className={`relative flex h-52 items-center justify-center overflow-hidden ${category.color}`}
       >
-
-        {article.coverImage ? (
-          <SafeImage
-            src={article.coverImage}
-            alt={article.title}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-            fallback={<Icon size={72} strokeWidth={1.2} />}
-          />
-        ) : (
-          <Icon size={72} strokeWidth={1.2} />
-        )}
+        <NewsMediaViewer
+          title={article.title}
+          mediaType={article.mediaType}
+          coverImage={article.coverImage}
+          mediaItems={article.mediaItems}
+          videoUrl={article.videoUrl}
+          videoThumbnailUrl={article.videoThumbnailUrl}
+          videoDurationSeconds={article.videoDurationSeconds}
+          variant="card"
+          fallback={<Icon size={72} strokeWidth={1.2} />}
+        />
 
         {/* Category */}
 
-        <span className="absolute left-4 top-4 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-brand-dark shadow-sm">
-
+        <span className="pointer-events-none absolute left-4 top-4 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-brand-dark shadow-sm">
           {category.label}
-
         </span>
 
         {article.isPinned && (
-          <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-900 shadow-sm">
+          <span className="pointer-events-none absolute right-4 top-4 inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-900 shadow-sm">
             <Pin size={12} />
             Pinned
           </span>
         )}
-
-      </Link>
+      </div>
 
       {/* Article Content */}
 
@@ -222,28 +241,39 @@ export default function NewsCard({
 
         </div>
 
-        {/* Read Article */}
+        {/* Read Article / Watch Video + Share */}
 
         <div className="mt-auto pt-6">
-
-          <div className="border-t border-slate-100 pt-4">
-
+          <div className="flex items-center justify-between border-t border-slate-100 pt-4">
             <Link
               href={`/news/${article.slug}`}
-              className="flex items-center justify-between text-sm font-semibold text-brand-primary transition-colors hover:text-brand-secondary"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-primary transition-colors hover:text-brand-secondary"
             >
-
-              Read Article
-
-              <ArrowRight
-                size={18}
-                className="transition-transform duration-300 group-hover:translate-x-1"
-              />
-
+              {isVideo ? (
+                <>
+                  <Play size={15} />
+                  Watch Video
+                </>
+              ) : (
+                <>
+                  Read More
+                  <ArrowRight
+                    size={17}
+                    className="transition-transform duration-300 group-hover:translate-x-1"
+                  />
+                </>
+              )}
             </Link>
 
+            <button
+              type="button"
+              onClick={handleShare}
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-dark"
+            >
+              {copied ? <Check size={14} className="text-emerald-600" /> : <Share2 size={14} />}
+              {copied ? "Copied" : "Share"}
+            </button>
           </div>
-
         </div>
 
       </div>

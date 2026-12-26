@@ -52,30 +52,42 @@ export const memberNewsService = {
     summary: string;
     content: string;
     submitNow: boolean;
+    mediaType?: "IMAGE" | "CAROUSEL" | "VIDEO";
     coverImageFile?: File | null;
+    carouselFiles?: File[];
+    mediaItems?: Array<{ url: string; caption?: string | null; order?: number }>;
+    videoFile?: File | null;
+    videoThumbnailFile?: File | null;
+    videoDurationSeconds?: number | null;
   }) {
+    const formData = new FormData();
+    formData.append("title", payload.title);
+    formData.append("category", payload.category);
+    formData.append("summary", payload.summary);
+    formData.append("content", payload.content);
+    formData.append("submitNow", String(payload.submitNow));
+    formData.append("mediaType", payload.mediaType || "IMAGE");
     if (payload.coverImageFile) {
-      const formData = new FormData();
-      formData.append("title", payload.title);
-      formData.append("category", payload.category);
-      formData.append("summary", payload.summary);
-      formData.append("content", payload.content);
-      formData.append("submitNow", String(payload.submitNow));
       formData.append("coverImage", payload.coverImageFile);
-      return apiRequest<NewsSubmission>("/news/submissions", {
-        method: "POST",
-        body: formData,
-      });
+    }
+    if (payload.mediaItems?.length) {
+      formData.append("mediaItems", JSON.stringify(payload.mediaItems));
+    }
+    for (const file of payload.carouselFiles ?? []) {
+      formData.append("carouselImages", file);
+    }
+    if (payload.videoFile) {
+      formData.append("video", payload.videoFile);
+    }
+    if (payload.videoThumbnailFile) {
+      formData.append("videoThumbnail", payload.videoThumbnailFile);
+    }
+    if (payload.videoDurationSeconds) {
+      formData.append("videoDurationSeconds", String(payload.videoDurationSeconds));
     }
     return apiRequest<NewsSubmission>("/news/submissions", {
       method: "POST",
-      body: JSON.stringify({
-        title: payload.title,
-        category: payload.category,
-        summary: payload.summary,
-        content: payload.content,
-        submitNow: payload.submitNow,
-      }),
+      body: formData,
     });
   },
 
@@ -87,36 +99,39 @@ export const memberNewsService = {
       summary?: string;
       content?: string;
       submitNow?: boolean;
+      mediaType?: "IMAGE" | "CAROUSEL" | "VIDEO";
       coverImageFile?: File | null;
+      carouselFiles?: File[];
+      mediaItems?: Array<{ url: string; caption?: string | null; order?: number }>;
+      videoFile?: File | null;
+      videoThumbnailFile?: File | null;
+      videoDurationSeconds?: number | null;
     }
   ) {
-    if (payload.coverImageFile) {
-      const formData = new FormData();
-      if (payload.title !== undefined) formData.append("title", payload.title);
-      if (payload.category !== undefined) formData.append("category", payload.category);
-      if (payload.summary !== undefined) formData.append("summary", payload.summary);
-      if (payload.content !== undefined) formData.append("content", payload.content);
-      if (payload.submitNow !== undefined) formData.append("submitNow", String(payload.submitNow));
-      formData.append("coverImage", payload.coverImageFile);
-      return apiRequest<NewsSubmission>(
-        `/news/submissions/${encodeURIComponent(articleId)}`,
-        {
-          method: "PATCH",
-          body: formData,
-        }
-      );
+    const formData = new FormData();
+    if (payload.title !== undefined) formData.append("title", payload.title);
+    if (payload.category !== undefined) formData.append("category", payload.category);
+    if (payload.summary !== undefined) formData.append("summary", payload.summary);
+    if (payload.content !== undefined) formData.append("content", payload.content);
+    if (payload.submitNow !== undefined) formData.append("submitNow", String(payload.submitNow));
+    if (payload.mediaType !== undefined) formData.append("mediaType", payload.mediaType);
+    if (payload.coverImageFile) formData.append("coverImage", payload.coverImageFile);
+    if (payload.mediaItems !== undefined) {
+      formData.append("mediaItems", JSON.stringify(payload.mediaItems));
+    }
+    for (const file of payload.carouselFiles ?? []) {
+      formData.append("carouselImages", file);
+    }
+    if (payload.videoFile) formData.append("video", payload.videoFile);
+    if (payload.videoThumbnailFile) formData.append("videoThumbnail", payload.videoThumbnailFile);
+    if (payload.videoDurationSeconds) {
+      formData.append("videoDurationSeconds", String(payload.videoDurationSeconds));
     }
     return apiRequest<NewsSubmission>(
       `/news/submissions/${encodeURIComponent(articleId)}`,
       {
         method: "PATCH",
-        body: JSON.stringify({
-          title: payload.title,
-          category: payload.category,
-          summary: payload.summary,
-          content: payload.content,
-          submitNow: payload.submitNow,
-        }),
+        body: formData,
       }
     );
   },

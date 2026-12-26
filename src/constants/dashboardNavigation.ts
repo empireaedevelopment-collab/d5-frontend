@@ -29,6 +29,7 @@ import {
   History,
   MessageSquareMore,
   FolderCog,
+  Gift,
 } from "lucide-react";
 
 import type { DashboardNavGroup } from "@/types/dashboard";
@@ -116,6 +117,11 @@ export const jobSeekerNavigation: DashboardNavGroup[] = [
         label: "Membership",
         href: "/job-seeker/membership",
         icon: CreditCard,
+      },
+      {
+        label: "Refer & Earn",
+        href: "/job-seeker/referrals",
+        icon: Gift,
       },
       {
         label: "Settings",
@@ -226,6 +232,11 @@ export const employerNavigation: DashboardNavGroup[] = [
         icon: CreditCard,
       },
       {
+        label: "Refer & Earn",
+        href: "/employer/referrals",
+        icon: Gift,
+      },
+      {
         label: "Organization Verification",
         href: "/employer/verification",
         icon: ShieldCheck,
@@ -332,6 +343,11 @@ export const adminNavigation: DashboardNavGroup[] = [
         label: "Payments",
         href: "/admin/payments",
         icon: Receipt,
+      },
+      {
+        label: "Refer & Earn",
+        href: "/admin/referrals",
+        icon: Gift,
       },
       {
         label: "Reports & Analytics",

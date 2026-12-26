@@ -13,7 +13,8 @@ import {
   X,
 } from "lucide-react";
 import { adminService } from "@/services/adminService";
-import { MEMBER_NEWS_CATEGORIES } from "@/types/news";
+import { MEMBER_NEWS_CATEGORIES, type NewsMediaItem } from "@/types/news";
+import NewsMediaViewer from "@/components/public/news/NewsMediaViewer";
 
 const inputClass =
   "mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500";
@@ -380,8 +381,41 @@ export default function AdminNewsPage() {
               </button>
             </div>
             <p className="text-xs text-slate-500">
-              {String(previewArt.category)} · By {String(previewArt.author)}
+              {String(previewArt.category)} · By {String(previewArt.author)} · Format:{" "}
+              {String(previewArt.mediaType || "IMAGE")}
             </p>
+            {(previewArt.coverImage ||
+              previewArt.videoUrl ||
+              (Array.isArray(previewArt.mediaItems) && previewArt.mediaItems.length > 0)) && (
+              <div className="relative h-64 w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                <NewsMediaViewer
+                  title={String(previewArt.title)}
+                  mediaType={String(previewArt.mediaType || "IMAGE")}
+                  coverImage={
+                    previewArt.coverImage ? String(previewArt.coverImage) : undefined
+                  }
+                  mediaItems={
+                    Array.isArray(previewArt.mediaItems)
+                      ? (previewArt.mediaItems as NewsMediaItem[])
+                      : undefined
+                  }
+                  videoUrl={
+                    previewArt.videoUrl ? String(previewArt.videoUrl) : undefined
+                  }
+                  videoThumbnailUrl={
+                    previewArt.videoThumbnailUrl
+                      ? String(previewArt.videoThumbnailUrl)
+                      : undefined
+                  }
+                  videoDurationSeconds={
+                    typeof previewArt.videoDurationSeconds === "number"
+                      ? previewArt.videoDurationSeconds
+                      : undefined
+                  }
+                  variant="detail"
+                />
+              </div>
+            )}
             <p className="text-sm font-medium text-slate-700">
               {String(previewArt.excerpt)}
             </p>

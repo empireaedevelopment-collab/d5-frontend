@@ -315,30 +315,20 @@ export default function ResumeManager() {
 
       {/* Banner */}
 
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#064e3b] to-[#047857] p-7 text-white sm:p-9">
-
-        <FileText
-          size={220}
-          strokeWidth={0.8}
-          className="pointer-events-none absolute -bottom-12 -right-6 text-white/10"
-        />
-
-        <div className="relative max-w-xl">
-
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15">
-            <FileText size={25} />
+      <section className="rounded-2xl border border-brand-border bg-brand-light p-5 sm:p-6">
+        <div className="flex items-start gap-4 max-w-2xl">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-lavender text-brand-primary">
+            <FileText size={22} />
           </div>
-
-          <h2 className="mt-5 text-2xl font-semibold sm:text-3xl">
-            Your experience. Your next opportunity.
-          </h2>
-
-          <p className="mt-3 text-sm leading-7 text-emerald-100">
-            Showcase your healthcare experience,
-            qualifications and professional achievements
-            with an updated resume.
-          </p>
-
+          <div>
+            <h2 className="text-lg font-bold text-brand-primary sm:text-xl">
+              Your experience. Your next opportunity.
+            </h2>
+            <p className="mt-1 text-sm leading-6 text-brand-dark">
+              Showcase your healthcare experience, qualifications, and
+              professional achievements with an updated resume.
+            </p>
+          </div>
         </div>
       </section>
 

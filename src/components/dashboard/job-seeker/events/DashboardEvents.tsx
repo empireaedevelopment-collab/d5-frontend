@@ -440,38 +440,30 @@ export default function DashboardEvents() {
 
       {/* Hero Banner */}
 
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#064e3b] to-[#047857] p-7 text-white sm:p-9">
-
-        <GraduationCap
-          size={250}
-          strokeWidth={0.8}
-          className="pointer-events-none absolute -bottom-10 -right-5 text-white/10"
-        />
-
-        <div className="relative max-w-2xl">
-
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15">
-            <GraduationCap size={26} />
+      <section className="rounded-2xl border border-brand-border bg-brand-light p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-4 max-w-2xl">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-lavender text-brand-primary">
+              <GraduationCap size={22} />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-brand-primary sm:text-xl">
+                Invest in your professional growth
+              </h2>
+              <p className="mt-1 text-sm leading-6 text-brand-dark">
+                Discover healthcare conferences, workshops, webinars, and
+                professional training programmes.
+              </p>
+            </div>
           </div>
-
-          <h2 className="mt-5 text-2xl font-semibold sm:text-3xl">
-            Invest in your professional growth
-          </h2>
-
-          <p className="mt-3 text-sm leading-7 text-emerald-100">
-            Discover healthcare conferences, workshops,
-            webinars and professional training programmes
-            designed to strengthen your skills and advance
-            your career.
-          </p>
 
           <button
             type="button"
             onClick={() => changeTab("DISCOVER")}
-            className="mt-6 flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-brand-primary"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-indigo"
           >
             Explore Events
-            <ArrowRight size={18} />
+            <ArrowRight size={16} />
           </button>
 
         </div>

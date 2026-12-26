@@ -44,7 +44,6 @@ function formatPrice(
 
 function formatDuration(months: number) {
   if (months === 1) return "1 month";
-  if (months === 12) return "12 months";
   return `${months} months`;
 }
 
@@ -66,7 +65,9 @@ export default function PricingPlans() {
       .listPlans()
       .then((rows) => {
         if (!active) return;
-        const mapped: SubscriptionPlan[] = rows.map((p) => {
+        const mapped: SubscriptionPlan[] = rows
+          .filter((p) => [1, 2, 3].includes(Number(p.durationMonths ?? 1)))
+          .map((p) => {
           const code = String(p.code || "");
           const meta = fallbackPlansMeta.find((item) => item.id === code);
           const resolvedPrice = Number(p.price ?? p.monthlyPrice ?? 0);
@@ -150,15 +151,15 @@ export default function PricingPlans() {
   const comparison = buildComparisonRows(audience, plans);
 
   return (
-    <div className="bg-[#f7f9f6]">
+    <div className="bg-brand-background">
 
       {/* Pricing Hero */}
 
-      <section className="border-b border-emerald-900/10 bg-[#f7f9f6]">
+      <section className="border-b border-brand-border bg-brand-light">
 
         <div className="mx-auto max-w-5xl px-5 py-14 text-center sm:px-8 lg:py-20">
 
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-xs font-semibold tracking-wider text-brand-primary">
+          <div className="inline-flex items-center gap-2 rounded-full border border-brand-border bg-white px-4 py-2 text-xs font-semibold tracking-wider text-brand-primary">
 
             <BadgeCheck size={16} />
 

@@ -17,7 +17,7 @@ export default function PageHeader({
   breadcrumb,
 }: PageHeaderProps) {
   return (
-    <section className="border-b border-emerald-900/10 bg-[#f7f9f6]">
+    <section className="border-b border-brand-border bg-brand-light">
       <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:py-16">
         <nav
           aria-label="Breadcrumb"

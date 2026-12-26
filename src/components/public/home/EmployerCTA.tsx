@@ -42,7 +42,7 @@ export default function EmployerCTA() {
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
 
-        <div className="rounded-3xl bg-[#064e3b] px-6 py-12 sm:px-10 lg:px-14 lg:py-16">
+        <div className="rounded-3xl bg-brand-primary px-6 py-12 sm:px-10 lg:px-14 lg:py-16">
           {/* Main Content */}
 
           <div className="grid items-center gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
@@ -51,7 +51,7 @@ export default function EmployerCTA() {
 
             <div>
 
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold tracking-wide text-emerald-100">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold tracking-wide text-brand-accent">
 
                 <Building2 size={16} />
 

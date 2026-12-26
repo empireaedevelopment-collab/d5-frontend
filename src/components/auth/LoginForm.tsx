@@ -309,7 +309,7 @@ export default function LoginForm({
         <div className="flex justify-end">
           <Link
             href="/forgot-password"
-            className="text-sm font-medium text-emerald-700 hover:underline"
+            className="text-sm font-medium text-brand-primary hover:underline"
           >
             Forgot password?
           </Link>
@@ -320,7 +320,7 @@ export default function LoginForm({
         <button
           type="submit"
           disabled={loading}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-emerald-800 text-sm font-semibold text-white transition hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-primary text-sm font-semibold text-white transition hover:bg-brand-indigo disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? (
             <>

@@ -57,7 +57,7 @@ export default function DashboardShell({
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-[#f6f8f7]">
+    <div className="min-h-screen bg-brand-background">
       <DashboardSidebar
         navigation={navigation}
         dashboardPath={dashboardPath}

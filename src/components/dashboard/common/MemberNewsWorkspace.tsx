@@ -3,11 +3,14 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
+  ArrowLeft,
+  ArrowRight,
   Bookmark,
   CheckCircle2,
   Edit3,
   Eye,
   FileText,
+  Images,
   Image as ImageIcon,
   Loader2,
   Newspaper,
@@ -16,6 +19,8 @@ import {
   Search,
   Send,
   Share2,
+  Trash2,
+  Video,
   AlertCircle,
 } from "lucide-react";
 
@@ -23,8 +28,15 @@ import { memberNewsService } from "@/services/memberNewsService";
 import {
   MEMBER_NEWS_CATEGORIES,
   type NewsArticle,
+  type NewsMediaItem,
+  type NewsMediaType,
   type NewsSubmission,
 } from "@/types/news";
+
+const MAX_NEWS_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_NEWS_VIDEO_BYTES = 30 * 1024 * 1024;
+const MAX_NEWS_VIDEO_SECONDS = 120;
+const MAX_CAROUSEL_IMAGES = 10;
 
 type Tab = "FEED" | "BOOKMARKS" | "SUBMISSIONS";
 
@@ -49,7 +61,17 @@ export default function MemberNewsWorkspace() {
   const [subCategory, setSubCategory] = useState<string>(MEMBER_NEWS_CATEGORIES[0]);
   const [summary, setSummary] = useState("");
   const [content, setContent] = useState("");
+  const [mediaType, setMediaType] = useState<NewsMediaType>("IMAGE");
   const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
+  const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
+  const [existingMediaItems, setExistingMediaItems] = useState<NewsMediaItem[]>([]);
+  const [carouselEntries, setCarouselEntries] = useState<
+    Array<{ id: string; file: File; previewUrl: string }>
+  >([]);
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [videoPreviewUrl, setVideoPreviewUrl] = useState<string | null>(null);
+  const [videoDurationSeconds, setVideoDurationSeconds] = useState<number | null>(null);
+  const [videoThumbnailFile, setVideoThumbnailFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
 
   const loadFeed = useCallback(async () => {
@@ -122,7 +144,15 @@ export default function MemberNewsWorkspace() {
     setSubCategory(MEMBER_NEWS_CATEGORIES[0]);
     setSummary("");
     setContent("");
+    setMediaType("IMAGE");
     setCoverImageFile(null);
+    setCoverPreviewUrl(null);
+    setExistingMediaItems([]);
+    setCarouselEntries([]);
+    setVideoFile(null);
+    setVideoPreviewUrl(null);
+    setVideoDurationSeconds(null);
+    setVideoThumbnailFile(null);
   }
 
   function startEdit(item: NewsSubmission) {
@@ -131,34 +161,166 @@ export default function MemberNewsWorkspace() {
     setSubCategory(item.category);
     setSummary(item.excerpt);
     setContent(item.content);
+    setMediaType((item.mediaType as NewsMediaType) || "IMAGE");
     setCoverImageFile(null);
+    setCoverPreviewUrl(item.coverImage ?? null);
+    setExistingMediaItems(Array.isArray(item.mediaItems) ? item.mediaItems : []);
+    setCarouselEntries([]);
+    setVideoFile(null);
+    setVideoPreviewUrl(item.videoUrl ?? null);
+    setVideoDurationSeconds(item.videoDurationSeconds ?? null);
+    setVideoThumbnailFile(null);
     setTab("SUBMISSIONS");
+  }
+
+  function handleCoverSelect(file: File | null) {
+    if (!file) {
+      setCoverImageFile(null);
+      return;
+    }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Cover image must be JPG, PNG, or WebP.");
+      return;
+    }
+    if (file.size > MAX_NEWS_IMAGE_BYTES) {
+      setError("Cover image must not exceed 5 MB.");
+      return;
+    }
+    setError("");
+    setCoverImageFile(file);
+    setCoverPreviewUrl(URL.createObjectURL(file));
+  }
+
+  function handleCarouselFilesSelect(fileList: FileList | null) {
+    if (!fileList?.length) return;
+    setError("");
+    const incoming = Array.from(fileList);
+    const totalCount =
+      existingMediaItems.length + carouselEntries.length + incoming.length;
+    if (totalCount > MAX_CAROUSEL_IMAGES) {
+      setError(`Maximum ${MAX_CAROUSEL_IMAGES} carousel images are allowed.`);
+      return;
+    }
+    const valid: Array<{ id: string; file: File; previewUrl: string }> = [];
+    for (const file of incoming) {
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        setError("All carousel images must be JPG, PNG, or WebP.");
+        return;
+      }
+      if (file.size > MAX_NEWS_IMAGE_BYTES) {
+        setError(`"${file.name}" exceeds the 5 MB image limit.`);
+        return;
+      }
+      valid.push({
+        id: `${file.name}-${Date.now()}-${Math.random()}`,
+        file,
+        previewUrl: URL.createObjectURL(file),
+      });
+    }
+    setCarouselEntries((prev) => [...prev, ...valid]);
+  }
+
+  function moveExistingSlide(index: number, direction: -1 | 1) {
+    const target = index + direction;
+    if (target < 0 || target >= existingMediaItems.length) return;
+    setExistingMediaItems((prev) => {
+      const next = [...prev];
+      const [item] = next.splice(index, 1);
+      next.splice(target, 0, item);
+      return next.map((s, idx) => ({ ...s, order: idx }));
+    });
+  }
+
+  function moveNewSlide(index: number, direction: -1 | 1) {
+    const target = index + direction;
+    if (target < 0 || target >= carouselEntries.length) return;
+    setCarouselEntries((prev) => {
+      const next = [...prev];
+      const [item] = next.splice(index, 1);
+      next.splice(target, 0, item);
+      return next;
+    });
+  }
+
+  function handleVideoSelect(file: File | null) {
+    if (!file) {
+      setVideoFile(null);
+      return;
+    }
+    if (!["video/mp4", "video/webm", "video/quicktime"].includes(file.type)) {
+      setError("Video must be MP4, WebM, or MOV.");
+      return;
+    }
+    if (file.size > MAX_NEWS_VIDEO_BYTES) {
+      setError("Video must not exceed 30 MB.");
+      return;
+    }
+    setError("");
+    const url = URL.createObjectURL(file);
+    const probe = document.createElement("video");
+    probe.preload = "metadata";
+    probe.onloadedmetadata = () => {
+      const dur = Math.round(probe.duration || 0);
+      if (dur > MAX_NEWS_VIDEO_SECONDS) {
+        URL.revokeObjectURL(url);
+        setError(`Video duration (${dur}s) exceeds the ${MAX_NEWS_VIDEO_SECONDS}s limit.`);
+        return;
+      }
+      setVideoFile(file);
+      setVideoPreviewUrl(url);
+      setVideoDurationSeconds(dur || null);
+    };
+    probe.onerror = () => {
+      setVideoFile(file);
+      setVideoPreviewUrl(url);
+    };
+    probe.src = url;
   }
 
   async function saveArticle(e: FormEvent, submitNow: boolean) {
     e.preventDefault();
     setError("");
     setFeedback("");
+
+    if (
+      mediaType === "CAROUSEL" &&
+      existingMediaItems.length + carouselEntries.length < 2
+    ) {
+      setError("Please add at least 2 images for an Image Carousel post.");
+      return;
+    }
+    if (mediaType === "VIDEO" && !videoFile && !videoPreviewUrl) {
+      setError("Please upload a short video for a Video post.");
+      return;
+    }
+
     setSaving(true);
     try {
+      const payload = {
+        title: title.trim(),
+        category: subCategory,
+        summary: summary.trim(),
+        content: content.trim(),
+        submitNow,
+        mediaType,
+        coverImageFile,
+        mediaItems:
+          mediaType === "CAROUSEL"
+            ? existingMediaItems.map((item, idx) => ({ ...item, order: idx }))
+            : undefined,
+        carouselFiles:
+          mediaType === "CAROUSEL"
+            ? carouselEntries.map((entry) => entry.file)
+            : undefined,
+        videoFile: mediaType === "VIDEO" ? videoFile : null,
+        videoThumbnailFile: mediaType === "VIDEO" ? videoThumbnailFile : null,
+        videoDurationSeconds:
+          mediaType === "VIDEO" ? videoDurationSeconds : null,
+      };
       if (editingId) {
-        await memberNewsService.updateSubmission(editingId, {
-          title: title.trim(),
-          category: subCategory,
-          summary: summary.trim(),
-          content: content.trim(),
-          submitNow,
-          coverImageFile,
-        });
+        await memberNewsService.updateSubmission(editingId, payload);
       } else {
-        await memberNewsService.createSubmission({
-          title: title.trim(),
-          category: subCategory,
-          summary: summary.trim(),
-          content: content.trim(),
-          submitNow,
-          coverImageFile,
-        });
+        await memberNewsService.createSubmission(payload);
       }
       resetForm();
       await loadSubmissions();
@@ -516,40 +678,260 @@ export default function MemberNewsWorkspace() {
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
-                <ImageIcon size={15} className="text-brand-secondary" />
-                <span>
-                  {coverImageFile
-                    ? coverImageFile.name
-                    : "Upload Cover Image (JPG/PNG/WebP)"}
+            {/* Media Type Selector */}
+            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="text-xs font-semibold text-slate-700">
+                  Media Format
+                </label>
+                <span className="text-[11px] text-slate-500">
+                  Images max 5 MB · Carousel up to {MAX_CAROUSEL_IMAGES} images · Video max 30 MB / {MAX_NEWS_VIDEO_SECONDS}s
                 </span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="hidden"
-                  onChange={(e) => setCoverImageFile(e.target.files?.[0] ?? null)}
-                />
-              </label>
-
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={(e) => void saveArticle(e as unknown as FormEvent, false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-                >
-                  Save Draft
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-brand-primary px-5 py-2.5 text-xs font-semibold text-white hover:bg-brand-secondary disabled:opacity-50"
-                >
-                  <Send size={14} />
-                  Submit for Approval
-                </button>
               </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: "IMAGE" as const, label: "Single Image", icon: ImageIcon },
+                  { id: "CAROUSEL" as const, label: "Image Carousel", icon: Images },
+                  { id: "VIDEO" as const, label: "Short Video", icon: Video },
+                ].map((opt) => {
+                  const Icon = opt.icon;
+                  const active = mediaType === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setMediaType(opt.id)}
+                      className={`inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
+                        active
+                          ? "border-[#06B59A] bg-emerald-50 text-[#0C0671]"
+                          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                      }`}
+                    >
+                      <Icon size={15} />
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {mediaType === "IMAGE" && (
+                <div className="space-y-3">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                    <ImageIcon size={15} className="text-brand-secondary" />
+                    <span>
+                      {coverImageFile
+                        ? coverImageFile.name
+                        : "Upload Cover Image (JPG/PNG/WebP)"}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={(e) => handleCoverSelect(e.target.files?.[0] ?? null)}
+                    />
+                  </label>
+                  {coverPreviewUrl && (
+                    <div className="relative h-44 w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={coverPreviewUrl}
+                        alt="Cover preview"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {mediaType === "CAROUSEL" && (
+                <div className="space-y-3">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                    <Images size={15} className="text-brand-secondary" />
+                    <span>
+                      Add Carousel Images ({existingMediaItems.length + carouselEntries.length}/{MAX_CAROUSEL_IMAGES})
+                    </span>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={(e) => handleCarouselFilesSelect(e.target.files)}
+                    />
+                  </label>
+
+                  {(existingMediaItems.length > 0 || carouselEntries.length > 0) && (
+                    <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                      {existingMediaItems.map((slide, idx) => (
+                        <div
+                          key={`existing-${idx}`}
+                          className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={slide.url}
+                            alt={`Slide ${idx + 1}`}
+                            className="h-28 w-full object-cover"
+                          />
+                          <div className="flex items-center justify-between px-2 py-1.5 text-[11px] text-slate-600">
+                            <span>#{idx + 1}</span>
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => moveExistingSlide(idx, -1)}
+                                disabled={idx === 0}
+                                className="rounded p-1 hover:bg-slate-100 disabled:opacity-30"
+                                title="Move left"
+                              >
+                                <ArrowLeft size={12} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => moveExistingSlide(idx, 1)}
+                                disabled={idx === existingMediaItems.length - 1}
+                                className="rounded p-1 hover:bg-slate-100 disabled:opacity-30"
+                                title="Move right"
+                              >
+                                <ArrowRight size={12} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExistingMediaItems((prev) =>
+                                    prev.filter((_, i) => i !== idx)
+                                  )
+                                }
+                                className="rounded p-1 text-red-600 hover:bg-red-50"
+                                title="Remove"
+                              >
+                                <Trash2 size={12} />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+
+                      {carouselEntries.map((entry, idx) => (
+                        <div
+                          key={entry.id}
+                          className="overflow-hidden rounded-xl border border-emerald-200 bg-white"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={entry.previewUrl}
+                            alt={entry.file.name}
+                            className="h-28 w-full object-cover"
+                          />
+                          <div className="flex items-center justify-between px-2 py-1.5 text-[11px] text-slate-600">
+                            <span>New #{existingMediaItems.length + idx + 1}</span>
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => moveNewSlide(idx, -1)}
+                                disabled={idx === 0}
+                                className="rounded p-1 hover:bg-slate-100 disabled:opacity-30"
+                                title="Move left"
+                              >
+                                <ArrowLeft size={12} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => moveNewSlide(idx, 1)}
+                                disabled={idx === carouselEntries.length - 1}
+                                className="rounded p-1 hover:bg-slate-100 disabled:opacity-30"
+                                title="Move right"
+                              >
+                                <ArrowRight size={12} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setCarouselEntries((prev) =>
+                                    prev.filter((item) => item.id !== entry.id)
+                                  )
+                                }
+                                className="rounded p-1 text-red-600 hover:bg-red-50"
+                                title="Remove"
+                              >
+                                <Trash2 size={12} />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {mediaType === "VIDEO" && (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap gap-2">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                      <Video size={15} className="text-brand-secondary" />
+                      <span>
+                        {videoFile
+                          ? `${videoFile.name}${videoDurationSeconds ? ` (${videoDurationSeconds}s)` : ""}`
+                          : "Upload Short Video (MP4/WebM/MOV)"}
+                      </span>
+                      <input
+                        type="file"
+                        accept="video/mp4,video/webm,video/quicktime"
+                        className="hidden"
+                        onChange={(e) => handleVideoSelect(e.target.files?.[0] ?? null)}
+                      />
+                    </label>
+
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                      <ImageIcon size={15} className="text-brand-secondary" />
+                      <span>
+                        {videoThumbnailFile
+                          ? videoThumbnailFile.name
+                          : "Optional Video Thumbnail"}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={(e) =>
+                          setVideoThumbnailFile(e.target.files?.[0] ?? null)
+                        }
+                      />
+                    </label>
+                  </div>
+
+                  {videoPreviewUrl && (
+                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-black max-w-md">
+                      <video
+                        src={videoPreviewUrl}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        className="aspect-video w-full"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={(e) => void saveArticle(e as unknown as FormEvent, false)}
+                className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              >
+                Save Draft
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-primary px-5 py-2.5 text-xs font-semibold text-white hover:bg-brand-secondary disabled:opacity-50"
+              >
+                <Send size={14} />
+                Submit for Approval
+              </button>
             </div>
           </form>
 

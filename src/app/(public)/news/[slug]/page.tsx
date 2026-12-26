@@ -32,6 +32,20 @@ export default function NewsDetailsPage() {
           category:
             (raw.category as NewsCategory) || "INDUSTRY_UPDATES",
           coverImage: raw.coverImage ? String(raw.coverImage) : undefined,
+          mediaType: raw.mediaType
+            ? (String(raw.mediaType) as "IMAGE" | "CAROUSEL" | "VIDEO")
+            : "IMAGE",
+          mediaItems: Array.isArray(raw.mediaItems)
+            ? (raw.mediaItems as Array<{ url: string; caption?: string | null; order?: number }>)
+            : undefined,
+          videoUrl: raw.videoUrl ? String(raw.videoUrl) : undefined,
+          videoThumbnailUrl: raw.videoThumbnailUrl
+            ? String(raw.videoThumbnailUrl)
+            : undefined,
+          videoDurationSeconds:
+            typeof raw.videoDurationSeconds === "number"
+              ? raw.videoDurationSeconds
+              : undefined,
           author: String(raw.author || "D5 Connect Editorial"),
           authorDesignation: raw.authorDesignation
             ? String(raw.authorDesignation)

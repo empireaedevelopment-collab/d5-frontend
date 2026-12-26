@@ -346,29 +346,22 @@ export default function CredentialVerification() {
 
       {/* Banner */}
 
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#064e3b] to-[#047857] p-7 text-white sm:p-9">
-
-        <ShieldCheck
-          size={240}
-          strokeWidth={0.8}
-          className="pointer-events-none absolute -bottom-10 -right-5 text-white/10"
-        />
-
-        <div className="relative max-w-2xl">
-
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15">
-            <ShieldCheck size={26} />
+      <section className="rounded-2xl border border-brand-border bg-brand-light p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-4 max-w-2xl">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-lavender text-brand-primary">
+              <ShieldCheck size={22} />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-brand-primary sm:text-xl">
+                Build trust with verified credentials
+              </h2>
+              <p className="mt-1 text-sm leading-6 text-brand-dark">
+                Demonstrate your professional qualifications and help healthcare
+                employers make informed recruitment decisions.
+              </p>
+            </div>
           </div>
-
-          <h2 className="mt-5 text-2xl font-semibold sm:text-3xl">
-            Build trust with verified credentials
-          </h2>
-
-          <p className="mt-3 text-sm leading-7 text-emerald-100">
-            Demonstrate your professional qualifications
-            and help healthcare employers make informed
-            recruitment decisions.
-          </p>
 
           <button
             type="button"
@@ -376,9 +369,9 @@ export default function CredentialVerification() {
               credentials.length >= MAX_CREDENTIALS
             }
             onClick={openNewCredential}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-brand-primary disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-indigo disabled:opacity-50"
           >
-            <UploadCloud size={19} />
+            <UploadCloud size={17} />
             Submit Documents
           </button>
 

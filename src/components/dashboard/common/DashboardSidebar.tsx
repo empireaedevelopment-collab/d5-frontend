@@ -85,7 +85,7 @@ export default function DashboardSidebar({
 
       <aside
         aria-label={`${panelName} sidebar`}
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-[#064e3b] text-white transition-all duration-200 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-brand-border bg-white text-brand-dark transition-all duration-200 lg:translate-x-0 ${
           collapsed ? "w-[270px] lg:w-[82px]" : "w-[270px]"
         } ${
           mobileOpen
@@ -96,7 +96,7 @@ export default function DashboardSidebar({
         {/* Brand */}
 
         <div
-          className={`flex h-20 shrink-0 items-center border-b border-white/10 ${
+          className={`flex h-20 shrink-0 items-center border-b border-brand-border ${
             collapsed ? "justify-between px-5 lg:justify-center lg:px-2" : "justify-between px-5"
           }`}
         >
@@ -107,13 +107,13 @@ export default function DashboardSidebar({
             title={panelName}
           >
             {collapsed ? (
-              <span className="hidden h-10 w-10 items-center justify-center rounded-xl bg-white text-sm font-extrabold text-brand-primary shadow-sm lg:inline-flex">
+              <span className="hidden h-10 w-10 items-center justify-center rounded-xl bg-brand-primary text-sm font-extrabold text-white shadow-xs lg:inline-flex">
                 D5
               </span>
             ) : null}
             <BrandLogo
               size="sm"
-              variant="dark"
+              variant="light"
               priority
               className={collapsed ? "lg:hidden" : ""}
             />
@@ -126,7 +126,7 @@ export default function DashboardSidebar({
                 onClick={onToggleCollapse}
                 aria-label="Collapse sidebar"
                 title="Collapse sidebar"
-                className="hidden rounded-lg p-1.5 text-emerald-100/80 transition-colors hover:bg-white/10 hover:text-white lg:inline-flex"
+                className="hidden rounded-lg p-1.5 text-brand-muted transition-colors hover:bg-brand-background hover:text-brand-primary lg:inline-flex"
               >
                 <PanelLeftClose size={18} />
               </button>
@@ -136,7 +136,7 @@ export default function DashboardSidebar({
               type="button"
               onClick={onClose}
               aria-label="Close sidebar"
-              className="rounded-lg p-1.5 text-emerald-100 hover:bg-white/10 lg:hidden"
+              className="rounded-lg p-1.5 text-brand-muted hover:bg-brand-background hover:text-brand-primary lg:hidden"
             >
               <X size={22} />
             </button>
@@ -152,21 +152,21 @@ export default function DashboardSidebar({
               onClick={onToggleCollapse}
               aria-label="Expand sidebar"
               title="Expand sidebar"
-              className="hidden w-full items-center justify-center rounded-xl border border-white/10 bg-white/10 py-2.5 text-emerald-100 transition-colors hover:bg-white/15 lg:flex"
+              className="hidden w-full items-center justify-center rounded-xl border border-brand-border bg-brand-background py-2.5 text-brand-primary transition-colors hover:bg-brand-lavender lg:flex"
             >
               <PanelLeftOpen size={18} />
             </button>
           ) : null}
           <div
-            className={`rounded-xl border border-white/10 bg-white/10 px-4 py-3 ${
+            className={`rounded-xl border border-brand-border bg-brand-light px-4 py-3 ${
               collapsed ? "lg:hidden" : ""
             }`}
           >
-            <p className="text-[10px] uppercase tracking-widest text-emerald-200">
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-brand-dark-teal">
               Your Workspace
             </p>
 
-            <p className="mt-1 text-sm font-semibold">
+            <p className="mt-1 text-sm font-semibold text-brand-primary">
               {panelName}
             </p>
           </div>
@@ -176,12 +176,12 @@ export default function DashboardSidebar({
 
         <nav
           aria-label="Dashboard navigation"
-          className="flex-1 space-y-6 overflow-y-auto px-3 pb-6"
+          className="thin-scrollbar flex-1 space-y-6 overflow-y-auto px-3 pb-6"
         >
           {navigation.map((group) => (
             <div key={group.title}>
               <p
-                className={`mb-2.5 px-3 text-[10px] font-semibold uppercase tracking-[0.13em] text-emerald-200/80 ${
+                className={`mb-2.5 px-3 text-[10px] font-semibold uppercase tracking-[0.13em] text-brand-muted ${
                   collapsed ? "lg:hidden" : ""
                 }`}
               >
@@ -204,13 +204,15 @@ export default function DashboardSidebar({
                         collapsed ? "lg:justify-center lg:px-0" : ""
                       } ${
                         active
-                          ? "bg-white/15 text-white shadow-xs"
-                          : "text-emerald-50/80 hover:bg-white/10 hover:text-white"
+                          ? "bg-brand-lavender font-semibold text-brand-primary"
+                          : "text-brand-dark hover:bg-brand-background hover:text-brand-primary"
                       }`}
                     >
                       <Icon
-                        size={20}
-                        className="shrink-0"
+                        size={19}
+                        className={`shrink-0 ${
+                          active ? "text-brand-primary" : "text-brand-muted"
+                        }`}
                       />
 
                       <span className={`flex-1 truncate ${collapsed ? "lg:hidden" : ""}`}>
@@ -218,7 +220,7 @@ export default function DashboardSidebar({
                       </span>
 
                       {active && !collapsed && (
-                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-300" />
+                        <span className="h-2 w-2 shrink-0 rounded-full bg-brand-secondary" />
                       )}
                     </Link>
                   );
@@ -230,15 +232,15 @@ export default function DashboardSidebar({
 
         {/* Bottom Actions */}
 
-        <div className="shrink-0 space-y-1.5 border-t border-white/10 p-3">
+        <div className="shrink-0 space-y-1 border-t border-brand-border p-3">
           <Link
             href="/"
             title={collapsed ? "Visit Website" : undefined}
-            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-emerald-100 transition-colors hover:bg-white/10 ${
+            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-brand-dark transition-colors hover:bg-brand-background hover:text-brand-primary ${
               collapsed ? "lg:justify-center lg:px-0" : ""
             }`}
           >
-            <ArrowUpRight size={19} className="shrink-0" />
+            <ArrowUpRight size={19} className="shrink-0 text-brand-muted" />
             <span className={collapsed ? "lg:hidden" : ""}>Visit Website</span>
           </Link>
 
@@ -247,7 +249,7 @@ export default function DashboardSidebar({
             onClick={onLogout}
             disabled={loggingOut}
             title={collapsed ? "Sign Out" : undefined}
-            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-red-200 transition-colors hover:bg-red-500/10 disabled:opacity-60 ${
+            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-brand-error transition-colors hover:bg-red-50 disabled:opacity-60 ${
               collapsed ? "lg:justify-center lg:px-0" : ""
             }`}
           >

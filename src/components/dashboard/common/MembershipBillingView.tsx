@@ -52,7 +52,7 @@ export default function MembershipBillingView() {
         billingService.getMySubscription(),
         billingService.listPayments(),
       ]);
-      setPlans(plansData);
+      setPlans(plansData.filter((p) => [1, 2, 3].includes(Number(p.durationMonths))));
       setCurrentSub(subData.currentSubscription);
       setScheduledRenewal(subData.scheduledRenewal ?? null);
       setEntitlements(subData.entitlements);
@@ -145,19 +145,19 @@ export default function MembershipBillingView() {
       )}
 
       {/* Current Plan Summary */}
-      <section className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-[#064e3b] to-[#047857] p-6 text-white">
+      <section className="rounded-2xl border border-brand-border bg-brand-lavender p-6 text-brand-dark">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-emerald-200">
+            <p className="text-xs font-semibold uppercase tracking-widest text-brand-dark-teal">
               Current Subscription
             </p>
-            <h2 className="mt-2 text-2xl font-semibold">
+            <h2 className="mt-2 text-2xl font-semibold text-brand-primary">
               {hasActive && entitlements?.planName
                 ? entitlements.planName
                 : "No Active Paid Plan"}
             </h2>
             {hasActive && currentSub ? (
-              <div className="mt-2 space-y-1 text-sm text-emerald-100">
+              <div className="mt-2 space-y-1 text-sm text-brand-dark">
                 <p>
                   Purchased {formatDuration(currentSub.durationMonthsSnapshot)}{" "}
                   at ₹{currentSub.priceSnapshot.toLocaleString("en-IN")} · Valid
@@ -165,7 +165,7 @@ export default function MembershipBillingView() {
                   {new Date(currentSub.endsAt).toLocaleDateString("en-IN")}
                 </p>
                 {currentSub.plan.audience === "JOB_SEEKER" && entitlements && (
-                  <p className="text-xs text-emerald-200">
+                  <p className="text-xs text-brand-muted">
                     Applications:{" "}
                     {entitlements.isUnlimitedApplications
                       ? `Unlimited (${entitlements.applicationsUsed} used)`
@@ -173,7 +173,7 @@ export default function MembershipBillingView() {
                   </p>
                 )}
                 {currentSub.plan.audience === "EMPLOYER" && entitlements && (
-                  <p className="text-xs text-emerald-200">
+                  <p className="text-xs text-brand-muted">
                     Job Postings:{" "}
                     {entitlements.isUnlimitedJobPosts
                       ? `Unlimited (${entitlements.jobPostsUsed} used, ${entitlements.jobPostsReserved} reserved)`
@@ -182,7 +182,7 @@ export default function MembershipBillingView() {
                 )}
               </div>
             ) : (
-              <p className="mt-2 text-sm text-emerald-100">
+              <p className="mt-2 text-sm text-brand-muted">
                 You do not have an active paid membership. Profile updates, job
                 browsing, saved jobs, and credential uploads remain available.
               </p>

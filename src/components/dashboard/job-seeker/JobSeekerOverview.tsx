@@ -143,41 +143,37 @@ export default function JobSeekerOverview() {
   return (
     <div className="space-y-7">
       {/* Welcome Banner */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#064e3b] to-[#047857] p-7 text-white sm:p-10">
-        <HeartPulse
-          size={260}
-          strokeWidth={0.7}
-          className="pointer-events-none absolute -bottom-20 -right-8 rotate-12 text-white/10"
-        />
+      <section className="rounded-2xl border border-brand-border bg-brand-light p-5 sm:p-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-dark-teal">
+              Your Career Workspace
+            </p>
 
-        <div className="relative max-w-2xl">
-          <p className="text-xs font-semibold tracking-[0.16em] text-emerald-200">
-            YOUR CAREER WORKSPACE
-          </p>
+            <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-brand-primary sm:text-3xl">
+              Welcome back, {firstName}!
+            </h2>
 
-          <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Welcome back, {firstName}!
-          </h2>
+            <p className="mt-1.5 text-sm leading-6 text-brand-dark">
+              Discover healthcare opportunities, strengthen your professional
+              profile and track your recruitment progress.
+            </p>
+          </div>
 
-          <p className="mt-4 max-w-xl text-sm leading-7 text-emerald-50">
-            Discover healthcare opportunities, strengthen your professional
-            profile and track your recruitment progress.
-          </p>
-
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-2.5 shrink-0">
             <Link
               href="/job-seeker/jobs"
-              className="inline-flex items-center gap-3 rounded-xl bg-white px-5 py-3.5 text-sm font-semibold text-brand-primary hover:bg-emerald-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-indigo"
             >
               Explore Jobs
-              <ArrowRight size={18} />
+              <ArrowRight size={16} />
             </Link>
 
             <Link
               href="/job-seeker/messages"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3.5 text-sm font-semibold text-white hover:bg-white/10"
+              className="inline-flex items-center gap-2 rounded-xl border border-brand-border bg-white px-4 py-2.5 text-sm font-semibold text-brand-primary transition-colors hover:bg-brand-lavender"
             >
-              <MessageSquare size={17} />
+              <MessageSquare size={16} className="text-brand-secondary" />
               Messages ({overview?.stats.unreadMessagesCount ?? 0})
             </Link>
           </div>

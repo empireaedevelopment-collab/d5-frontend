@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useEffect,
   useState,
   type FormEvent,
   type ReactNode,
@@ -22,6 +23,7 @@ import {
   LoaderCircle,
   AlertCircle,
   ShieldCheck,
+  Gift,
 } from "lucide-react";
 
 import { useAuth } from "@/contexts/AuthContext";
@@ -43,6 +45,7 @@ import {
 
 interface RegisterFormProps {
   initialRole?: RegistrationRole;
+  initialReferralCode?: string;
 }
 
 interface FieldProps {
@@ -83,6 +86,7 @@ function Field({
 
 export default function RegisterForm({
   initialRole = "JOB_SEEKER",
+  initialReferralCode = "",
 }: RegisterFormProps) {
   const router = useRouter();
   const { register } = useAuth();
@@ -99,8 +103,28 @@ export default function RegisterForm({
     organizationName: "",
     organizationType: "",
     designation: "",
+    referralCode: initialReferralCode,
     acceptTerms: false,
   });
+
+  useEffect(() => {
+    if (initialReferralCode) {
+      try {
+        window.sessionStorage.setItem("d5_referral_code", initialReferralCode);
+      } catch {
+        // ignore storage errors
+      }
+      return;
+    }
+    try {
+      const saved = window.sessionStorage.getItem("d5_referral_code");
+      if (saved && !form.referralCode) {
+        setForm((prev) => ({ ...prev, referralCode: saved }));
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [initialReferralCode, form.referralCode]);
 
   const [showPassword, setShowPassword] =
     useState(false);
@@ -206,6 +230,12 @@ export default function RegisterForm({
         ...(form.designation.trim()
           ? {
               designation: form.designation.trim(),
+            }
+          : {}),
+
+        ...(form.referralCode.trim()
+          ? {
+              referralCode: form.referralCode.trim().toUpperCase(),
             }
           : {}),
 
@@ -600,6 +630,27 @@ export default function RegisterForm({
           </button>
         </Field>
 
+        {/* Optional Referral Code */}
+
+        <Field
+          label="Referral Code (Optional)"
+          id="referralCode"
+          icon={<Gift className="h-5 w-5" />}
+        >
+          <input
+            id="referralCode"
+            type="text"
+            value={form.referralCode}
+            onChange={(e) =>
+              updateField("referralCode", e.target.value.toUpperCase())
+            }
+            placeholder="e.g. D5ABC123"
+            maxLength={32}
+            disabled={loading}
+            className={inputClass}
+          />
+        </Field>
+
         {/* Terms and conditions */}
 
         <div className="flex items-start gap-3">
@@ -637,7 +688,7 @@ export default function RegisterForm({
             <Link
               href="/privacy"
               target="_blank"
-              className="font-medium text-emerald-700 hover:underline"
+              className="font-medium text-brand-primary hover:underline"
             >
               Privacy Policy
             </Link>
@@ -650,7 +701,7 @@ export default function RegisterForm({
         <button
           type="submit"
           disabled={loading}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-emerald-800 text-sm font-semibold text-white transition hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-primary text-sm font-semibold text-white transition hover:bg-brand-indigo disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? (
             <>

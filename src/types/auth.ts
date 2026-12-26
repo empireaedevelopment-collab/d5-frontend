@@ -34,6 +34,7 @@ export interface RegisterPayload {
 
   planId?: string;
   billingCycle?: "monthly" | "yearly";
+  referralCode?: string;
 
   acceptTerms: boolean;
 }

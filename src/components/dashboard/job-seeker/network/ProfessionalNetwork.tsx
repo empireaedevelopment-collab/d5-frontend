@@ -436,43 +436,33 @@ export default function ProfessionalNetwork() {
 
       {/* Banner */}
 
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#064e3b] to-[#047857] p-7 text-white sm:p-9">
-
-        <Network
-          size={250}
-          strokeWidth={0.8}
-          className="pointer-events-none absolute -bottom-12 -right-6 text-white/10"
-        />
-
-        <div className="relative max-w-2xl">
-
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15">
-            <Users size={26} />
+      <section className="rounded-2xl border border-brand-border bg-brand-light p-5 sm:p-6">
+        <div className="flex items-start gap-4 max-w-2xl">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-lavender text-brand-primary">
+            <Users size={22} />
           </div>
-
-          <h2 className="mt-5 text-2xl font-semibold sm:text-3xl">
-            Build meaningful professional connections
-          </h2>
-
-          <p className="mt-3 text-sm leading-7 text-emerald-100">
-            Discover healthcare professionals, expand your
-            professional community and create opportunities
-            for collaboration and career growth.
-          </p>
-
+          <div>
+            <h2 className="text-lg font-bold text-brand-primary sm:text-xl">
+              Build meaningful professional connections
+            </h2>
+            <p className="mt-1 text-sm leading-6 text-brand-dark">
+              Discover healthcare professionals, expand your community, and
+              collaborate for career growth.
+            </p>
+          </div>
         </div>
       </section>
 
       {/* Network Notice */}
 
-      <div className="flex items-start gap-3 rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+      <div className="flex items-start gap-3 rounded-xl border border-brand-border bg-brand-mint p-4">
 
         <Info
           size={20}
-          className="mt-0.5 shrink-0 text-emerald-700"
+          className="mt-0.5 shrink-0 text-brand-dark-teal"
         />
 
-        <p className="text-xs leading-6 text-emerald-800">
+        <p className="text-xs leading-6 text-brand-dark">
           {loadingNetwork
             ? "Loading verified healthcare professionals..."
             : "Connect with verified healthcare professionals who have enabled directory visibility, and start conversations once connected."}

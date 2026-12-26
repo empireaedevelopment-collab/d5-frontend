@@ -19,6 +19,14 @@ export const MEMBER_NEWS_CATEGORIES = [
   "General Healthcare News",
 ] as const;
 
+export type NewsMediaType = "IMAGE" | "CAROUSEL" | "VIDEO";
+
+export interface NewsMediaItem {
+  url: string;
+  caption?: string | null;
+  order?: number;
+}
+
 export interface NewsArticle {
   id: string;
   slug: string;
@@ -26,6 +34,11 @@ export interface NewsArticle {
   excerpt: string;
   category: NewsCategory;
   coverImage?: string;
+  mediaType?: NewsMediaType;
+  mediaItems?: NewsMediaItem[];
+  videoUrl?: string;
+  videoThumbnailUrl?: string;
+  videoDurationSeconds?: number;
   author: string;
   authorDesignation?: string;
   publishedAt: string;
@@ -46,6 +59,11 @@ export interface NewsSubmission {
   author: string;
   authorDesignation?: string | null;
   coverImage?: string | null;
+  mediaType?: NewsMediaType;
+  mediaItems?: NewsMediaItem[] | null;
+  videoUrl?: string | null;
+  videoThumbnailUrl?: string | null;
+  videoDurationSeconds?: number | null;
   readingTime: number;
   status: string;
   isFeatured: boolean;

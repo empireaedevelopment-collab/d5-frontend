@@ -1,5 +1,5 @@
 
-import SafeImage from "@/components/common/SafeImage";
+import NewsMediaViewer from "@/components/public/news/NewsMediaViewer";
 import Link from "next/link";
 
 import {
@@ -86,7 +86,7 @@ export default function NewsDetails({
   article,
 }: NewsDetailsProps) {
   return (
-    <div className="bg-[#f7f9f6]">
+    <div className="bg-brand-background">
 
       {/* Breadcrumb */}
 
@@ -202,24 +202,23 @@ export default function NewsDetails({
 
         </header>
 
-        {/* Cover Image */}
+        {/* Cover Image / Carousel / Video */}
 
         <div className="relative mt-9 h-[280px] overflow-hidden rounded-3xl bg-emerald-100 sm:h-[420px] lg:h-[520px]">
-
-          <SafeImage
-            src={
+          <NewsMediaViewer
+            title={article.title}
+            mediaType={article.mediaType}
+            coverImage={
               article.coverImage ||
               fallbackImages[article.category] ||
               fallbackImages.INDUSTRY_UPDATES
             }
-            fallbackSrc={fallbackImages.INDUSTRY_UPDATES}
-            alt={`Cover image for ${article.title}`}
-            fill
-            preload
-            sizes="(max-width: 1280px) 100vw, 1280px"
-            className="object-cover"
+            mediaItems={article.mediaItems}
+            videoUrl={article.videoUrl}
+            videoThumbnailUrl={article.videoThumbnailUrl}
+            videoDurationSeconds={article.videoDurationSeconds}
+            variant="detail"
           />
-
         </div>
 
         {/* Article Body */}

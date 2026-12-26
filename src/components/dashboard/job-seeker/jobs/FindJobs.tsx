@@ -279,23 +279,17 @@ export default function FindJobs() {
 
       {/* Search Banner */}
 
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#064e3b] to-[#047857] p-6 text-white sm:p-8">
-        <HeartPulse
-          size={230}
-          strokeWidth={0.8}
-          className="pointer-events-none absolute -bottom-16 -right-8 text-white/10"
-        />
-
-        <div className="relative">
-          <p className="text-xs font-semibold tracking-widest text-emerald-200">
-            DISCOVER YOUR NEXT OPPORTUNITY
+      <section className="rounded-2xl border border-brand-border bg-brand-light p-5 sm:p-6">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-dark-teal">
+            Discover Your Next Opportunity
           </p>
 
-          <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">
+          <h2 className="mt-1.5 text-xl font-bold text-brand-primary sm:text-2xl">
             Your next healthcare career starts here.
           </h2>
 
-          <div className="mt-6 flex flex-col gap-3 rounded-2xl bg-white p-3 sm:flex-row">
+          <div className="mt-4 flex flex-col gap-3 rounded-xl border border-brand-border bg-white p-2.5 sm:flex-row">
             <div className="flex min-w-0 flex-1 items-center gap-3 px-3">
               <Search
                 size={21}

@@ -68,6 +68,10 @@ export const footerLinkGroups: FooterLinkGroup[] = [
         href: "/news",
       },
       {
+        label: "Refer & Earn",
+        href: "/refer-and-earn",
+      },
+      {
         label: "Contact Us",
         href: "/contact",
       },

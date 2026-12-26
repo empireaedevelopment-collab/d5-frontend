@@ -17,7 +17,7 @@ import CopyrightYear from "@/components/common/CopyrightYear";
 
 export default function Footer() {
   return (
-    <footer className="bg-[#022c22] text-white">
+    <footer className="bg-brand-primary text-white">
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
 
@@ -40,7 +40,7 @@ export default function Footer() {
 
             {/* Brand Description */}
 
-            <p className="mt-6 max-w-sm text-sm leading-7 text-emerald-100/65">
+            <p className="mt-6 max-w-sm text-sm leading-7 text-white/75">
 
               Connecting healthcare professionals
               with meaningful career opportunities
@@ -55,7 +55,7 @@ export default function Footer() {
 
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 text-sm text-emerald-100/80 transition-colors hover:text-white"
+                className="inline-flex items-center gap-2 text-sm text-white/85 transition-colors hover:text-white"
               >
 
                 <Mail size={17} />

@@ -155,11 +155,11 @@ export default function NewsListing() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f9f6]">
+    <div className="min-h-screen bg-brand-background">
 
       {/* Page Header */}
 
-      <section className="border-b border-emerald-900/10">
+      <section className="border-b border-brand-border bg-brand-light">
         <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
 
           <div className="flex items-center gap-2 text-brand-secondary">

@@ -7,6 +7,7 @@ import type {
 interface RegisterPageProps {
   searchParams: Promise<{
     role?: string;
+    ref?: string;
   }>;
 }
 
@@ -21,6 +22,9 @@ export default async function RegisterPage({
       : "JOB_SEEKER";
 
   return (
-    <RegisterForm initialRole={role} />
+    <RegisterForm
+      initialRole={role}
+      initialReferralCode={params.ref?.trim().toUpperCase() || ""}
+    />
   );
 }

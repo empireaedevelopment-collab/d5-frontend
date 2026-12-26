@@ -1,14 +1,43 @@
 @import "tailwindcss";
 
+:root {
+  --brand-primary: #0C0671;
+  --brand-secondary: #06B59A;
+  --brand-dark-teal: #007E70;
+  --brand-accent: #50C4FA;
+  --brand-indigo: #484DA0;
+  --brand-lavender: #EEEDF8;
+  --brand-mint: #E5F8F3;
+  --brand-light: #EAF7FD;
+  --brand-background: #F6F7FB;
+  --brand-surface: #FFFFFF;
+  --brand-dark: #20243A;
+  --brand-muted: #64748B;
+  --brand-border: #E5E7EB;
+  --brand-success: #15803D;
+  --brand-warning: #D97706;
+  --brand-error: #DC2626;
+}
+
 @theme inline {
-  --color-brand-primary: #064e3b;
-  --color-brand-secondary: #047857;
-  --color-brand-accent: #d4a853;
-  --color-brand-dark: #0f172a;
-  --color-brand-muted: #64748b;
-  --color-brand-light: #ecfdf5;
-  --color-brand-background: #f8fafc;
-  --color-brand-border: #e2e8f0;
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --color-brand-primary: #0C0671;
+  --color-brand-secondary: #06B59A;
+  --color-brand-dark-teal: #007E70;
+  --color-brand-accent: #50C4FA;
+  --color-brand-indigo: #484DA0;
+  --color-brand-lavender: #EEEDF8;
+  --color-brand-mint: #E5F8F3;
+  --color-brand-light: #EAF7FD;
+  --color-brand-background: #F6F7FB;
+  --color-brand-surface: #FFFFFF;
+  --color-brand-dark: #20243A;
+  --color-brand-muted: #64748B;
+  --color-brand-border: #E5E7EB;
+  --color-brand-success: #15803D;
+  --color-brand-warning: #D97706;
+  --color-brand-error: #DC2626;
 }
 
 html {
@@ -16,15 +45,15 @@ html {
 }
 
 body {
-  background-color: #ffffff;
-  color: #0f172a;
+  background-color: #FFFFFF;
+  color: #20243A;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background-color: #064e3b;
-  color: #ffffff;
+  background-color: #0C0671;
+  color: #FFFFFF;
 }
 
 button:not(:disabled) {
@@ -32,8 +61,27 @@ button:not(:disabled) {
 }
 
 :focus-visible {
-  outline: 2px solid #047857;
+  outline: 2px solid #06B59A;
   outline-offset: 2px;
+}
+
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
 }
 
 @media (prefers-reduced-motion: reduce) {

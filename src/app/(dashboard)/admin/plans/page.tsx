@@ -189,9 +189,9 @@ export default function AdminPlansPage() {
           Membership Plans
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Configure prices, durations (months), quotas, and capabilities. Edits
-          apply to new purchases only without altering active subscriber
-          snapshots.
+          Configure prices, durations (1, 2, or 3 months), quotas, and capabilities.
+          Confirm 2-month and 3-month pricing &amp; quotas before activating plans publicly.
+          Edits apply to new purchases only without altering active subscriber snapshots.
         </p>
       </div>
 
@@ -286,17 +286,18 @@ export default function AdminPlansPage() {
             <label className="text-xs font-medium text-slate-600">
               Duration (Months) *
             </label>
-            <input
-              type="number"
-              min={1}
-              max={36}
+            <select
               required
-              value={form.durationMonths}
+              value={["1", "2", "3"].includes(form.durationMonths) ? form.durationMonths : "1"}
               onChange={(e) =>
                 setForm({ ...form, durationMonths: e.target.value })
               }
               className={inputClass}
-            />
+            >
+              <option value="1">1 Month</option>
+              <option value="2">2 Months</option>
+              <option value="3">3 Months</option>
+            </select>
           </div>
 
           <div>

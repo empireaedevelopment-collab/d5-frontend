@@ -89,7 +89,7 @@ export default function HeroSection() {
   }
 
   return (
-    <section className="overflow-hidden bg-[#f7f9f6]">
+    <section className="overflow-hidden bg-brand-light">
 
       <div className="mx-auto max-w-[1440px] px-5 pt-10 sm:px-8 lg:px-12 lg:pt-16">
 

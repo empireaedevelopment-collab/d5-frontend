@@ -47,6 +47,10 @@ const navigationLinks = [
     label: "Plans",
     href: "/plans",
   },
+  {
+    label: "Refer & Earn",
+    href: "/refer-and-earn",
+  },
 ];
 
 export default function Navbar() {

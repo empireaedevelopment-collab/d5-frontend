@@ -11,9 +11,9 @@ interface BrandLogoProps {
 }
 
 const heightClasses: Record<BrandLogoSize, string> = {
-  sm: "h-11",
-  md: "h-14",
-  lg: "h-16",
+  sm: "h-9",
+  md: "h-11",
+  lg: "h-12",
 };
 
 /**
@@ -29,8 +29,8 @@ export default function BrandLogo({
     <Image
       src="/logo/d5-connect-logo.png"
       alt="Dfivee Connect — The Talent Hunter"
-      width={763}
-      height={560}
+      width={1087}
+      height={382}
       priority={priority}
       className={`w-auto object-contain ${heightClasses[size]}`}
     />
