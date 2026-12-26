@@ -23,6 +23,8 @@ import {
   CreditCard,
   CheckCircle2,
   Clock3,
+  Gift,
+  BarChart3,
 } from "lucide-react";
 
 import { useAuth } from "@/contexts/AuthContext";
@@ -31,6 +33,10 @@ import {
   type JobSeekerOverviewData,
 } from "@/services/dashboardService";
 import StatCard from "@/components/dashboard/common/StatCard";
+import InteractiveTrendChart from "@/components/dashboard/common/InteractiveTrendChart";
+import InteractiveDonutChart from "@/components/dashboard/common/InteractiveDonutChart";
+import MiniRingGauge from "@/components/dashboard/common/MiniRingGauge";
+import MembershipProgressCard from "@/components/dashboard/common/MembershipProgressCard";
 
 import type { DashboardStat } from "@/types/dashboard";
 
@@ -187,6 +193,251 @@ export default function JobSeekerOverview() {
         ))}
       </section>
 
+      {/* Bento Analytics Model */}
+      <section className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-5">
+          {/* Capsule Bar + Trend Line Chart */}
+          <div className="rounded-2xl border border-brand-border bg-white p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="flex items-center gap-2 text-lg font-bold text-brand-primary">
+                  <BarChart3 size={18} className="text-[#50C4FA]" />
+                  Career Activity &amp; Application Trend
+                </h2>
+                <p className="mt-0.5 text-xs text-brand-muted">
+                  Real-time pipeline across applications, reviews, shortlists, interviews, and saved roles.
+                </p>
+              </div>
+              <Link
+                href="/job-seeker/applications"
+                className="text-xs font-semibold text-brand-deep-sky hover:underline"
+              >
+                View All Applications
+              </Link>
+            </div>
+
+            <div className="mt-5">
+              <InteractiveTrendChart
+                items={[
+                  {
+                    label: "Applied",
+                    value: overview?.stats.totalApplications ?? 0,
+                    subLabel: "Total",
+                  },
+                  {
+                    label: "In Review",
+                    value: overview?.stats.underReviewApplications ?? 0,
+                    subLabel: "Under Review",
+                  },
+                  {
+                    label: "Shortlisted",
+                    value: overview?.stats.shortlistedApplications ?? 0,
+                    subLabel: "Shortlisted",
+                  },
+                  {
+                    label: "Interviews",
+                    value: overview?.stats.upcomingInterviews ?? 0,
+                    subLabel: "Upcoming",
+                  },
+                  {
+                    label: "Saved",
+                    value: overview?.stats.savedJobsCount ?? 0,
+                    subLabel: "Saved Jobs",
+                  },
+                ]}
+              />
+            </div>
+          </div>
+
+          {/* Bottom Center Breakdown: Horizontal Bars + Lollipop Dot-Stem */}
+          <div className="grid gap-5 md:grid-cols-2">
+            <div className="rounded-2xl border border-brand-border bg-white p-5">
+              <h3 className="text-sm font-bold text-brand-primary">
+                Application Stage Breakdown
+              </h3>
+              <div className="mt-4 space-y-3">
+                {[
+                  {
+                    label: "Under Review",
+                    count: overview?.stats.underReviewApplications ?? 0,
+                    color: "#50C4FA",
+                  },
+                  {
+                    label: "Shortlisted",
+                    count: overview?.stats.shortlistedApplications ?? 0,
+                    color: "#06B59A",
+                  },
+                  {
+                    label: "Interviews",
+                    count: overview?.stats.upcomingInterviews ?? 0,
+                    color: "#0C0671",
+                  },
+                ].map((row) => {
+                  const total = Math.max(1, overview?.stats.totalApplications ?? 0);
+                  const pct = Math.round((row.count / total) * 100);
+                  return (
+                    <div key={row.label} className="space-y-1">
+                      <div className="flex justify-between text-xs">
+                        <span className="font-medium text-brand-dark">
+                          {row.label}
+                        </span>
+                        <span className="font-semibold text-brand-primary">
+                          {row.count} ({pct}%)
+                        </span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-brand-background">
+                        <div
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{ width: `${pct}%`, backgroundColor: row.color }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-brand-border bg-white p-5">
+              <h3 className="text-sm font-bold text-brand-primary">
+                Profile &amp; Engagement Signals
+              </h3>
+              <div className="mt-5 grid grid-cols-4 items-end gap-2 pt-2">
+                {[
+                  {
+                    label: "Resumes",
+                    val: resumeStatus?.uploadedCount ?? 0,
+                    color: "#50C4FA",
+                  },
+                  {
+                    label: "Verified",
+                    val: credentialSummary?.verifiedCount ?? 0,
+                    color: "#06B59A",
+                  },
+                  {
+                    label: "Invites",
+                    val: overview?.stats.pendingInvitationsCount ?? 0,
+                    color: "#484DA0",
+                  },
+                  {
+                    label: "Events",
+                    val: overview?.stats.upcomingEventsCount ?? 0,
+                    color: "#0C0671",
+                  },
+                ].map((stem) => {
+                  const maxStem = Math.max(
+                    1,
+                    resumeStatus?.uploadedCount ?? 0,
+                    credentialSummary?.verifiedCount ?? 0,
+                    overview?.stats.pendingInvitationsCount ?? 0,
+                    overview?.stats.upcomingEventsCount ?? 0
+                  );
+                  const h = Math.max(18, Math.round((stem.val / maxStem) * 68));
+                  return (
+                    <div
+                      key={stem.label}
+                      className="flex flex-col items-center text-center"
+                    >
+                      <span className="text-xs font-bold text-brand-primary">
+                        {stem.val}
+                      </span>
+                      <div className="mt-1 flex h-20 flex-col items-center justify-end">
+                        <span
+                          className="h-3.5 w-3.5 rounded-full border-2 border-white shadow-sm"
+                          style={{ backgroundColor: stem.color }}
+                        />
+                        <span
+                          className="w-0.5 rounded-full bg-brand-border"
+                          style={{ height: `${h}%` }}
+                        />
+                      </div>
+                      <span className="mt-1.5 truncate text-[11px] font-medium text-brand-muted">
+                        {stem.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Rail: 3 Ring Gauges + Donut Card */}
+        <div className="space-y-4">
+          <MiniRingGauge
+            label="Profile Completion"
+            value={`${completion}%`}
+            percentage={completion}
+            subLabel="Required sections"
+            color="#06B59A"
+          />
+          <MiniRingGauge
+            label="Application Quota"
+            value={
+              membership?.isUnlimitedApplications
+                ? "Unlimited"
+                : `${membership?.applicationsUsed ?? 0} / ${membership?.applicationLimit ?? 0}`
+            }
+            percentage={
+              membership?.isUnlimitedApplications
+                ? 100
+                : membership?.applicationLimit
+                  ? ((membership.applicationsUsed ?? 0) /
+                      membership.applicationLimit) *
+                    100
+                  : 0
+            }
+            subLabel={membership?.planName || "No active plan"}
+            color="#50C4FA"
+          />
+          <MiniRingGauge
+            label="Credentials Verified"
+            value={`${credentialSummary?.verifiedCount ?? 0} Docs`}
+            percentage={
+              (credentialSummary?.verifiedCount ?? 0) +
+                (credentialSummary?.pendingCount ?? 0) >
+              0
+                ? ((credentialSummary?.verifiedCount ?? 0) /
+                    ((credentialSummary?.verifiedCount ?? 0) +
+                      (credentialSummary?.pendingCount ?? 0))) *
+                  100
+                : 0
+            }
+            subLabel={overview?.verificationStatus || "PENDING"}
+            color="#0C0671"
+          />
+
+          <div className="rounded-2xl border border-brand-border bg-white p-5">
+            <InteractiveDonutChart
+              centerLabel="Applications"
+              centerValue={overview?.stats.totalApplications ?? 0}
+              emptyMessage="Submit your first job application to see status breakdown."
+              segments={[
+                {
+                  label: "Under Review",
+                  value: overview?.stats.underReviewApplications ?? 0,
+                  color: "#50C4FA",
+                },
+                {
+                  label: "Shortlisted",
+                  value: overview?.stats.shortlistedApplications ?? 0,
+                  color: "#06B59A",
+                },
+                {
+                  label: "Interviews",
+                  value: overview?.stats.upcomingInterviews ?? 0,
+                  color: "#0C0671",
+                },
+                {
+                  label: "Saved Jobs",
+                  value: overview?.stats.savedJobsCount ?? 0,
+                  color: "#484DA0",
+                },
+              ]}
+            />
+          </div>
+        </div>
+      </section>
+
       {/* Main Content */}
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-6">
@@ -326,57 +577,16 @@ export default function JobSeekerOverview() {
         {/* Right Sidebar */}
         <aside className="space-y-6">
           {/* Membership & Application Quota */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-brand-secondary">
-                <CreditCard size={22} />
-              </div>
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                  membership?.hasActivePlan
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-amber-50 text-amber-700"
-                }`}
-              >
-                {loading
-                  ? "Checking..."
-                  : membership?.hasActivePlan
-                    ? membership.planName || "Active Plan"
-                    : "No Active Plan"}
-              </span>
-            </div>
-
-            <h2 className="mt-4 text-lg font-semibold text-brand-dark">
-              Membership & Quota
-            </h2>
-
-            <dl className="mt-3 space-y-2 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-slate-500">Current Plan</dt>
-                <dd className="font-semibold text-brand-dark">
-                  {membership?.hasActivePlan
-                    ? membership.planName
-                    : "Free (No Active Plan)"}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-slate-500">Plan Expiry</dt>
-                <dd className="font-medium text-slate-700">{expiryLabel}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-slate-500">Application Quota</dt>
-                <dd className="font-semibold text-emerald-700">{quotaLabel}</dd>
-              </div>
-            </dl>
-
-            <Link
-              href="/job-seeker/membership"
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-brand-primary hover:bg-emerald-100"
-            >
-              {membership?.hasActivePlan ? "Manage Membership" : "View Plans & Subscribe"}
-              <ArrowRight size={15} />
-            </Link>
-          </section>
+          <MembershipProgressCard
+            planName={membership?.planName}
+            hasActivePlan={Boolean(membership?.hasActivePlan)}
+            endsAt={membership?.endsAt}
+            quotaLabel="Applications Used"
+            used={membership?.applicationsUsed ?? 0}
+            limit={membership?.applicationLimit ?? 0}
+            isUnlimited={Boolean(membership?.isUnlimitedApplications)}
+            href="/job-seeker/membership"
+          />
 
           {/* Profile Completion */}
           <section className="rounded-2xl border border-slate-200 bg-white p-6">
@@ -527,16 +737,16 @@ export default function JobSeekerOverview() {
               <Link
                 key={action.title}
                 href={action.href}
-                className="group rounded-2xl border border-slate-200 bg-white p-5 transition-all hover:border-emerald-300 hover:shadow-sm"
+                className="group rounded-2xl border border-brand-border bg-white p-5 transition-all hover:border-brand-accent hover:shadow-sm"
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-brand-secondary">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-ice-blue text-brand-deep-sky">
                     <Icon size={22} />
                   </div>
 
                   <ArrowUpRight
                     size={18}
-                    className="text-slate-400 group-hover:text-brand-secondary"
+                    className="text-slate-400 group-hover:text-brand-primary"
                   />
                 </div>
 

@@ -56,7 +56,7 @@ interface FieldProps {
 }
 
 const inputClass =
-  "h-12 w-full rounded-lg border border-slate-200 bg-white pl-11 pr-4 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50";
+  "h-12 w-full rounded-lg border border-brand-border bg-white pl-11 pr-4 text-sm outline-none transition focus:border-brand-secondary focus:ring-2 focus:ring-brand-pale-blue disabled:bg-slate-50";
 
 function Field({
   label,
@@ -301,8 +301,8 @@ export default function RegisterForm({
             }}
             className={`flex items-center justify-center gap-2 rounded-xl border p-4 text-sm font-medium transition ${
               role === "JOB_SEEKER"
-                ? "border-emerald-600 bg-emerald-50 text-emerald-700"
-                : "border-slate-200 text-slate-500 hover:border-emerald-300"
+                ? "border-brand-primary bg-brand-lavender text-brand-primary"
+                : "border-brand-border text-brand-muted hover:border-brand-accent"
             }`}
           >
             <UserRound className="h-5 w-5" />
@@ -319,8 +319,8 @@ export default function RegisterForm({
             }}
             className={`flex items-center justify-center gap-2 rounded-xl border p-4 text-sm font-medium transition ${
               role === "EMPLOYER"
-                ? "border-emerald-600 bg-emerald-50 text-emerald-700"
-                : "border-slate-200 text-slate-500 hover:border-emerald-300"
+                ? "border-brand-primary bg-brand-lavender text-brand-primary"
+                : "border-brand-border text-brand-muted hover:border-brand-accent"
             }`}
           >
             <Building2 className="h-5 w-5" />
@@ -666,7 +666,7 @@ export default function RegisterForm({
             }
             required
             disabled={loading}
-            className="mt-1 h-4 w-4 shrink-0 accent-emerald-700"
+            className="mt-1 h-4 w-4 shrink-0 accent-brand-primary"
           />
 
           <label
@@ -678,7 +678,7 @@ export default function RegisterForm({
             <Link
               href="/terms"
               target="_blank"
-              className="font-medium text-emerald-700 hover:underline"
+              className="font-medium text-brand-deep-sky hover:underline"
             >
               Terms and Conditions
             </Link>
@@ -728,7 +728,7 @@ export default function RegisterForm({
               ? "job-seeker"
               : "employer"
           }`}
-          className="font-semibold text-emerald-700 hover:underline"
+          className="font-semibold text-brand-deep-sky hover:underline"
         >
           Sign In
         </Link>

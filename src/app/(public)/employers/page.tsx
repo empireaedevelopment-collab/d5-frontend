@@ -15,7 +15,7 @@ function EmployersLoading() {
 
       {/* Search Skeleton */}
 
-      <div className="h-64 animate-pulse bg-emerald-900" />
+      <div className="h-64 animate-pulse bg-brand-pale-blue" />
 
       {/* Statistics Skeleton */}
 

@@ -14,7 +14,10 @@ import {
   Settings,
   LogOut,
   ExternalLink,
+  Search,
 } from "lucide-react";
+
+import GlobalSearchModal from "./GlobalSearchModal";
 
 import { notificationService } from "@/services/notificationService";
 import { getOrCreateRealtimeSocket } from "@/lib/socket";
@@ -40,7 +43,19 @@ export default function DashboardHeader({
 }: DashboardHeaderProps) {
   const pathname = usePathname();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    function onGlobalKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener("keydown", onGlobalKeyDown);
+    return () => window.removeEventListener("keydown", onGlobalKeyDown);
+  }, []);
 
   useEffect(() => {
     if (user.id.startsWith("demo-")) return;
@@ -122,10 +137,23 @@ export default function DashboardHeader({
         </div>
       </div>
 
-      <div className="flex items-center gap-3 sm:gap-5">
+      <div className="flex items-center gap-2 sm:gap-4">
+        <button
+          type="button"
+          onClick={() => setSearchOpen(true)}
+          aria-label="Search dashboard (Ctrl+K)"
+          className="inline-flex h-10 items-center gap-2 rounded-xl border border-brand-border bg-brand-background px-3 text-xs font-medium text-brand-muted transition-colors hover:border-brand-accent hover:bg-brand-ice-blue hover:text-brand-primary"
+        >
+          <Search size={16} className="text-[#50C4FA]" />
+          <span className="hidden sm:inline">Search...</span>
+          <kbd className="hidden rounded border border-brand-border bg-white px-1.5 py-0.5 text-[10px] font-semibold text-brand-muted md:inline">
+            Ctrl K
+          </kbd>
+        </button>
+
         <Link
           href="/"
-          className="hidden items-center gap-2 text-xs font-medium text-slate-500 hover:text-brand-primary md:flex"
+          className="hidden items-center gap-2 text-xs font-medium text-slate-500 hover:text-brand-primary lg:flex"
         >
           Visit Website
           <ExternalLink size={14} />
@@ -138,7 +166,7 @@ export default function DashboardHeader({
               ? `Notifications (${unreadCount} unread)`
               : "Notifications"
           }
-          className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition-colors hover:bg-emerald-50"
+          className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-brand-border text-brand-muted transition-colors hover:border-brand-accent hover:bg-brand-ice-blue hover:text-brand-primary"
         >
           <Bell size={20} />
           {unreadCount > 0 && (
@@ -155,7 +183,7 @@ export default function DashboardHeader({
             onClick={() => setProfileOpen(!profileOpen)}
             className="flex items-center gap-3"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-sm font-bold text-brand-primary">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-lavender text-sm font-bold text-brand-primary">
               {initials || "U"}
             </div>
 
@@ -204,7 +232,7 @@ export default function DashboardHeader({
                     role="menuitem"
                     href={`${dashboardPath}/profile`}
                     onClick={() => setProfileOpen(false)}
-                    className="flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-emerald-50"
+                    className="flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-brand-ice-blue hover:text-brand-primary"
                   >
                     <UserRound size={17} className="shrink-0" />
                     <span>My Profile</span>
@@ -214,7 +242,7 @@ export default function DashboardHeader({
                     role="menuitem"
                     href={`${dashboardPath}/settings`}
                     onClick={() => setProfileOpen(false)}
-                    className="flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-emerald-50"
+                    className="flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-brand-ice-blue hover:text-brand-primary"
                   >
                     <Settings size={17} className="shrink-0" />
                     <span>Settings</span>
@@ -239,6 +267,13 @@ export default function DashboardHeader({
           )}
         </div>
       </div>
+
+      <GlobalSearchModal
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        navigation={navigation}
+        roleKey={user.role}
+      />
     </header>
   );
 }

@@ -61,21 +61,21 @@ function PublicJobsContent() {
   }, [loadJobs]);
 
   return (
-    <div className="min-h-[70vh] bg-[#f8fafc] py-12">
+    <div className="min-h-[70vh] bg-brand-background py-8 sm:py-10">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="rounded-3xl bg-gradient-to-br from-[#064e3b] to-[#047857] p-8 text-white sm:p-10">
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-200">
+        <div className="rounded-2xl border border-brand-border bg-brand-light p-6 text-brand-dark sm:p-8">
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-brand-deep-sky">
             D5 Connect Careers
           </span>
-          <h1 className="mt-3 text-3xl font-bold sm:text-4xl">
+          <h1 className="mt-2 text-2xl font-bold text-brand-primary sm:text-4xl">
             Find Healthcare Jobs
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-emerald-100">
+          <p className="mt-2 max-w-2xl text-sm text-brand-muted">
             Browse verified openings across hospitals, clinics, diagnostic
             centers, and medical institutions.
           </p>
 
-          <div className="mt-6 grid gap-3 rounded-2xl bg-white p-3 text-slate-800 md:grid-cols-4">
+          <div className="mt-6 grid gap-3 rounded-2xl border border-brand-border bg-white p-3 text-brand-dark md:grid-cols-4">
             <div className="relative">
               <Search
                 size={16}
@@ -88,7 +88,7 @@ function PublicJobsContent() {
                   setPage(1);
                 }}
                 placeholder="Role, title, or skill..."
-                className="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-emerald-500"
+                className="w-full rounded-xl border border-brand-border py-2.5 pl-9 pr-3 text-sm outline-none focus:border-brand-secondary"
               />
             </div>
             <div className="relative">

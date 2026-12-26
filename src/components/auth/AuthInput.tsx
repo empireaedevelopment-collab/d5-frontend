@@ -48,7 +48,7 @@ export default function AuthInput({
           type={isPassword && showPassword ? "text" : type}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
-          className={`w-full rounded-xl border bg-white py-3.5 text-sm text-slate-700 outline-none transition-all focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 ${
+          className={`w-full rounded-xl border bg-white py-3.5 text-sm text-brand-dark outline-none transition-all focus:border-brand-secondary focus:ring-2 focus:ring-brand-pale-blue ${
             error ? "border-red-400" : "border-slate-200"
           } ${Icon ? "pl-12" : "pl-4"} ${
             isPassword ? "pr-12" : "pr-4"

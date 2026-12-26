@@ -43,7 +43,7 @@ export default function ForgotPasswordForm() {
 
   return (
     <div>
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 text-brand-primary">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-ice-blue text-brand-primary">
         {success ? <CheckCircle2 size={30} /> : <KeyRound size={30} />}
       </div>
 

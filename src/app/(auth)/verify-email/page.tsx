@@ -48,7 +48,7 @@ function VerifyEmailContent() {
 
   return (
     <div className="text-center">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-brand-primary">
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-ice-blue text-brand-primary">
         {status === "loading" && (
           <LoaderCircle size={30} className="animate-spin text-brand-secondary" />
         )}

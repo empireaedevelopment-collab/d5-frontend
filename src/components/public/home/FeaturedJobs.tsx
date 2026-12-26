@@ -12,25 +12,25 @@ export default function FeaturedJobs({
   loading?: boolean;
 }) {
   return (
-    <section className="bg-[#f8fafc] py-16 lg:py-24">
+    <section className="bg-brand-background py-10 sm:py-16 lg:py-24">
 
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8">
 
         {/* Section Header */}
 
-        <div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+        <div className="mb-6 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end sm:gap-5">
 
           <div>
 
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-brand-secondary">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-brand-deep-sky">
               Discover Your Next Opportunity
             </span>
 
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-brand-dark sm:text-4xl">
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-brand-primary sm:mt-3 sm:text-4xl">
               Featured Healthcare Jobs
             </h2>
 
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-500 sm:text-base">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-brand-muted sm:mt-3 sm:text-base sm:leading-7">
               Explore career opportunities from leading
               healthcare organisations and find a role
               that matches your skills and aspirations.
@@ -40,7 +40,7 @@ export default function FeaturedJobs({
 
           <Link
             href="/jobs"
-            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-emerald-200 bg-white px-5 py-3 text-sm font-semibold text-brand-primary transition-colors hover:bg-emerald-50"
+            className="inline-flex w-fit shrink-0 items-center gap-2 rounded-xl border border-brand-soft-sky bg-white px-4 py-2.5 text-sm font-semibold text-brand-primary transition-colors hover:bg-brand-pale-blue sm:px-5 sm:py-3"
           >
             View All Jobs
             <ArrowRight size={17} />
@@ -57,9 +57,11 @@ export default function FeaturedJobs({
             ))}
           </div>
         ) : jobs.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
             {jobs.map((job) => (
-              <JobCard key={job.id} job={job} />
+              <div key={job.id} className="min-w-[85%] snap-start sm:min-w-0">
+                <JobCard job={job} />
+              </div>
             ))}
           </div>
         ) : (

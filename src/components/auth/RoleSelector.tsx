@@ -54,8 +54,8 @@ export default function RoleSelector({
             onClick={() => onChange(role.value)}
             className={`flex flex-col items-center rounded-2xl border p-4 text-center transition-all ${
               selected
-                ? "border-brand-secondary bg-emerald-50 ring-1 ring-brand-secondary"
-                : "border-slate-200 bg-white hover:border-emerald-300"
+                ? "border-brand-primary bg-brand-lavender ring-1 ring-brand-primary"
+                : "border-brand-border bg-white hover:border-brand-accent"
             }`}
           >
             <Icon

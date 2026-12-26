@@ -28,15 +28,15 @@ export default function HowItWorks() {
     : employerSteps;
 
   return (
-    <section className="bg-white py-16 lg:py-24">
+    <section className="bg-white py-10 sm:py-16 lg:py-24">
 
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8">
 
         {/* Section Header */}
 
         <div className="mx-auto max-w-3xl text-center">
 
-          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-2 text-xs font-semibold text-brand-secondary">
+          <div className="inline-flex items-center gap-2 rounded-full bg-brand-ice-blue px-4 py-1.5 text-xs font-semibold text-brand-deep-sky sm:py-2">
 
             <Route size={16} />
 

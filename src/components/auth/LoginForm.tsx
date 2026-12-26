@@ -151,8 +151,8 @@ export default function LoginForm({
 
       <div className="mb-8">
         {adminOnly && (
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-            <ShieldCheck className="h-3.5 w-3.5" />
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-brand-soft-sky bg-brand-ice-blue px-3 py-1 text-xs font-semibold text-brand-primary">
+            <ShieldCheck className="h-3.5 w-3.5 text-brand-deep-sky" />
             Admin Portal
           </div>
         )}
@@ -198,7 +198,7 @@ export default function LoginForm({
                 setPublicRole(nextRole);
                 setError("");
               }}
-              className="h-12 w-full appearance-none rounded-lg border border-slate-200 bg-white pl-11 pr-10 text-sm font-medium text-slate-800 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:bg-slate-50"
+              className="h-12 w-full appearance-none rounded-lg border border-slate-200 bg-white pl-11 pr-10 text-sm font-medium text-slate-800 outline-none transition focus:border-brand-secondary focus:ring-2 focus:ring-brand-pale-blue disabled:cursor-not-allowed disabled:bg-slate-50"
             >
               {publicRoles.map((item) => (
                 <option key={item.value} value={item.value}>
@@ -253,7 +253,7 @@ export default function LoginForm({
               onChange={(e) => setEmail(e.target.value)}
               required
               disabled={loading}
-              className="h-12 w-full rounded-lg border border-slate-200 bg-white pl-11 pr-4 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+              className="h-12 w-full rounded-lg border border-slate-200 bg-white pl-11 pr-4 text-sm outline-none focus:border-brand-secondary focus:ring-2 focus:ring-brand-pale-blue"
             />
           </div>
         </div>
@@ -280,7 +280,7 @@ export default function LoginForm({
               onChange={(e) => setPassword(e.target.value)}
               required
               disabled={loading}
-              className="h-12 w-full rounded-lg border border-slate-200 bg-white pl-11 pr-12 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+              className="h-12 w-full rounded-lg border border-slate-200 bg-white pl-11 pr-12 text-sm outline-none focus:border-brand-secondary focus:ring-2 focus:ring-brand-pale-blue"
             />
 
             <button
@@ -344,7 +344,7 @@ export default function LoginForm({
 
           <Link
             href={`/register?role=${roleQuery}`}
-            className="font-semibold text-emerald-700 hover:underline"
+            className="font-semibold text-brand-deep-sky hover:underline"
           >
             Create an account
           </Link>

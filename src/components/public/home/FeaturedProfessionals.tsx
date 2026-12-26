@@ -16,15 +16,15 @@ export default function FeaturedProfessionals({
   loading?: boolean;
 }) {
   return (
-    <section className="bg-brand-background py-16 lg:py-24">
+    <section className="bg-brand-background py-10 sm:py-16 lg:py-24">
 
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8">
 
         {/* Section Header */}
 
-        <div className="mx-auto mb-12 max-w-3xl text-center">
+        <div className="mx-auto mb-8 max-w-3xl text-center sm:mb-12">
 
-          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-2 text-xs font-semibold text-brand-secondary">
+          <div className="inline-flex items-center gap-2 rounded-full bg-brand-ice-blue px-4 py-1.5 text-xs font-semibold text-brand-deep-sky sm:py-2">
 
             <UsersRound size={16} />
 
@@ -62,12 +62,13 @@ export default function FeaturedProfessionals({
             ))}
           </div>
         ) : professionals.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pb-0 xl:grid-cols-4">
             {professionals.map((professional) => (
-              <ProfessionalCard
-                key={professional.id}
-                professional={professional}
-              />
+              <div key={professional.id} className="min-w-[82%] snap-start sm:min-w-0">
+                <ProfessionalCard
+                  professional={professional}
+                />
+              </div>
             ))}
           </div>
         ) : (

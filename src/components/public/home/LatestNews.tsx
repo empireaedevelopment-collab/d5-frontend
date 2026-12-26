@@ -24,17 +24,17 @@ export default function LatestNews({
     .slice(0, 3);
 
   return (
-    <section className="bg-white py-16 lg:py-24">
+    <section className="bg-white py-10 sm:py-16 lg:py-24">
 
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8">
 
         {/* Section Header */}
 
-        <div className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-12 lg:flex-row lg:items-end lg:gap-6">
 
           <div className="max-w-3xl">
 
-            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-2 text-xs font-semibold text-brand-secondary">
+            <div className="inline-flex items-center gap-2 rounded-full bg-brand-ice-blue px-4 py-1.5 text-xs font-semibold text-brand-deep-sky sm:py-2">
 
               <Newspaper size={16} />
 
@@ -69,7 +69,7 @@ export default function LatestNews({
 
           <Link
             href="/news"
-            className="inline-flex w-fit shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-5 py-3 text-sm font-semibold text-brand-primary transition-colors hover:border-brand-primary hover:bg-emerald-50"
+            className="inline-flex w-fit shrink-0 items-center justify-center gap-2 rounded-xl border border-brand-soft-sky bg-white px-5 py-3 text-sm font-semibold text-brand-primary transition-colors hover:border-brand-accent hover:bg-brand-pale-blue"
           >
 
             View All News
@@ -90,13 +90,14 @@ export default function LatestNews({
           </div>
         ) : visibleArticles.length > 0 ? (
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
 
             {visibleArticles.map((article) => (
-              <NewsCard
-                key={article.id}
-                article={article}
-              />
+              <div key={article.id} className="min-w-[85%] snap-start sm:min-w-0">
+                <NewsCard
+                  article={article}
+                />
+              </div>
             ))}
 
           </div>

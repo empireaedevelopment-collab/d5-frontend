@@ -48,7 +48,7 @@ export default function AuthLayout({
             className="object-cover object-center"
           />
 
-          <div className="absolute inset-0 bg-gradient-to-t from-emerald-950 via-emerald-950/70 to-emerald-950/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-brand-primary via-brand-primary/80 to-brand-primary/35" />
 
           <div className="relative z-10 flex h-full flex-col justify-between p-10 xl:p-14">
           <Link href="/" className="flex w-fit items-center">
@@ -56,18 +56,18 @@ export default function AuthLayout({
           </Link>
 
           <div>
-            <p className="text-xs font-semibold tracking-[0.2em] text-emerald-200">
+            <p className="text-xs font-semibold tracking-[0.2em] text-brand-soft-sky">
               YOUR HEALTHCARE JOURNEY STARTS HERE
             </p>
 
             <h2 className="mt-5 max-w-xl text-4xl font-semibold leading-tight tracking-tight text-white xl:text-6xl">
               Better careers.
-              <span className="block text-emerald-200">
+              <span className="block text-brand-accent">
                 Better healthcare.
               </span>
             </h2>
 
-            <p className="mt-5 max-w-lg text-sm leading-7 text-emerald-50">
+            <p className="mt-5 max-w-lg text-sm leading-7 text-white/85">
               Discover opportunities, connect with healthcare
               talent and build a meaningful professional future.
             </p>
@@ -78,7 +78,7 @@ export default function AuthLayout({
 
                 return (
                   <div key={item.title} className="flex items-center gap-4">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-emerald-100 backdrop-blur">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-brand-soft-sky backdrop-blur">
                       <Icon size={21} />
                     </div>
 
@@ -86,7 +86,7 @@ export default function AuthLayout({
                       <h3 className="text-sm font-semibold text-white">
                         {item.title}
                       </h3>
-                      <p className="mt-1 text-xs text-emerald-100">
+                      <p className="mt-1 text-xs text-white/80">
                         {item.description}
                       </p>
                     </div>

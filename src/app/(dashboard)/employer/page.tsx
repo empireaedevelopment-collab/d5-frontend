@@ -17,11 +17,17 @@ import {
   Loader2,
   CreditCard,
   BarChart3,
+  Gift,
+  Search,
 } from "lucide-react";
 import {
   employerService,
   type EmployerOverviewDto,
 } from "@/services/employerService";
+import InteractiveBarChart from "@/components/dashboard/common/InteractiveBarChart";
+import InteractiveDonutChart from "@/components/dashboard/common/InteractiveDonutChart";
+import MembershipProgressCard from "@/components/dashboard/common/MembershipProgressCard";
+import MiniInterviewCalendar from "@/components/dashboard/common/MiniInterviewCalendar";
 
 function formatDateTime(value: string) {
   return new Intl.DateTimeFormat("en-IN", {
@@ -38,6 +44,7 @@ export default function EmployerOverviewPage() {
   const [data, setData] = useState<EmployerOverviewDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [chartTab, setChartTab] = useState<"PIPELINE" | "JOBS">("PIPELINE");
 
   async function loadOverview() {
     try {
@@ -165,13 +172,103 @@ export default function EmployerOverviewPage() {
 
           <Link
             href="/employer/post-job"
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-secondary"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-indigo"
           >
             <PlusCircle size={17} />
             Post a Job
           </Link>
         </div>
       </div>
+
+      {/* First Section: Interactive Recruitment Analytics */}
+      <section className="rounded-2xl border border-brand-border bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 text-lg font-bold text-brand-primary">
+              <BarChart3 size={19} className="text-[#50C4FA]" />
+              Interactive Recruitment Analytics
+            </h2>
+            <p className="mt-0.5 text-xs text-brand-muted">
+              Weekly applications ({data.stats.applicationsLast7Days ?? 0} in last 7 days) and live pipeline breakdown.
+            </p>
+          </div>
+          <Link
+            href="/employer/analytics"
+            className="text-xs font-semibold text-brand-deep-sky hover:underline"
+          >
+            Full Analytics
+          </Link>
+        </div>
+
+        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center">
+          <InteractiveBarChart
+            items={(data.weeklyApplications ?? []).map((w) => ({
+              label: w.label,
+              value: w.count,
+              subLabel: "Applications",
+            }))}
+            valueFormatter={(v) => `${v} application${v === 1 ? "" : "s"}`}
+          />
+
+          <div className="rounded-xl border border-brand-border bg-brand-background/50 p-4">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-primary">
+                {chartTab === "PIPELINE" ? "Application Pipeline" : "Job Portfolio"}
+              </p>
+              <div className="flex gap-1 rounded-lg border border-brand-border bg-white p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setChartTab("PIPELINE")}
+                  className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                    chartTab === "PIPELINE"
+                      ? "bg-brand-lavender text-brand-primary"
+                      : "text-brand-muted hover:text-brand-primary"
+                  }`}
+                >
+                  Pipeline
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChartTab("JOBS")}
+                  className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                    chartTab === "JOBS"
+                      ? "bg-brand-lavender text-brand-primary"
+                      : "text-brand-muted hover:text-brand-primary"
+                  }`}
+                >
+                  Jobs
+                </button>
+              </div>
+            </div>
+
+            {chartTab === "PIPELINE" ? (
+              <InteractiveDonutChart
+                centerLabel="Applicants"
+                centerValue={data.stats.totalApplications}
+                emptyMessage="Candidate applications will appear here."
+                segments={[
+                  { label: "Submitted", value: data.applicationStatusDistribution.SUBMITTED || 0, color: "#50C4FA" },
+                  { label: "Under Review", value: data.applicationStatusDistribution.UNDER_REVIEW || 0, color: "#484DA0" },
+                  { label: "Shortlisted", value: data.applicationStatusDistribution.SHORTLISTED || 0, color: "#06B59A" },
+                  { label: "Interview / Selected", value: (data.applicationStatusDistribution.INTERVIEW_SCHEDULED || 0) + (data.applicationStatusDistribution.SELECTED || 0), color: "#0C0671" },
+                ]}
+              />
+            ) : (
+              <InteractiveDonutChart
+                centerLabel="Jobs"
+                centerValue={data.stats.totalJobs}
+                emptyMessage="Post your first job to see portfolio distribution."
+                segments={[
+                  { label: "Published", value: data.jobStatusDistribution.PUBLISHED || 0, color: "#06B59A" },
+                  { label: "Pending Approval", value: data.jobStatusDistribution.PENDING_APPROVAL || 0, color: "#50C4FA" },
+                  { label: "Draft", value: data.jobStatusDistribution.DRAFT || 0, color: "#484DA0" },
+                  { label: "Paused / Closed", value: (data.jobStatusDistribution.PAUSED || 0) + (data.jobStatusDistribution.CLOSED || 0), color: "#0C0671" },
+                ]}
+              />
+            )}
+          </div>
+        </div>
+      </section>
 
       {/* Primary KPIs */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -254,165 +351,198 @@ export default function EmployerOverviewPage() {
         </Link>
       </section>
 
-      {/* Weekly Application Statistics */}
-      {data.weeklyApplications && data.weeklyApplications.length > 0 && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="flex items-center gap-2 text-lg font-semibold text-brand-dark">
-                <BarChart3 size={19} className="text-brand-secondary" />
-                Weekly Application Statistics
-              </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                Real candidate applications received across the past 4 weeks ({data.stats.applicationsLast7Days ?? 0} in the last 7 days).
-              </p>
-            </div>
-            <Link
-              href="/employer/analytics"
-              className="text-xs font-semibold text-brand-secondary hover:underline"
-            >
-              View Analytics
-            </Link>
-          </div>
+      {/* Membership Tracker & Quick Actions */}
+      <section className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
+        <MembershipProgressCard
+          planName={membership?.planName}
+          hasActivePlan={Boolean(membership?.hasActivePlan)}
+          endsAt={membership?.endsAt}
+          quotaLabel="Job Postings Used"
+          used={membership?.jobPostsUsed ?? 0}
+          limit={membership?.jobPostLimit ?? 0}
+          isUnlimited={Boolean(membership?.isUnlimitedJobPosts)}
+          href="/employer/membership"
+        />
 
-          <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {(() => {
-              const maxCount = Math.max(
-                1,
-                ...data.weeklyApplications.map((w) => w.count)
-              );
-              return data.weeklyApplications.map((week) => {
-                const heightPct = Math.round((week.count / maxCount) * 100);
-                return (
-                  <div
-                    key={week.label}
-                    className="rounded-xl border border-slate-100 bg-slate-50 p-3"
-                  >
-                    <div className="flex h-20 items-end">
-                      <div
-                        className="w-full rounded-md bg-brand-secondary transition-all"
-                        style={{ height: `${Math.max(8, heightPct)}%` }}
-                      />
-                    </div>
-                    <p className="mt-2 text-lg font-semibold text-brand-dark">
-                      {week.count}
-                    </p>
-                    <p className="truncate text-[11px] text-slate-500">
-                      {week.label}
-                    </p>
-                  </div>
-                );
-              });
-            })()}
-          </div>
-        </section>
-      )}
-
-      {/* Distribution Bars */}
-      <section className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-brand-dark">
-              Job Portfolio Status
-            </h2>
-            <Link
-              href="/employer/jobs"
-              className="text-xs font-semibold text-brand-secondary hover:underline"
-            >
-              Manage Jobs
-            </Link>
-          </div>
-          <div className="mt-5 space-y-3">
+        <div className="rounded-2xl border border-brand-border bg-white p-5">
+          <h2 className="text-base font-bold text-brand-primary">
+            Quick Actions
+          </h2>
+          <p className="mt-0.5 text-xs text-brand-muted">
+            Jump directly to your most-used recruitment tools.
+          </p>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {[
-              "PUBLISHED",
-              "PENDING_APPROVAL",
-              "REJECTED",
-              "DRAFT",
-              "PAUSED",
-              "CLOSED",
-            ].map((status) => {
-              const count = data.jobStatusDistribution[status] || 0;
-              const pct =
-                data.stats.totalJobs > 0
-                  ? Math.round((count / data.stats.totalJobs) * 100)
-                  : 0;
+              { label: "Post New Job", href: "/employer/post-job", icon: PlusCircle },
+              { label: "Find Talent", href: "/employer/talent", icon: Search },
+              { label: "View Applicants", href: "/employer/applications", icon: ClipboardList },
+              { label: "Schedule Interview", href: "/employer/interviews", icon: CalendarClock },
+              { label: "Open Messages", href: "/employer/messages", icon: MessageSquare },
+              { label: "Refer & Earn", href: "/employer/referrals", icon: Gift },
+            ].map((act) => {
+              const Icon = act.icon;
               return (
-                <div key={status}>
-                  <div className="flex justify-between text-xs font-medium text-slate-600">
-                    <span>{status.replace(/_/g, " ")}</span>
-                    <span>
-                      {count} ({pct}%)
-                    </span>
-                  </div>
-                  <div className="mt-1.5 h-2 rounded-full bg-slate-100">
-                    <div
-                      className="h-2 rounded-full bg-brand-secondary transition-all"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-brand-dark">
-              Application Pipeline
-            </h2>
-            <Link
-              href="/employer/analytics"
-              className="text-xs font-semibold text-brand-secondary hover:underline"
-            >
-              Full Analytics
-            </Link>
-          </div>
-          <div className="mt-5 space-y-3">
-            {[
-              "SUBMITTED",
-              "UNDER_REVIEW",
-              "SHORTLISTED",
-              "INTERVIEW_SCHEDULED",
-              "SELECTED",
-              "REJECTED",
-            ].map((status) => {
-              const count = data.applicationStatusDistribution[status] || 0;
-              const pct =
-                data.stats.totalApplications > 0
-                  ? Math.round((count / data.stats.totalApplications) * 100)
-                  : 0;
-              return (
-                <div key={status}>
-                  <div className="flex justify-between text-xs font-medium text-slate-600">
-                    <span>{status.replace(/_/g, " ")}</span>
-                    <span>
-                      {count} ({pct}%)
-                    </span>
-                  </div>
-                  <div className="mt-1.5 h-2 rounded-full bg-slate-100">
-                    <div
-                      className="h-2 rounded-full bg-brand-primary transition-all"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
+                <Link
+                  key={act.href}
+                  href={act.href}
+                  className="flex items-center gap-2.5 rounded-xl border border-brand-border bg-brand-background/60 px-3.5 py-3 text-xs font-semibold text-brand-primary transition-colors hover:border-brand-accent hover:bg-brand-ice-blue"
+                >
+                  <Icon size={16} className="shrink-0 text-[#50C4FA]" />
+                  <span className="truncate">{act.label}</span>
+                </Link>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* Recent Applications & Upcoming Interviews */}
+      {/* Interactive Recruitment Pipeline */}
+      <section className="rounded-2xl border border-brand-border bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-bold text-brand-primary">
+              Recruitment Pipeline
+            </h2>
+            <p className="mt-0.5 text-xs text-brand-muted">
+              Scroll horizontally to review candidates by stage. Manage status updates safely inside Applications.
+            </p>
+          </div>
+          <Link
+            href="/employer/applications"
+            className="text-xs font-semibold text-brand-deep-sky hover:underline"
+          >
+            Manage Pipeline
+          </Link>
+        </div>
+
+        <div className="no-scrollbar mt-4 flex gap-4 overflow-x-auto pb-2">
+          {[
+            { key: "SUBMITTED", label: "Applied" },
+            { key: "UNDER_REVIEW", label: "Under Review" },
+            { key: "SHORTLISTED", label: "Shortlisted" },
+            { key: "INTERVIEW_SCHEDULED", label: "Interview" },
+            { key: "SELECTED", label: "Selected" },
+          ].map((col) => {
+            const stageApps = data.recentApplications.filter(
+              (a) => a.status === col.key
+            );
+            const totalInStage =
+              data.applicationStatusDistribution[col.key] ?? stageApps.length;
+
+            return (
+              <div
+                key={col.key}
+                className="min-w-[230px] flex-1 rounded-xl border border-brand-border bg-brand-background/70 p-3"
+              >
+                <div className="flex items-center justify-between border-b border-brand-border pb-2">
+                  <span className="text-xs font-bold text-brand-primary">
+                    {col.label}
+                  </span>
+                  <span className="rounded-full bg-brand-pale-blue px-2 py-0.5 text-[11px] font-bold text-brand-deep-sky">
+                    {totalInStage}
+                  </span>
+                </div>
+
+                <div className="mt-3 space-y-2.5">
+                  {stageApps.length === 0 ? (
+                    <p className="py-4 text-center text-[11px] text-brand-muted">
+                      No recent candidates in this stage
+                    </p>
+                  ) : (
+                    stageApps.slice(0, 3).map((app) => (
+                      <div
+                        key={app.id}
+                        className="rounded-xl border border-brand-border bg-white p-3"
+                      >
+                        <p className="truncate text-xs font-bold text-brand-primary">
+                          {app.candidateName}
+                        </p>
+                        <p className="mt-0.5 truncate text-[11px] text-brand-muted">
+                          {app.candidateDesignation || "Healthcare Professional"}
+                        </p>
+                        <p className="mt-1 truncate text-[11px] font-medium text-brand-dark">
+                          {app.jobTitle}
+                        </p>
+                        <Link
+                          href="/employer/applications"
+                          className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-brand-deep-sky hover:underline"
+                        >
+                          View Candidate
+                          <ArrowRight size={11} />
+                        </Link>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Distribution Charts */}
       <section className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="rounded-2xl border border-brand-border bg-white p-6">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-brand-primary">
+              Job Portfolio Status
+            </h2>
+            <Link
+              href="/employer/jobs"
+              className="text-xs font-semibold text-brand-deep-sky hover:underline"
+            >
+              Manage Jobs
+            </Link>
+          </div>
+          <InteractiveDonutChart
+            centerLabel="Jobs"
+            centerValue={data.stats.totalJobs}
+            emptyMessage="Post your first job to see portfolio distribution."
+            segments={[
+              { label: "Published", value: data.jobStatusDistribution.PUBLISHED || 0, color: "#06B59A" },
+              { label: "Pending Approval", value: data.jobStatusDistribution.PENDING_APPROVAL || 0, color: "#50C4FA" },
+              { label: "Draft", value: data.jobStatusDistribution.DRAFT || 0, color: "#484DA0" },
+              { label: "Paused / Closed", value: (data.jobStatusDistribution.PAUSED || 0) + (data.jobStatusDistribution.CLOSED || 0), color: "#0C0671" },
+            ]}
+          />
+        </div>
+
+        <div className="rounded-2xl border border-brand-border bg-white p-6">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-brand-primary">
+              Application Pipeline Breakdown
+            </h2>
+            <Link
+              href="/employer/analytics"
+              className="text-xs font-semibold text-brand-deep-sky hover:underline"
+            >
+              Full Analytics
+            </Link>
+          </div>
+          <InteractiveDonutChart
+            centerLabel="Applicants"
+            centerValue={data.stats.totalApplications}
+            emptyMessage="Candidate applications will appear here."
+            segments={[
+              { label: "Submitted", value: data.applicationStatusDistribution.SUBMITTED || 0, color: "#50C4FA" },
+              { label: "Under Review", value: data.applicationStatusDistribution.UNDER_REVIEW || 0, color: "#484DA0" },
+              { label: "Shortlisted", value: data.applicationStatusDistribution.SHORTLISTED || 0, color: "#06B59A" },
+              { label: "Interview / Selected", value: (data.applicationStatusDistribution.INTERVIEW_SCHEDULED || 0) + (data.applicationStatusDistribution.SELECTED || 0), color: "#0C0671" },
+            ]}
+          />
+        </div>
+      </section>
+
+      {/* Recent Applications & Upcoming Interview Calendar */}
+      <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="rounded-2xl border border-brand-border bg-white p-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-brand-dark">
+            <h2 className="text-lg font-semibold text-brand-primary">
               Recent Applications
             </h2>
             <Link
               href="/employer/applications"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-brand-secondary hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-brand-deep-sky hover:underline"
             >
               View All
               <ArrowRight size={14} />
@@ -434,7 +564,7 @@ export default function EmployerOverviewPage() {
                       {app.candidateDesignation} · {app.jobTitle}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                  <span className="shrink-0 rounded-full bg-brand-mint px-2.5 py-1 text-xs font-medium text-brand-dark-teal">
                     {app.status.replace(/_/g, " ")}
                   </span>
                 </div>
@@ -447,53 +577,16 @@ export default function EmployerOverviewPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-brand-dark">
-              Upcoming Interviews
-            </h2>
-            <Link
-              href="/employer/interviews"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-brand-secondary hover:underline"
-            >
-              Manage Interviews
-              <ArrowRight size={14} />
-            </Link>
-          </div>
-
-          {data.upcomingInterviews.length > 0 ? (
-            <div className="mt-4 divide-y divide-slate-100">
-              {data.upcomingInterviews.map((iv) => (
-                <div
-                  key={iv.id}
-                  className="flex items-center justify-between gap-3 py-3"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-brand-dark">
-                      {iv.candidateName}
-                    </p>
-                    <p className="truncate text-xs text-slate-500">
-                      {iv.jobTitle} · {iv.mode}
-                    </p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className="text-xs font-medium text-brand-dark">
-                      {formatDateTime(iv.scheduledAt)}
-                    </p>
-                    <p className="text-[11px] text-emerald-700">
-                      <CheckCircle2 size={11} className="mr-1 inline" />
-                      {iv.status}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-4 text-sm text-slate-500">
-              No upcoming interviews scheduled.
-            </p>
-          )}
-        </div>
+        <MiniInterviewCalendar
+          interviews={data.upcomingInterviews.map((iv) => ({
+            id: iv.id,
+            title: iv.candidateName,
+            subtitle: `${iv.jobTitle} · ${iv.mode}`,
+            scheduledAt: iv.scheduledAt,
+            href: "/employer/interviews",
+          }))}
+          viewAllHref="/employer/interviews"
+        />
       </section>
     </div>
   );
