@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import DashboardSidebar from "./DashboardSidebar";
 import DashboardHeader from "./DashboardHeader";
+import MobileBottomNav from "./MobileBottomNav";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { disconnectRealtimeSocket } from "@/lib/socket";
@@ -84,7 +85,13 @@ export default function DashboardShell({
           loggingOut={loggingOut}
         />
 
-        <main className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
+        <main
+          className={`mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8 ${
+            dashboardPath === "/job-seeker" || dashboardPath === "/employer"
+              ? "pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-8"
+              : ""
+          }`}
+        >
           {error && (
             <div
               role="alert"
@@ -105,6 +112,11 @@ export default function DashboardShell({
           {children}
         </main>
       </div>
+
+      <MobileBottomNav
+        dashboardPath={dashboardPath}
+        onMoreClick={() => setMobileOpen(true)}
+      />
     </div>
   );
 }

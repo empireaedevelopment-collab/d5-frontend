@@ -5,6 +5,10 @@
   --brand-secondary: #06B59A;
   --brand-dark-teal: #007E70;
   --brand-accent: #50C4FA;
+  --brand-deep-sky: #0369A1;
+  --brand-soft-sky: #BAE6FD;
+  --brand-pale-blue: #E0F2FE;
+  --brand-ice-blue: #F0F9FF;
   --brand-indigo: #484DA0;
   --brand-lavender: #EEEDF8;
   --brand-mint: #E5F8F3;
@@ -26,6 +30,10 @@
   --color-brand-secondary: #06B59A;
   --color-brand-dark-teal: #007E70;
   --color-brand-accent: #50C4FA;
+  --color-brand-deep-sky: #0369A1;
+  --color-brand-soft-sky: #BAE6FD;
+  --color-brand-pale-blue: #E0F2FE;
+  --color-brand-ice-blue: #F0F9FF;
   --color-brand-indigo: #484DA0;
   --color-brand-lavender: #EEEDF8;
   --color-brand-mint: #E5F8F3;
@@ -42,6 +50,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -49,6 +58,14 @@ body {
   color: #20243A;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
 ::selection {

@@ -96,27 +96,27 @@ export default function DashboardHeader({
     .join("");
 
   return (
-    <header className="sticky top-0 z-30 flex h-20 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
-      <div className="flex min-w-0 items-center gap-4">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-brand-border bg-white/95 px-4 backdrop-blur sm:px-6 lg:h-20 lg:px-8">
+      <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
           onClick={onMenuClick}
           aria-label="Open navigation"
-          className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-brand-primary transition-colors hover:bg-brand-ice-blue lg:hidden"
         >
-          <Menu size={24} />
+          <Menu size={22} />
         </button>
 
         <div className="min-w-0">
-          <p className="flex items-center gap-1 truncate text-xs text-slate-500">
+          <p className="flex items-center gap-1 truncate text-xs text-brand-muted">
             <span>{matchedItem?.groupTitle || "Workspace"}</span>
             <ChevronRight size={12} className="shrink-0 text-slate-400" />
-            <span className="truncate font-medium text-brand-secondary">
+            <span className="truncate font-semibold text-brand-deep-sky">
               {matchedItem?.label || "Dashboard"}
             </span>
           </p>
 
-          <h1 className="truncate text-lg font-semibold text-brand-dark">
+          <h1 className="truncate text-base font-bold text-brand-primary sm:text-lg">
             {matchedItem?.label || "Dashboard"}
           </h1>
         </div>

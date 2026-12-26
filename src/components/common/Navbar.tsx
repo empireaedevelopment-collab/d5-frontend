@@ -155,7 +155,7 @@ export default function Navbar() {
           {user ? (
             <Link
               href={dashboardRoutes[user.role]}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-secondary"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-indigo"
             >
               <LayoutDashboard size={16} />
               Go to Dashboard
@@ -164,7 +164,7 @@ export default function Navbar() {
             <>
               <Link
                 href="/login"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 px-5 py-2.5 text-sm font-semibold text-brand-primary transition-colors hover:border-brand-primary hover:bg-emerald-50"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-brand-soft-sky bg-brand-ice-blue px-5 py-2.5 text-sm font-semibold text-brand-primary transition-colors hover:border-brand-accent hover:bg-brand-pale-blue"
               >
                 <LogIn size={16} />
                 Login
@@ -172,7 +172,7 @@ export default function Navbar() {
 
               <Link
                 href="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-secondary"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-indigo"
               >
                 Register
                 <ArrowRight size={16} />
@@ -195,7 +195,7 @@ export default function Navbar() {
           onClick={() =>
             setMobileMenuOpen((previous) => !previous)
           }
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-brand-primary transition-colors hover:bg-emerald-50 xl:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-brand-border text-brand-primary transition-colors hover:bg-brand-ice-blue xl:hidden"
         >
 
           {mobileMenuOpen ? (
@@ -233,17 +233,17 @@ export default function Navbar() {
                     aria-current={
                       active ? "page" : undefined
                     }
-                    className={`flex items-center justify-between rounded-xl px-4 py-3.5 text-sm font-medium transition-colors ${
+                    className={`flex min-h-[44px] items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
                       active
-                        ? "bg-emerald-50 font-semibold text-brand-primary"
-                        : "text-slate-600 hover:bg-slate-50 hover:text-brand-primary"
+                        ? "bg-brand-lavender font-semibold text-brand-primary"
+                        : "text-brand-dark hover:bg-brand-ice-blue hover:text-brand-primary"
                     }`}
                   >
 
                     {link.label}
 
                     {active && (
-                      <span className="h-2 w-2 rounded-full bg-brand-secondary" />
+                      <span className="h-2 w-2 rounded-full bg-brand-accent" />
                     )}
 
                   </Link>
@@ -269,7 +269,7 @@ export default function Navbar() {
                   <Link
                     href="/login"
                     onClick={closeMobileMenu}
-                    className="flex items-center justify-center gap-2 rounded-xl border border-emerald-200 px-5 py-3.5 text-sm font-semibold text-brand-primary hover:bg-emerald-50"
+                    className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-brand-soft-sky bg-brand-ice-blue px-5 py-3 text-sm font-semibold text-brand-primary hover:bg-brand-pale-blue"
                   >
                     <LogIn size={18} />
                     Login
@@ -278,7 +278,7 @@ export default function Navbar() {
                   <Link
                     href="/register"
                     onClick={closeMobileMenu}
-                    className="flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-3.5 text-sm font-semibold text-white hover:bg-brand-secondary"
+                    className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-3 text-sm font-semibold text-white hover:bg-brand-indigo"
                   >
                     <UserRoundPlus size={18} />
                     Register
@@ -289,7 +289,7 @@ export default function Navbar() {
 
             {/* Mobile Employer CTA */}
 
-            <div className="mt-5 rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+            <div className="mt-5 rounded-xl border border-brand-soft-sky bg-brand-ice-blue p-4">
 
               <h3 className="text-sm font-bold text-brand-primary">
 
@@ -297,7 +297,7 @@ export default function Navbar() {
 
               </h3>
 
-              <p className="mt-2 text-xs leading-6 text-slate-600">
+              <p className="mt-2 text-xs leading-6 text-brand-muted">
 
                 Discover qualified healthcare professionals
                 and find the right talent for your organisation.
@@ -307,7 +307,7 @@ export default function Navbar() {
               <Link
                 href="/register?role=employer"
                 onClick={closeMobileMenu}
-                className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-brand-secondary hover:underline"
+                className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-brand-deep-sky hover:underline"
               >
 
                 Register as Employer

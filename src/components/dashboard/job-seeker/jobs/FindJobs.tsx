@@ -445,23 +445,31 @@ export default function FindJobs() {
         {/* Filters */}
 
         <aside
-          className={`rounded-2xl border border-slate-200 bg-white p-5 ${
-            mobileFilters ? "block" : "hidden"
+          className={`${
+            mobileFilters
+              ? "fixed inset-0 z-50 flex flex-col justify-end bg-slate-950/50 backdrop-blur-xs xl:static xl:z-auto xl:block xl:bg-transparent xl:backdrop-blur-none"
+              : "hidden"
           } xl:block`}
+          onClick={(e) => {
+            if (mobileFilters && e.target === e.currentTarget) {
+              setMobileFilters(false);
+            }
+          }}
         >
+          <div className="max-h-[85dvh] overflow-y-auto rounded-t-3xl border border-brand-border bg-white p-5 shadow-xl xl:max-h-none xl:rounded-2xl xl:shadow-none">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 font-semibold text-brand-dark">
-              <SlidersHorizontal size={18} />
+            <h2 className="flex items-center gap-2 font-semibold text-brand-primary">
+              <SlidersHorizontal size={18} className="text-brand-deep-sky" />
               Filters
             </h2>
 
             <button
               type="button"
               onClick={resetFilters}
-              className="flex items-center gap-1 text-xs font-medium text-brand-secondary"
+              className="flex min-h-[36px] items-center gap-1 text-xs font-semibold text-brand-deep-sky hover:underline"
             >
               <RotateCcw size={14} />
-              Reset
+              Clear Filters
             </button>
           </div>
 
@@ -516,7 +524,7 @@ export default function FindJobs() {
                       e.target.checked
                     )
                   }
-                  className="h-4 w-4 accent-emerald-700"
+                  className="h-4 w-4 accent-brand-primary"
                 />
 
                 Verified Employers Only
@@ -530,7 +538,7 @@ export default function FindJobs() {
                     setSavedOnly(e.target.checked);
                     setPage(1);
                   }}
-                  className="h-4 w-4 accent-emerald-700"
+                  className="h-4 w-4 accent-brand-primary"
                 />
 
                 Saved Jobs Only
@@ -541,10 +549,11 @@ export default function FindJobs() {
           <button
             type="button"
             onClick={() => setMobileFilters(false)}
-            className="mt-6 w-full rounded-xl bg-brand-primary py-3 text-xs font-semibold text-white xl:hidden"
+            className="mt-6 min-h-[44px] w-full rounded-xl bg-brand-primary py-3 text-xs font-semibold text-white transition-colors hover:bg-brand-indigo xl:hidden"
           >
-            Show Results
+            Apply Filters ({filteredJobs.length} jobs)
           </button>
+          </div>
         </aside>
 
         {/* Job Results */}
@@ -566,9 +575,9 @@ export default function FindJobs() {
                 type="button"
                 onClick={() => setMobileFilters(!mobileFilters)}
                 aria-expanded={mobileFilters}
-                className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs xl:hidden"
+                className="flex min-h-[44px] items-center gap-2 rounded-xl border border-brand-soft-sky bg-brand-ice-blue px-3.5 py-2.5 text-xs font-semibold text-brand-primary xl:hidden"
               >
-                <SlidersHorizontal size={16} />
+                <SlidersHorizontal size={16} className="text-brand-deep-sky" />
                 Filters
               </button>
 
