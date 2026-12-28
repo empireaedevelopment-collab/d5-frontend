@@ -16,11 +16,9 @@ import {
   BriefcaseBusiness,
   Building2,
   MapPin,
-  HeartPulse,
   GraduationCap,
   Bell,
   MessageSquare,
-  CreditCard,
   CheckCircle2,
   Clock3,
   Gift,
@@ -64,6 +62,12 @@ const quickActions = [
     description: "Develop your healthcare skills",
     icon: GraduationCap,
     href: "/job-seeker/events",
+  },
+  {
+    title: "Refer & Earn",
+    description: "Invite colleagues and earn rewards",
+    icon: Gift,
+    href: "/job-seeker/referrals",
   },
 ];
 
@@ -133,18 +137,6 @@ export default function JobSeekerOverview() {
   const membership = overview?.membership;
   const resumeStatus = overview?.resumeStatus;
   const credentialSummary = overview?.credentialSummary;
-  const expiryLabel = membership?.endsAt
-    ? new Date(membership.endsAt).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
-    : "No active expiry";
-  const quotaLabel = !membership?.hasActivePlan
-    ? "No active plan"
-    : membership.isUnlimitedApplications
-      ? "Unlimited applications"
-      : `${membership.applicationsRemaining ?? 0} of ${membership.applicationLimit} remaining`;
 
   return (
     <div className="space-y-7">
@@ -589,18 +581,18 @@ export default function JobSeekerOverview() {
           />
 
           {/* Profile Completion */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6">
+          <section className="rounded-2xl border border-brand-border bg-white p-6">
             <div className="flex items-center justify-between">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-brand-secondary">
-                <UserRound size={23} />
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-ice-blue text-brand-deep-sky">
+                <UserRound size={22} />
               </div>
 
-              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+              <span className="rounded-full border border-brand-soft-sky bg-brand-ice-blue px-3 py-1 text-xs font-semibold text-brand-primary">
                 {completion}% Complete
               </span>
             </div>
 
-            <h2 className="mt-5 text-lg font-semibold text-brand-dark">
+            <h2 className="mt-4 text-lg font-semibold text-brand-dark">
               Profile Completion
             </h2>
 
@@ -611,14 +603,39 @@ export default function JobSeekerOverview() {
               />
             </div>
 
-            <p className="mt-3 text-xs leading-6 text-slate-500">
-              A complete professional profile helps employers evaluate your
-              qualifications and credentials faster.
-            </p>
+            <div className="mt-4 space-y-2 text-xs">
+              <Link
+                href="/job-seeker/profile"
+                className="flex items-center justify-between rounded-lg bg-brand-background px-3 py-2 text-brand-dark transition-colors hover:bg-brand-ice-blue"
+              >
+                <span>Personal &amp; Career Details</span>
+                <span className="font-semibold text-brand-deep-sky">
+                  {completion >= 80 ? "Strong" : "Update"}
+                </span>
+              </Link>
+              <Link
+                href="/job-seeker/resume"
+                className="flex items-center justify-between rounded-lg bg-brand-background px-3 py-2 text-brand-dark transition-colors hover:bg-brand-ice-blue"
+              >
+                <span>Resume Availability</span>
+                <span className={`font-semibold ${resumeStatus?.hasResume ? "text-brand-dark-teal" : "text-amber-700"}`}>
+                  {resumeStatus?.hasResume ? "Uploaded" : "Missing"}
+                </span>
+              </Link>
+              <Link
+                href="/job-seeker/verification"
+                className="flex items-center justify-between rounded-lg bg-brand-background px-3 py-2 text-brand-dark transition-colors hover:bg-brand-ice-blue"
+              >
+                <span>Credential Verification</span>
+                <span className="font-semibold text-brand-primary">
+                  {credentialSummary?.verificationStatus || overview?.verificationStatus || "PENDING"}
+                </span>
+              </Link>
+            </div>
 
             <Link
               href="/job-seeker/profile"
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-3 text-xs font-semibold text-white hover:bg-brand-secondary"
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-3 text-xs font-semibold text-white transition-colors hover:bg-brand-indigo"
             >
               Complete Profile
               <ArrowRight size={16} />
@@ -626,27 +643,27 @@ export default function JobSeekerOverview() {
           </section>
 
           {/* Resume & Credential Verification */}
-          <section className="rounded-2xl border border-emerald-100 bg-emerald-50 p-6">
+          <section className="rounded-2xl border border-brand-soft-sky bg-brand-ice-blue/70 p-6">
             <div className="flex items-center justify-between">
-              <ShieldCheck size={30} className="text-brand-secondary" />
-              <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-brand-primary">
+              <ShieldCheck size={28} className="text-brand-primary" />
+              <span className="rounded-full border border-brand-soft-sky bg-white px-2.5 py-1 text-[11px] font-semibold text-brand-primary">
                 {overview?.verificationStatus || "PENDING"}
               </span>
             </div>
 
             <h2 className="mt-4 text-lg font-semibold text-brand-dark">
-              Resume & Verification
+              Resume &amp; Verification
             </h2>
 
             <div className="mt-3 space-y-2 text-xs text-slate-700">
-              <div className="flex items-center justify-between gap-2 rounded-lg bg-white/80 px-3 py-2">
+              <div className="flex items-center justify-between gap-2 rounded-lg bg-white/90 px-3 py-2">
                 <span className="flex items-center gap-1.5 font-medium">
-                  <FileText size={14} className="text-brand-secondary" />
+                  <FileText size={14} className="text-brand-deep-sky" />
                   Resume Status
                 </span>
                 <span
                   className={`font-semibold ${
-                    resumeStatus?.hasResume ? "text-emerald-700" : "text-amber-700"
+                    resumeStatus?.hasResume ? "text-brand-dark-teal" : "text-amber-700"
                   }`}
                 >
                   {resumeStatus?.hasResume
@@ -655,10 +672,10 @@ export default function JobSeekerOverview() {
                 </span>
               </div>
 
-              <div className="flex items-center justify-between gap-2 rounded-lg bg-white/80 px-3 py-2">
+              <div className="flex items-center justify-between gap-2 rounded-lg bg-white/90 px-3 py-2">
                 <span className="flex items-center gap-1.5 font-medium">
                   {credentialSummary?.verificationStatus === "VERIFIED" ? (
-                    <CheckCircle2 size={14} className="text-emerald-600" />
+                    <CheckCircle2 size={14} className="text-brand-secondary" />
                   ) : (
                     <Clock3 size={14} className="text-amber-600" />
                   )}
@@ -674,14 +691,14 @@ export default function JobSeekerOverview() {
             <div className="mt-5 flex flex-wrap gap-4">
               <Link
                 href="/job-seeker/resume"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-secondary hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:underline"
               >
                 Manage Resume
                 <ArrowUpRight size={15} />
               </Link>
               <Link
                 href="/job-seeker/verification"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-secondary hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-deep-sky hover:underline"
               >
                 Manage Verification
                 <ArrowUpRight size={15} />

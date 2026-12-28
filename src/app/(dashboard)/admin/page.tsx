@@ -28,6 +28,7 @@ import { apiRequest } from "@/lib/api";
 import InteractiveTrendChart from "@/components/dashboard/common/InteractiveTrendChart";
 import InteractiveDonutChart from "@/components/dashboard/common/InteractiveDonutChart";
 import MiniRingGauge from "@/components/dashboard/common/MiniRingGauge";
+import DateRangeFilter from "@/components/dashboard/common/DateRangeFilter";
 
 export default function AdminOverviewPage() {
   const [data, setData] = useState<Awaited<
@@ -167,20 +168,15 @@ export default function AdminOverviewPage() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {(["3M", "6M"] as const).map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => setRevenueRange(r)}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
-                      revenueRange === r
-                        ? "bg-brand-primary text-white"
-                        : "bg-brand-background text-brand-muted hover:text-brand-primary"
-                    }`}
-                  >
-                    {r}
-                  </button>
-                ))}
+                <DateRangeFilter
+                  ariaLabel="Revenue trend range"
+                  options={[
+                    { label: "3M", value: "3M" },
+                    { label: "6M", value: "6M" },
+                  ]}
+                  value={revenueRange}
+                  onChange={setRevenueRange}
+                />
                 <Link
                   href="/admin/payments"
                   className="ml-2 text-xs font-semibold text-brand-deep-sky hover:underline"
@@ -518,19 +514,19 @@ export default function AdminOverviewPage() {
             },
             {
               label: "Healthcare News",
-              count: null,
+              count: s.pendingNewsApprovals ?? 0,
               href: "/admin/news",
               icon: Newspaper,
             },
             {
               label: "Events & Courses",
-              count: null,
+              count: s.pendingEventApprovals ?? 0,
               href: "/admin/events",
               icon: GraduationCap,
             },
             {
               label: "Refer & Earn Rewards",
-              count: null,
+              count: s.pendingReferralRewards ?? 0,
               href: "/admin/referrals",
               icon: Gift,
             },

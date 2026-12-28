@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   BriefcaseBusiness,
-  CheckCircle2,
   ClipboardList,
   CalendarClock,
   MessageSquare,
@@ -28,23 +27,14 @@ import InteractiveBarChart from "@/components/dashboard/common/InteractiveBarCha
 import InteractiveDonutChart from "@/components/dashboard/common/InteractiveDonutChart";
 import MembershipProgressCard from "@/components/dashboard/common/MembershipProgressCard";
 import MiniInterviewCalendar from "@/components/dashboard/common/MiniInterviewCalendar";
-
-function formatDateTime(value: string) {
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "Asia/Kolkata",
-  }).format(new Date(value));
-}
+import DateRangeFilter from "@/components/dashboard/common/DateRangeFilter";
 
 export default function EmployerOverviewPage() {
   const [data, setData] = useState<EmployerOverviewDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [chartTab, setChartTab] = useState<"PIPELINE" | "JOBS">("PIPELINE");
+  const [weekRange, setWeekRange] = useState<"2W" | "4W">("4W");
 
   async function loadOverview() {
     try {
@@ -111,16 +101,16 @@ export default function EmployerOverviewPage() {
     {
       label: "Active Jobs",
       value: data.stats.publishedJobs,
-      sub: `${data.stats.pendingApprovalJobs ?? 0} pending approval · ${data.stats.rejectedJobs ?? 0} rejected`,
+      sub: `${data.stats.draftJobs} draft · ${data.stats.pendingApprovalJobs ?? 0} pending · ${data.stats.closedJobs} closed`,
       icon: BriefcaseBusiness,
-      color: "bg-emerald-50 text-emerald-700",
+      color: "bg-brand-mint text-brand-dark-teal",
     },
     {
       label: "Total Applicants",
       value: data.stats.totalApplications,
       sub: `${data.stats.applicationsLast7Days ?? 0} in last 7 days · ${data.stats.underReviewApplications} under review`,
       icon: ClipboardList,
-      color: "bg-blue-50 text-blue-700",
+      color: "bg-brand-ice-blue text-brand-deep-sky",
     },
     {
       label: "Shortlisted & Hired",
@@ -134,16 +124,21 @@ export default function EmployerOverviewPage() {
       value: data.stats.upcomingInterviews,
       sub: `${data.stats.totalInterviews ?? 0} total · ${data.stats.unreadMessages} unread msgs`,
       icon: CalendarClock,
-      color: "bg-purple-50 text-purple-700",
+      color: "bg-brand-lavender text-brand-primary",
     },
   ];
 
   const verificationColors: Record<string, string> = {
-    VERIFIED: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    UNDER_REVIEW: "bg-blue-50 text-blue-700 border-blue-200",
+    VERIFIED: "bg-brand-mint text-brand-dark-teal border-brand-secondary/30",
+    UNDER_REVIEW: "bg-brand-ice-blue text-brand-deep-sky border-brand-soft-sky",
     REJECTED: "bg-red-50 text-red-700 border-red-200",
     PENDING: "bg-amber-50 text-amber-700 border-amber-200",
   };
+
+  const weeklySeries =
+    weekRange === "2W"
+      ? (data.weeklyApplications ?? []).slice(-2)
+      : (data.weeklyApplications ?? []);
 
   return (
     <div className="space-y-6">
@@ -192,17 +187,28 @@ export default function EmployerOverviewPage() {
               Weekly applications ({data.stats.applicationsLast7Days ?? 0} in last 7 days) and live pipeline breakdown.
             </p>
           </div>
-          <Link
-            href="/employer/analytics"
-            className="text-xs font-semibold text-brand-deep-sky hover:underline"
-          >
-            Full Analytics
-          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <DateRangeFilter
+              ariaLabel="Application trend range"
+              options={[
+                { label: "2W", value: "2W" },
+                { label: "4W", value: "4W" },
+              ]}
+              value={weekRange}
+              onChange={setWeekRange}
+            />
+            <Link
+              href="/employer/analytics"
+              className="text-xs font-semibold text-brand-deep-sky hover:underline"
+            >
+              Full Analytics
+            </Link>
+          </div>
         </div>
 
         <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center">
           <InteractiveBarChart
-            items={(data.weeklyApplications ?? []).map((w) => ({
+            items={weeklySeries.map((w) => ({
               label: w.label,
               value: w.count,
               subLabel: "Applications",
@@ -300,11 +306,11 @@ export default function EmployerOverviewPage() {
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Link
           href="/employer/membership"
-          className="rounded-xl border border-slate-200 bg-white p-4 hover:border-emerald-300"
+          className="rounded-xl border border-brand-border bg-white p-4 transition-colors hover:border-brand-accent"
         >
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs text-slate-500">Membership & Expiry</p>
-            <CreditCard size={16} className="text-brand-secondary" />
+            <p className="text-xs text-slate-500">Membership &amp; Expiry</p>
+            <CreditCard size={16} className="text-brand-deep-sky" />
           </div>
           <p className="mt-1 text-base font-semibold text-brand-dark">
             {membership?.hasActivePlan
@@ -315,9 +321,9 @@ export default function EmployerOverviewPage() {
             Expiry: {expiryText}
           </p>
         </Link>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <div className="rounded-xl border border-brand-border bg-white p-4">
           <p className="text-xs text-slate-500">Remaining Job Quota</p>
-          <p className="mt-1 text-base font-semibold text-emerald-700">
+          <p className="mt-1 text-base font-semibold text-brand-dark-teal">
             {jobQuotaText}
           </p>
           <p className="mt-0.5 text-[11px] text-slate-500">
@@ -327,7 +333,7 @@ export default function EmployerOverviewPage() {
         </div>
         <Link
           href="/employer/messages"
-          className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 hover:border-emerald-300"
+          className="flex items-center justify-between rounded-xl border border-brand-border bg-white p-4 transition-colors hover:border-brand-accent"
         >
           <div>
             <p className="text-xs text-slate-500">Unread Messages</p>
@@ -335,11 +341,11 @@ export default function EmployerOverviewPage() {
               {data.stats.unreadMessages}
             </p>
           </div>
-          <MessageSquare size={20} className="text-brand-secondary" />
+          <MessageSquare size={20} className="text-brand-deep-sky" />
         </Link>
         <Link
           href="/employer/notifications"
-          className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 hover:border-emerald-300"
+          className="flex items-center justify-between rounded-xl border border-brand-border bg-white p-4 transition-colors hover:border-brand-accent"
         >
           <div>
             <p className="text-xs text-slate-500">Unread Notifications</p>
@@ -347,7 +353,7 @@ export default function EmployerOverviewPage() {
               {data.stats.unreadNotifications}
             </p>
           </div>
-          <Bell size={20} className="text-brand-secondary" />
+          <Bell size={20} className="text-brand-deep-sky" />
         </Link>
       </section>
 
