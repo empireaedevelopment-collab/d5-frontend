@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import { Loader2, AlertCircle, Ban, ShieldOff } from "lucide-react";
 import { adminService } from "@/services/adminService";
+import { notify } from "@/lib/notify";
 
 export default function AdminSubscriptionsPage() {
   const [items, setItems] = useState<Array<Record<string, unknown>>>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [revokingTesting, setRevokingTesting] = useState(false);
   const [error, setError] = useState("");
 
   async function loadSubscriptions() {
@@ -46,16 +48,51 @@ export default function AdminSubscriptionsPage() {
     }
   }
 
+  async function handleRevokeTesting() {
+    setRevokingTesting(true);
+    try {
+      const res = await adminService.revokeTestingSubscriptions();
+      notify.success(
+        "Testing memberships revoked",
+        `${res.revokedCount} free testing subscription(s) revoked without affecting paid plans.`
+      );
+      await loadSubscriptions();
+    } catch (err) {
+      notify.error(
+        "Revocation failed",
+        err instanceof Error ? err.message : "Unable to revoke testing memberships."
+      );
+    } finally {
+      setRevokingTesting(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-semibold tracking-tight text-brand-dark">
-          Subscriptions
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Inspect purchased benefit snapshots, quota consumption, test isolation,
-          cancellation, and entitlement revocation.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight text-brand-dark">
+            Subscriptions
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Inspect purchased benefit snapshots, quota consumption, test isolation,
+            cancellation, and entitlement revocation.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          disabled={revokingTesting}
+          onClick={() => void handleRevokeTesting()}
+          className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100 disabled:opacity-50"
+        >
+          {revokingTesting ? (
+            <Loader2 size={15} className="animate-spin" />
+          ) : (
+            <ShieldOff size={15} />
+          )}
+          Revoke All Testing Memberships
+        </button>
       </div>
 
       {error && (

@@ -69,6 +69,22 @@ export default function MembershipBillingView() {
     return () => window.clearTimeout(id);
   }, []);
 
+  async function handleActivateFree(plan: MembershipPlanDto) {
+    setProcessingId(plan.id);
+    try {
+      await billingService.activateFreePlan(plan.id);
+      notify.success("Free membership activated successfully.");
+      await loadAll();
+    } catch (err) {
+      notify.error(
+        "Activation failed",
+        err instanceof Error ? err.message : "Unable to activate free membership."
+      );
+    } finally {
+      setProcessingId(null);
+    }
+  }
+
   async function handleCheckout(
     plan: MembershipPlanDto,
     mode: "NEW" | "RENEW"
@@ -201,23 +217,31 @@ export default function MembershipBillingView() {
       {/* Plans */}
       <section className="grid gap-5 md:grid-cols-3">
         {plans.map((plan) => {
+          const isFreePlan = Number(plan.price) === 0;
           const isCurrent =
             hasActive && currentSub?.planId === plan.id;
           const hasAnotherActive =
             hasActive && currentSub?.planId !== plan.id;
           const alreadyRenewed = Boolean(isCurrent && scheduledRenewal);
-          const disabled =
-            processingId === plan.id ||
-            alreadyRenewed ||
-            hasAnotherActive;
+          const disabled = isFreePlan
+            ? processingId === plan.id || hasActive
+            : processingId === plan.id ||
+              alreadyRenewed ||
+              hasAnotherActive;
 
-          const buttonLabel = alreadyRenewed
-            ? "Renewal Scheduled"
-            : isCurrent
-              ? "Renew Plan (Test Payment)"
+          const buttonLabel = isFreePlan
+            ? isCurrent
+              ? "Current Plan Active"
               : hasAnotherActive
-                ? "Upgrade Deferred Until Expiry"
-                : "Activate (Test Payment)";
+                ? "Active Plan Exists"
+                : "Activate Free Plan"
+            : alreadyRenewed
+              ? "Renewal Scheduled"
+              : isCurrent
+                ? "Renew Plan (Test Payment)"
+                : hasAnotherActive
+                  ? "Upgrade Deferred Until Expiry"
+                  : "Activate (Test Payment)";
 
           return (
             <div
@@ -245,7 +269,13 @@ export default function MembershipBillingView() {
               </p>
 
               <p className="mt-5 text-3xl font-bold text-brand-dark">
-                ₹{plan.price.toLocaleString("en-IN")}
+                {isFreePlan ? (
+                  "Free"
+                ) : (
+                  <>
+                    ₹{plan.price.toLocaleString("en-IN")}
+                  </>
+                )}
                 <span className="ml-1 text-xs font-normal text-slate-500">
                   / {formatDuration(plan.durationMonths)}
                 </span>
@@ -256,7 +286,7 @@ export default function MembershipBillingView() {
                   <li key={feat} className="flex items-start gap-2">
                     <CheckCircle2
                       size={15}
-                      className="mt-0.5 shrink-0 text-emerald-600"
+                      className="mt-0.5 shrink-0 text-brand-secondary"
                     />
                     <span>{feat}</span>
                   </li>
@@ -267,12 +297,14 @@ export default function MembershipBillingView() {
                 type="button"
                 disabled={disabled}
                 onClick={() =>
-                  void handleCheckout(plan, isCurrent ? "RENEW" : "NEW")
+                  isFreePlan
+                    ? void handleActivateFree(plan)
+                    : void handleCheckout(plan, isCurrent ? "RENEW" : "NEW")
                 }
                 className={`mt-6 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                  alreadyRenewed || hasAnotherActive
+                  disabled && processingId !== plan.id
                     ? "cursor-not-allowed bg-slate-100 text-slate-500"
-                    : "bg-brand-primary text-white hover:bg-brand-secondary disabled:opacity-50"
+                    : "bg-brand-primary text-white hover:bg-brand-indigo disabled:opacity-50"
                 }`}
               >
                 {processingId === plan.id && (

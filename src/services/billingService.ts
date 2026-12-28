@@ -128,6 +128,16 @@ export const billingService = {
     return res.data;
   },
 
+  async activateFreePlan(planId: string) {
+    const res = await apiRequest<{
+      subscription: SubscriptionDto;
+    }>("/billing/activate-free", {
+      method: "POST",
+      body: JSON.stringify({ planId }),
+    });
+    return res.data;
+  },
+
   async testCheckout(payload: {
     planId: string;
     mode?: "NEW" | "RENEW";

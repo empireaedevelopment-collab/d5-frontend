@@ -506,6 +506,14 @@ export const adminService = {
     return res.data;
   },
 
+  async revokeTestingSubscriptions() {
+    const res = await apiRequest<{ revokedCount: number }>(
+      "/admin/subscriptions/revoke-testing",
+      { method: "POST" }
+    );
+    return res.data;
+  },
+
   async updateSubscriptionStatus(
     id: string,
     payload: { status: "CANCELLED" | "REVOKED"; reason?: string }
