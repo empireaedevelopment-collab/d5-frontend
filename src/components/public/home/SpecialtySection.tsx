@@ -1,18 +1,17 @@
 import Link from "next/link";
+import { ArrowUpRight, ArrowRight } from "lucide-react";
+import type { IconType } from "react-icons";
 import {
-  Stethoscope,
-  HeartPulse,
-  Activity,
-  Pill,
-  Microscope,
-  Building2,
-  GraduationCap,
-  BriefcaseBusiness,
-  Sparkles,
-  ArrowUpRight,
-  ArrowRight,
-  type LucideIcon,
-} from "lucide-react";
+  FaUserDoctor,
+  FaUserNurse,
+  FaPrescriptionBottleMedical,
+  FaMicroscope,
+  FaPersonWalking,
+  FaKitMedical,
+  FaHospital,
+  FaBriefcaseMedical,
+  FaUserGraduate,
+} from "react-icons/fa6";
 
 interface SpecialtyCardItem {
   name: string;
@@ -21,7 +20,7 @@ interface SpecialtyCardItem {
   href: string;
   countLookupKeys: string[];
   tag: string;
-  icon: LucideIcon;
+  icon: IconType;
   tone: "blue" | "teal" | "indigo";
 }
 
@@ -33,7 +32,7 @@ const specialtyItems: SpecialtyCardItem[] = [
     href: "/jobs?specialty=Doctors",
     countLookupKeys: ["doctors", "doctor", "physicians"],
     tag: "Clinical",
-    icon: Stethoscope,
+    icon: FaUserDoctor,
     tone: "blue",
   },
   {
@@ -43,7 +42,7 @@ const specialtyItems: SpecialtyCardItem[] = [
     href: "/jobs?specialty=Nursing",
     countLookupKeys: ["nursing", "nurse"],
     tag: "Clinical",
-    icon: HeartPulse,
+    icon: FaUserNurse,
     tone: "teal",
   },
   {
@@ -53,7 +52,7 @@ const specialtyItems: SpecialtyCardItem[] = [
     href: "/jobs?specialty=Pharmacy",
     countLookupKeys: ["pharmacy", "pharmacist"],
     tag: "Clinical",
-    icon: Pill,
+    icon: FaPrescriptionBottleMedical,
     tone: "indigo",
   },
   {
@@ -63,7 +62,7 @@ const specialtyItems: SpecialtyCardItem[] = [
     href: "/jobs?specialty=Laboratory",
     countLookupKeys: ["laboratory", "lab", "diagnostics"],
     tag: "Diagnostics",
-    icon: Microscope,
+    icon: FaMicroscope,
     tone: "blue",
   },
   {
@@ -73,7 +72,7 @@ const specialtyItems: SpecialtyCardItem[] = [
     href: "/jobs?specialty=Physiotherapy",
     countLookupKeys: ["physiotherapy", "physiotherapist"],
     tag: "Rehab",
-    icon: Activity,
+    icon: FaPersonWalking,
     tone: "teal",
   },
   {
@@ -83,7 +82,7 @@ const specialtyItems: SpecialtyCardItem[] = [
     href: "/jobs?specialty=Allied%20Health",
     countLookupKeys: ["allied health", "allied healthcare"],
     tag: "Allied",
-    icon: Sparkles,
+    icon: FaKitMedical,
     tone: "indigo",
   },
   {
@@ -93,7 +92,7 @@ const specialtyItems: SpecialtyCardItem[] = [
     href: "/jobs?specialty=Administration",
     countLookupKeys: ["administration", "hospital administration"],
     tag: "Management",
-    icon: Building2,
+    icon: FaHospital,
     tone: "blue",
   },
   {
@@ -103,7 +102,7 @@ const specialtyItems: SpecialtyCardItem[] = [
     href: "/jobs?search=Trainee",
     countLookupKeys: ["trainee", "trainee jobs"],
     tag: "Career Stage",
-    icon: BriefcaseBusiness,
+    icon: FaBriefcaseMedical,
     tone: "teal",
   },
   {
@@ -113,7 +112,7 @@ const specialtyItems: SpecialtyCardItem[] = [
     href: "/jobs?search=Internship",
     countLookupKeys: ["internship", "internships"],
     tag: "Career Stage",
-    icon: GraduationCap,
+    icon: FaUserGraduate,
     tone: "indigo",
   },
 ];
@@ -192,7 +191,7 @@ export default function SpecialtySection({
                     <div
                       className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-colors duration-200 ${toneStyles[specialty.tone]}`}
                     >
-                      <Icon size={22} strokeWidth={1.8} />
+                      <Icon size={22} />
                     </div>
 
                     <div className="flex items-center gap-2">

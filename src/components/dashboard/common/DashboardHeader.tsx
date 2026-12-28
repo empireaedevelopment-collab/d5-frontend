@@ -142,11 +142,13 @@ export default function DashboardHeader({
           type="button"
           onClick={() => setSearchOpen(true)}
           aria-label="Search dashboard (Ctrl+K)"
-          className="inline-flex h-10 items-center gap-2 rounded-xl border border-brand-border bg-brand-background px-3 text-xs font-medium text-brand-muted transition-colors hover:border-brand-accent hover:bg-brand-ice-blue hover:text-brand-primary"
+          className="inline-flex h-10 items-center justify-between gap-3 rounded-xl border border-brand-border bg-brand-background px-3 text-xs font-medium text-brand-muted transition-all hover:border-brand-accent hover:bg-brand-ice-blue hover:text-brand-primary sm:min-w-[200px]"
         >
-          <Search size={16} className="text-[#50C4FA]" />
-          <span className="hidden sm:inline">Search...</span>
-          <kbd className="hidden rounded border border-brand-border bg-white px-1.5 py-0.5 text-[10px] font-semibold text-brand-muted md:inline">
+          <span className="flex items-center gap-2">
+            <Search size={16} className="text-brand-accent" />
+            <span className="hidden sm:inline">Search...</span>
+          </span>
+          <kbd className="hidden rounded-md border border-brand-border bg-white px-1.5 py-0.5 text-[10px] font-semibold text-brand-muted shadow-2xs md:inline">
             Ctrl K
           </kbd>
         </button>
@@ -181,9 +183,9 @@ export default function DashboardHeader({
             type="button"
             aria-expanded={profileOpen}
             onClick={() => setProfileOpen(!profileOpen)}
-            className="flex items-center gap-3"
+            className="flex items-center gap-2.5 rounded-xl px-1.5 py-1 transition-colors hover:bg-brand-ice-blue/60 sm:gap-3"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-lavender text-sm font-bold text-brand-primary">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-soft-sky bg-brand-lavender text-sm font-bold text-brand-primary">
               {initials || "U"}
             </div>
 
@@ -192,14 +194,16 @@ export default function DashboardHeader({
                 {user.fullName}
               </p>
 
-              <p className="text-xs text-slate-500">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-deep-sky">
                 {user.role.replaceAll("_", " ")}
               </p>
             </div>
 
             <ChevronDown
               size={16}
-              className="hidden text-slate-400 sm:block"
+              className={`hidden text-slate-400 transition-transform duration-200 sm:block ${
+                profileOpen ? "rotate-180 text-brand-primary" : ""
+              }`}
             />
           </button>
 
@@ -215,16 +219,25 @@ export default function DashboardHeader({
               <div
                 role="menu"
                 aria-label="Account menu"
-                className="absolute right-0 top-14 z-50 w-60 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl"
+                className="absolute right-0 top-14 z-50 w-64 overflow-hidden rounded-2xl border border-brand-border bg-white shadow-xl shadow-brand-primary/10"
               >
-                <div className="border-b border-slate-100 p-4">
-                  <p className="truncate text-sm font-semibold text-brand-dark">
-                    {user.fullName}
-                  </p>
-
-                  <p className="mt-1 truncate text-xs text-slate-500">
-                    {user.email}
-                  </p>
+                <div className="border-b border-brand-border bg-brand-ice-blue/60 p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-soft-sky bg-white text-sm font-bold text-brand-primary">
+                      {initials || "U"}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-brand-dark">
+                        {user.fullName}
+                      </p>
+                      <p className="truncate text-xs text-brand-muted">
+                        {user.email}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="mt-2.5 inline-flex items-center rounded-full border border-brand-soft-sky bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-deep-sky">
+                    {user.role.replaceAll("_", " ")}
+                  </span>
                 </div>
 
                 <div className="space-y-1 p-2">
@@ -232,9 +245,9 @@ export default function DashboardHeader({
                     role="menuitem"
                     href={`${dashboardPath}/profile`}
                     onClick={() => setProfileOpen(false)}
-                    className="flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-brand-ice-blue hover:text-brand-primary"
+                    className="flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium text-brand-dark transition-colors hover:bg-brand-ice-blue hover:text-brand-primary"
                   >
-                    <UserRound size={17} className="shrink-0" />
+                    <UserRound size={17} className="shrink-0 text-brand-deep-sky" />
                     <span>My Profile</span>
                   </Link>
 
@@ -242,11 +255,23 @@ export default function DashboardHeader({
                     role="menuitem"
                     href={`${dashboardPath}/settings`}
                     onClick={() => setProfileOpen(false)}
-                    className="flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm text-slate-600 hover:bg-brand-ice-blue hover:text-brand-primary"
+                    className="flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium text-brand-dark transition-colors hover:bg-brand-ice-blue hover:text-brand-primary"
                   >
-                    <Settings size={17} className="shrink-0" />
+                    <Settings size={17} className="shrink-0 text-brand-deep-sky" />
                     <span>Settings</span>
                   </Link>
+
+                  <Link
+                    role="menuitem"
+                    href="/"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium text-brand-dark transition-colors hover:bg-brand-ice-blue hover:text-brand-primary lg:hidden"
+                  >
+                    <ExternalLink size={17} className="shrink-0 text-brand-deep-sky" />
+                    <span>Visit Website</span>
+                  </Link>
+
+                  <div className="my-1 border-t border-slate-100" />
 
                   <button
                     role="menuitem"
@@ -256,7 +281,7 @@ export default function DashboardHeader({
                       setProfileOpen(false);
                       onLogout();
                     }}
-                    className="flex w-full items-center gap-3 whitespace-nowrap rounded-lg px-3 py-3 text-left text-sm text-red-600 hover:bg-red-50 disabled:opacity-60"
+                    className="flex w-full items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-60"
                   >
                     <LogOut size={17} className="shrink-0" />
                     <span>Sign Out</span>
