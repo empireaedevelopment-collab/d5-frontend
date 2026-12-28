@@ -416,7 +416,7 @@ export default function EventsListing() {
           <aside
             className={`${
               showFilters ? "block" : "hidden"
-            } rounded-2xl border border-slate-200 bg-white p-5 lg:block`}
+            } rounded-2xl border border-slate-200 bg-white p-5 lg:sticky lg:top-24 lg:block`}
           >
 
             <div className="flex items-center justify-between gap-2">

@@ -460,7 +460,7 @@ export default function ProfessionalListing() {
 
             {/* Desktop Filters */}
 
-            <div className="hidden lg:block">
+            <div className="hidden lg:sticky lg:top-24 lg:block">
 
               <ProfessionalFilters
                 filters={filters}

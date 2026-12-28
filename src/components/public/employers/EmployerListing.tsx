@@ -370,7 +370,7 @@ export default function EmployerListing() {
 
             {/* Desktop Filters */}
 
-            <div className="hidden lg:block">
+            <div className="hidden lg:sticky lg:top-24 lg:block">
 
               <EmployerFilters
                 filters={filters}
