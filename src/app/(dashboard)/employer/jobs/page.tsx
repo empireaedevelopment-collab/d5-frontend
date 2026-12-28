@@ -32,6 +32,8 @@ import {
   billingService,
   type PlanEntitlementsDto,
 } from "@/services/billingService";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
+import { notify } from "@/lib/notify";
 
 const statusBadges: Record<string, string> = {
   DRAFT: "bg-slate-100 text-slate-700",
@@ -193,30 +195,42 @@ export default function EmployerManageJobsPage() {
       await employerService.changeJobStatus(jobId, action);
       await loadJobs();
       setMessage(`Job updated (${action}) successfully.`);
+      notify.success("Job updated", `Job ${action.toLowerCase()} completed.`);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : `Unable to ${action} job.`
-      );
+      const msg =
+        err instanceof Error ? err.message : `Unable to ${action} job.`;
+      setError(msg);
+      notify.error("Job action failed", msg);
     } finally {
       setActionId(null);
     }
   }
 
-  async function handleDelete(job: EmployerJobDto) {
-    if (!window.confirm(`Delete draft job "${job.title}" permanently?`)) return;
-    if (actionId) return;
-    setActionId(job.id);
+  const [deleteTarget, setDeleteTarget] = useState<EmployerJobDto | null>(null);
+
+  async function confirmDeleteJob() {
+    if (!deleteTarget || actionId) return;
+    setActionId(deleteTarget.id);
     setError("");
     setMessage("");
     try {
-      await employerService.deleteJob(job.id);
+      await employerService.deleteJob(deleteTarget.id);
       await loadJobs();
       setMessage("Draft job deleted.");
+      notify.success("Draft deleted", `"${deleteTarget.title}" has been removed.`);
+      setDeleteTarget(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to delete job.");
+      const msg =
+        err instanceof Error ? err.message : "Unable to delete job.";
+      setError(msg);
+      notify.error("Delete failed", msg);
     } finally {
       setActionId(null);
     }
+  }
+
+  function handleDelete(job: EmployerJobDto) {
+    setDeleteTarget(job);
   }
 
   return (
@@ -736,6 +750,21 @@ export default function EmployerManageJobsPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete draft job?"
+        description={
+          deleteTarget
+            ? `Are you sure you want to permanently delete "${deleteTarget.title}"? This action cannot be undone.`
+            : ""
+        }
+        confirmLabel="Delete Draft"
+        destructive
+        loading={Boolean(deleteTarget && actionId === deleteTarget.id)}
+        onConfirm={() => void confirmDeleteJob()}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

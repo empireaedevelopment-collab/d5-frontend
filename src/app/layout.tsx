@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import { AuthProvider } from "@/contexts/AuthContext";
 import SmoothScrollProvider from "@/components/common/SmoothScrollProvider";
+import AppToaster from "@/components/common/AppToaster";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -40,6 +41,7 @@ export default function RootLayout({
       >
         <AuthProvider>
           <SmoothScrollProvider>{children}</SmoothScrollProvider>
+          <AppToaster />
         </AuthProvider>
       </body>
     </html>

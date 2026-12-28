@@ -19,6 +19,7 @@ import {
   type SubscriptionDto,
 } from "@/services/billingService";
 import { derivePlanFeatures } from "@/constants/subscriptionPlans";
+import { notify } from "@/lib/notify";
 
 function formatDuration(months: number) {
   return months === 1 ? "1 month" : `${months} months`;
@@ -86,16 +87,18 @@ export default function MembershipBillingView() {
         mode,
         idempotencyKey,
       });
-      setMessage(
+      const successMsg =
         mode === "RENEW"
           ? `Renewal scheduled for ${plan.name} (${formatDuration(plan.durationMonths)}) via development test payment.`
-          : `Activated ${plan.name} (${formatDuration(plan.durationMonths)}) via development test payment.`
-      );
+          : `Activated ${plan.name} (${formatDuration(plan.durationMonths)}) via development test payment.`;
+      setMessage(successMsg);
+      notify.success("Membership updated", successMsg);
       await loadAll();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to process membership"
-      );
+      const msg =
+        err instanceof Error ? err.message : "Unable to process membership";
+      setError(msg);
+      notify.error("Membership payment failed", msg);
     } finally {
       setProcessingId(null);
     }

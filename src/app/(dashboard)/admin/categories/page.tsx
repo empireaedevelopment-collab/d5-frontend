@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Tags, Plus, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
 import { adminService } from "@/services/adminService";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
+import { notify } from "@/lib/notify";
 
 export default function AdminCategoriesPage() {
   const [items, setItems] = useState<
@@ -14,6 +16,8 @@ export default function AdminCategoriesPage() {
   const [sortOrder, setSortOrder] = useState("0");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadCategories = useCallback(async () => {
     try {
@@ -45,23 +49,31 @@ export default function AdminCategoriesPage() {
       setName("");
       await loadCategories();
       setMessage("Category added.");
+      notify.success("Category created", "New category is now available.");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to create category."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Unable to create category.";
+      setError(msg);
+      notify.error("Create failed", msg);
     }
   }
 
-  async function handleDelete(id: string) {
-    if (!window.confirm("Delete this category?")) return;
+  async function confirmDelete() {
+    if (!deleteTargetId) return;
+    setDeleting(true);
     try {
-      await adminService.deleteCategory(id);
+      await adminService.deleteCategory(deleteTargetId);
       await loadCategories();
       setMessage("Category deleted.");
+      notify.success("Category deleted", "The category has been removed.");
+      setDeleteTargetId(null);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to delete category."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Unable to delete category.";
+      setError(msg);
+      notify.error("Delete failed", msg);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -164,7 +176,7 @@ export default function AdminCategoriesPage() {
               </div>
               <button
                 type="button"
-                onClick={() => void handleDelete(item.id)}
+                onClick={() => setDeleteTargetId(item.id)}
                 className="rounded-lg p-1.5 text-red-500 hover:bg-red-50"
               >
                 <Trash2 size={15} />
@@ -173,6 +185,17 @@ export default function AdminCategoriesPage() {
           ))}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(deleteTargetId)}
+        title="Delete category?"
+        description="This will remove the category from future selections. Existing records will keep their saved labels."
+        confirmLabel="Delete Category"
+        destructive
+        loading={deleting}
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => setDeleteTargetId(null)}
+      />
     </div>
   );
 }

@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/contexts/AuthContext";
+import { notify } from "@/lib/notify";
 
 import {
   dashboardRoutes,
@@ -255,17 +256,22 @@ export default function RegisterForm({
 
       const user = await register(payload);
 
+      notify.success(
+        "Account created",
+        `Welcome to Dfivee Connect, ${user.fullName}.`
+      );
       router.replace(
         dashboardRoutes[user.role]
       );
 
       router.refresh();
     } catch (err) {
-      setError(
+      const msg =
         err instanceof Error
           ? err.message
-          : "Registration failed. Please try again."
-      );
+          : "Registration failed. Please try again.";
+      setError(msg);
+      notify.error("Registration failed", msg);
     } finally {
       setLoading(false);
     }

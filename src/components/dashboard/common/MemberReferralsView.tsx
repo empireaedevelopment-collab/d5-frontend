@@ -16,6 +16,7 @@ import {
   referralService,
   type MemberReferralDashboard,
 } from "@/services/referralService";
+import { notify } from "@/lib/notify";
 
 function formatLabel(value: string) {
   return value.replaceAll("_", " ");
@@ -52,6 +53,10 @@ export default function MemberReferralsView() {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedType(type);
+      notify.info(
+        type === "code" ? "Referral code copied" : "Referral link copied",
+        "Share it with colleagues to earn referral rewards."
+      );
       window.setTimeout(() => setCopiedType(null), 1800);
     } catch {
       setFeedback(text);
@@ -79,9 +84,16 @@ export default function MemberReferralsView() {
     try {
       await referralService.redeemReward(rewardId, idempotencyKey);
       setFeedback("Reward redeemed successfully.");
+      notify.success(
+        "Reward redeemed",
+        "Your referral reward has been applied to your account."
+      );
       await loadData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to redeem reward.");
+      const msg =
+        err instanceof Error ? err.message : "Unable to redeem reward.";
+      setError(msg);
+      notify.error("Redemption failed", msg);
     } finally {
       setRedeemingId(null);
     }

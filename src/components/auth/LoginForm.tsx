@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/contexts/AuthContext";
+import { notify } from "@/lib/notify";
 
 import {
   dashboardRoutes,
@@ -132,14 +133,16 @@ export default function LoginForm({
 
       const safeRedirect = getSafeRedirectPath(redirectTo, dashboardPath);
 
+      notify.success("Welcome back", `Signed in as ${user.fullName}.`);
       router.replace(safeRedirect);
       router.refresh();
     } catch (err) {
-      setError(
+      const msg =
         err instanceof Error
           ? err.message
-          : "Login failed. Please try again."
-      );
+          : "Login failed. Please try again.";
+      setError(msg);
+      notify.error("Sign in failed", msg);
     } finally {
       setLoading(false);
     }
