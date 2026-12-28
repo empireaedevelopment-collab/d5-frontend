@@ -22,6 +22,7 @@ export default function AppToaster() {
       offset={16}
       mobileOffset={12}
       expand={false}
+      className="!z-[200]"
       toastOptions={{
         unstyled: true,
         className: "w-full sm:w-auto",

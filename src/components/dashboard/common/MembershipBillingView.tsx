@@ -7,7 +7,6 @@ import {
   Award,
   Receipt,
   Loader2,
-  AlertCircle,
   ShieldCheck,
   Clock,
 } from "lucide-react";
@@ -42,12 +41,9 @@ export default function MembershipBillingView() {
   const [payments, setPayments] = useState<PaymentDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState<string | null>(null);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
 
   async function loadAll() {
     try {
-      setError("");
       const [plansData, subData, paymentData] = await Promise.all([
         billingService.listPlans(),
         billingService.getMySubscription(),
@@ -59,8 +55,9 @@ export default function MembershipBillingView() {
       setEntitlements(subData.entitlements);
       setPayments(paymentData);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to load billing details"
+      notify.error(
+        "Unable to load billing",
+        err instanceof Error ? err.message : "Unable to load billing details."
       );
     } finally {
       setLoading(false);
@@ -77,8 +74,6 @@ export default function MembershipBillingView() {
     mode: "NEW" | "RENEW"
   ) {
     setProcessingId(plan.id);
-    setError("");
-    setMessage("");
     const idempotencyKey = generateIdempotencyKey("chk");
 
     try {
@@ -91,14 +86,13 @@ export default function MembershipBillingView() {
         mode === "RENEW"
           ? `Renewal scheduled for ${plan.name} (${formatDuration(plan.durationMonths)}) via development test payment.`
           : `Activated ${plan.name} (${formatDuration(plan.durationMonths)}) via development test payment.`;
-      setMessage(successMsg);
       notify.success("Membership updated", successMsg);
       await loadAll();
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : "Unable to process membership";
-      setError(msg);
-      notify.error("Membership payment failed", msg);
+      notify.error(
+        "Membership payment failed",
+        err instanceof Error ? err.message : "Unable to process membership"
+      );
     } finally {
       setProcessingId(null);
     }
@@ -132,20 +126,6 @@ export default function MembershipBillingView() {
           </p>
         </div>
       </div>
-
-      {message && (
-        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
-          <CheckCircle2 size={18} />
-          <span>{message}</span>
-        </div>
-      )}
-
-      {error && (
-        <div className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle size={18} />
-          <span>{error}</span>
-        </div>
-      )}
 
       {/* Current Plan Summary */}
       <section className="rounded-2xl border border-brand-border bg-brand-lavender p-6 text-brand-dark">

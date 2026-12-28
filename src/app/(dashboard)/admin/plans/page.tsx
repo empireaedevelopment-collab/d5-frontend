@@ -5,12 +5,11 @@ import {
   CreditCard,
   Plus,
   Pencil,
-  CheckCircle2,
-  AlertCircle,
   X,
 } from "lucide-react";
 import { adminService } from "@/services/adminService";
 import { derivePlanFeatures } from "@/constants/subscriptionPlans";
+import { notify } from "@/lib/notify";
 
 const inputClass =
   "mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500";
@@ -150,35 +149,41 @@ export default function AdminPlansPage() {
     try {
       if (editingId) {
         await adminService.updatePlan(editingId, payload);
-        setMessage(
-          "Membership plan updated. Existing active subscriptions retain their purchased snapshot."
+        notify.success(
+          "Membership plan updated",
+          "Existing active subscriptions retain their purchased snapshot."
         );
       } else {
         await adminService.createPlan({ ...payload, isActive: true });
-        setMessage("Membership plan created.");
+        notify.success("Membership plan created", "The new plan is now available.");
       }
       resetForm();
       await loadPlans();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to save plan.");
+      notify.error(
+        "Unable to save plan",
+        err instanceof Error ? err.message : "Please try again."
+      );
     } finally {
       setSaving(false);
     }
   }
 
   async function toggleActive(id: string, currentActive: boolean) {
-    setError("");
-    setMessage("");
     try {
       await adminService.updatePlan(id, { isActive: !currentActive });
       await loadPlans();
-      setMessage(
+      notify.success(
+        !currentActive ? "Membership plan activated" : "Membership plan deactivated",
         !currentActive
-          ? "Membership plan activated."
-          : "Membership plan deactivated (existing subscriptions unaffected)."
+          ? "The plan is now active for new purchases."
+          : "Existing subscriptions remain unaffected."
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to update plan.");
+      notify.error(
+        "Unable to update plan",
+        err instanceof Error ? err.message : "Please try again."
+      );
     }
   }
 
@@ -194,19 +199,6 @@ export default function AdminPlansPage() {
           Edits apply to new purchases only without altering active subscriber snapshots.
         </p>
       </div>
-
-      {message && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
-          <CheckCircle2 size={18} />
-          <span>{message}</span>
-        </div>
-      )}
-      {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle size={18} />
-          <span>{error}</span>
-        </div>
-      )}
 
       <form
         onSubmit={handleSubmit}

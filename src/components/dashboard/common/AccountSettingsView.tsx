@@ -8,8 +8,6 @@ import {
   LifeBuoy,
   LogOut,
   ShieldAlert,
-  CheckCircle2,
-  AlertCircle,
   Loader2,
   MailCheck,
   Send,
@@ -17,6 +15,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { notify } from "@/lib/notify";
 import { authService } from "@/services/authService";
 import {
   notificationService,
@@ -52,9 +51,6 @@ export default function AccountSettingsView() {
   const [deactivatePassword, setDeactivatePassword] = useState("");
   const [deactivating, setDeactivating] = useState(false);
 
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-
   useEffect(() => {
     let active = true;
     (async () => {
@@ -78,15 +74,16 @@ export default function AccountSettingsView() {
 
   async function handleChangePassword(e: FormEvent) {
     e.preventDefault();
-    setError("");
-    setMessage("");
 
     if (newPassword.length < 12) {
-      setError("New password must contain at least 12 characters.");
+      notify.error(
+        "Password too short",
+        "New password must contain at least 12 characters."
+      );
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError("New passwords do not match.");
+      notify.error("Password mismatch", "New passwords do not match.");
       return;
     }
 
@@ -96,10 +93,11 @@ export default function AccountSettingsView() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      setMessage("Password updated successfully.");
+      notify.success("Password updated", "Your account password has been changed.");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to update password"
+      notify.error(
+        "Password update failed",
+        err instanceof Error ? err.message : "Unable to update password."
       );
     } finally {
       setSavingPassword(false);
@@ -109,15 +107,17 @@ export default function AccountSettingsView() {
   async function handleSavePreferences() {
     if (!prefs) return;
     setSavingPrefs(true);
-    setError("");
-    setMessage("");
     try {
       const updated = await notificationService.updatePreferences(prefs);
       setPrefs(updated);
-      setMessage("Notification preferences saved.");
+      notify.success(
+        "Preferences saved",
+        "Your notification preferences have been updated."
+      );
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to save preferences"
+      notify.error(
+        "Save failed",
+        err instanceof Error ? err.message : "Unable to save preferences."
       );
     } finally {
       setSavingPrefs(false);
@@ -127,8 +127,6 @@ export default function AccountSettingsView() {
   async function handleCreateTicket(e: FormEvent) {
     e.preventDefault();
     setSubmittingTicket(true);
-    setError("");
-    setMessage("");
     try {
       const created = await supportService.createTicket({
         category: ticketCategory,
@@ -138,10 +136,14 @@ export default function AccountSettingsView() {
       setTickets((prev) => [created, ...prev]);
       setTicketSubject("");
       setTicketMessage("");
-      setMessage("Support ticket submitted.");
+      notify.success(
+        "Support ticket submitted",
+        "Our support team will review your request shortly."
+      );
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to submit support ticket"
+      notify.error(
+        "Submission failed",
+        err instanceof Error ? err.message : "Unable to submit support ticket."
       );
     } finally {
       setSubmittingTicket(false);
@@ -149,29 +151,30 @@ export default function AccountSettingsView() {
   }
 
   async function handleRequestVerification() {
-    setError("");
-    setMessage("");
     try {
       await authService.requestEmailVerification();
-      setMessage(
-        "Verification instructions have been sent (check server console in development)."
+      notify.info(
+        "Verification requested",
+        "Verification instructions have been sent to your email."
       );
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to request verification"
+      notify.error(
+        "Request failed",
+        err instanceof Error ? err.message : "Unable to request verification."
       );
     }
   }
 
   async function handleLogoutAll() {
-    setError("");
     try {
       await authService.logoutAll();
       await logout().catch(() => undefined);
+      notify.success("Sessions signed out", "You have been signed out from all devices.");
       router.replace("/login");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to sign out all sessions"
+      notify.error(
+        "Action failed",
+        err instanceof Error ? err.message : "Unable to sign out all sessions."
       );
     }
   }
@@ -179,13 +182,14 @@ export default function AccountSettingsView() {
   async function handleDeactivate(e: FormEvent) {
     e.preventDefault();
     setDeactivating(true);
-    setError("");
     try {
       await authService.deactivateAccount(deactivatePassword);
+      notify.info("Account deactivated", "Your account has been deactivated.");
       router.replace("/login");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to deactivate account"
+      notify.error(
+        "Deactivation failed",
+        err instanceof Error ? err.message : "Unable to deactivate account."
       );
     } finally {
       setDeactivating(false);
@@ -202,20 +206,6 @@ export default function AccountSettingsView() {
           Manage your security, notification preferences, sessions, and support requests.
         </p>
       </div>
-
-      {message && (
-        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
-          <CheckCircle2 size={18} />
-          <span>{message}</span>
-        </div>
-      )}
-
-      {error && (
-        <div className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle size={18} />
-          <span>{error}</span>
-        </div>
-      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Change Password */}

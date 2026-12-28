@@ -1,15 +1,13 @@
-
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 
 import {
   ArrowRight,
   Share2,
-  CheckCircle2,
   LockKeyhole,
 } from "lucide-react";
+import { notify } from "@/lib/notify";
 
 interface EventActionsProps {
   eventId: string;
@@ -22,11 +20,7 @@ export default function EventActions({
   eventTitle,
   registrationOpen,
 }: EventActionsProps) {
-  const [message, setMessage] = useState("");
-
-  const redirect = encodeURIComponent(
-    `/events/${eventId}`
-  );
+  const redirect = encodeURIComponent(`/events/${eventId}`);
 
   async function handleShare() {
     try {
@@ -36,26 +30,16 @@ export default function EventActions({
           text: `Discover ${eventTitle} on D5 Connect.`,
           url: window.location.href,
         });
-
-        setMessage("Event shared.");
+        notify.success("Event shared", "Thanks for sharing this healthcare event.");
       } else {
-        await navigator.clipboard.writeText(
-          window.location.href
-        );
-
-        setMessage("Event link copied!");
+        await navigator.clipboard.writeText(window.location.href);
+        notify.info("Event link copied", "Share the copied link with colleagues.");
       }
     } catch (error) {
-      if (
-        error instanceof Error &&
-        error.name === "AbortError"
-      ) {
+      if (error instanceof Error && error.name === "AbortError") {
         return;
       }
-
-      setMessage(
-        "Unable to share. Copy the browser URL."
-      );
+      notify.error("Share unavailable", "Please copy the page URL from your browser.");
     }
   }
 
@@ -88,18 +72,6 @@ export default function EventActions({
         <Share2 size={18} />
         Share Event
       </button>
-
-      {message && (
-        <p
-          role="status"
-          className="flex items-center justify-center gap-2 text-xs text-brand-secondary"
-        >
-          {message.includes("copied") && (
-            <CheckCircle2 size={15} />
-          )}
-          {message}
-        </p>
-      )}
 
       <p className="text-center text-xs leading-6 text-slate-500">
         Sign in to your D5 Connect account

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-  AlertCircle,
   Check,
   CheckCircle2,
   Clock,
@@ -27,17 +26,15 @@ export default function MemberReferralsView() {
   const [loading, setLoading] = useState(true);
   const [redeemingId, setRedeemingId] = useState<string | null>(null);
   const [copiedType, setCopiedType] = useState<"code" | "link" | null>(null);
-  const [feedback, setFeedback] = useState("");
-  const [error, setError] = useState("");
 
   const loadData = useCallback(async () => {
-    setError("");
     try {
       const res = await referralService.getMyDashboard();
       setData(res.data);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to load referral dashboard."
+      notify.error(
+        "Unable to load referrals",
+        err instanceof Error ? err.message : "Please try again."
       );
     } finally {
       setLoading(false);
@@ -59,7 +56,7 @@ export default function MemberReferralsView() {
       );
       window.setTimeout(() => setCopiedType(null), 1800);
     } catch {
-      setFeedback(text);
+      notify.info("Copy referral manually", text);
     }
   }
 
@@ -75,25 +72,22 @@ export default function MemberReferralsView() {
 
   async function handleRedeem(rewardId: string) {
     setRedeemingId(rewardId);
-    setError("");
-    setFeedback("");
     const idempotencyKey =
       typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
         ? `redeem-${crypto.randomUUID()}`
         : undefined;
     try {
       await referralService.redeemReward(rewardId, idempotencyKey);
-      setFeedback("Reward redeemed successfully.");
       notify.success(
         "Reward redeemed",
         "Your referral reward has been applied to your account."
       );
       await loadData();
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : "Unable to redeem reward.";
-      setError(msg);
-      notify.error("Redemption failed", msg);
+      notify.error(
+        "Redemption failed",
+        err instanceof Error ? err.message : "Unable to redeem reward."
+      );
     } finally {
       setRedeemingId(null);
     }
@@ -126,20 +120,6 @@ export default function MemberReferralsView() {
           </span>
         )}
       </div>
-
-      {feedback && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-          <CheckCircle2 size={18} />
-          <span>{feedback}</span>
-        </div>
-      )}
-
-      {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle size={18} />
-          <span>{error}</span>
-        </div>
-      )}
 
       {data && (
         <>

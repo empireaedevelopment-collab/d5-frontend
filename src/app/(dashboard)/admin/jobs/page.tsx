@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { adminService } from "@/services/adminService";
 import AdminPagination from "@/components/dashboard/admin/AdminPagination";
+import { notify } from "@/lib/notify";
 
 type AdminJob = Awaited<
   ReturnType<typeof adminService.listJobs>
@@ -138,17 +139,17 @@ export default function AdminJobsPage() {
           modal.job.id,
           modal.reason.trim() || undefined
         );
-        setMessage(`Approved and published "${modal.job.title}".`);
+        notify.success("Job approved", `"${modal.job.title}" is now published.`);
       } else if (modal.type === "reject") {
         await adminService.rejectJob(modal.job.id, modal.reason.trim());
-        setMessage(`Rejected "${modal.job.title}".`);
+        notify.warning("Job rejected", `"${modal.job.title}" has been returned to the employer.`);
       } else {
         await adminService.moderateJob(modal.job.id, {
           status: modal.status,
           isFeatured: modal.isFeatured,
           reason: modal.reason.trim(),
         });
-        setMessage(`Moderation saved for "${modal.job.title}".`);
+        notify.success("Moderation saved", `Updated settings for "${modal.job.title}".`);
       }
 
       if (reviewJob?.id === modal.job.id) {
@@ -226,19 +227,6 @@ export default function AdminJobsPage() {
           );
         })}
       </div>
-
-      {message && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
-          <CheckCircle2 size={18} />
-          {message}
-        </div>
-      )}
-      {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle size={18} />
-          {error}
-        </div>
-      )}
 
       <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 md:grid-cols-[1fr_220px]">
         <div className="relative">

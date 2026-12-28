@@ -7,10 +7,11 @@ import {
   AlertTriangle,
   CheckCircle2,
   Info,
+  Loader2,
   X,
 } from "lucide-react";
 
-export type NotifyVariant = "success" | "error" | "warning" | "info";
+export type NotifyVariant = "success" | "error" | "warning" | "info" | "loading";
 
 export interface NotifyOptions {
   id?: string;
@@ -26,6 +27,7 @@ const variantStyles: Record<
   {
     border: string;
     accent: string;
+    progress: string;
     iconWrap: string;
     title: string;
     actionBtn: string;
@@ -36,6 +38,7 @@ const variantStyles: Record<
   success: {
     border: "border-[#06B59A]/35 bg-white",
     accent: "bg-[#06B59A]",
+    progress: "bg-[#06B59A]",
     iconWrap: "bg-[#E5F8F3] text-[#007E70]",
     title: "text-[#0C0671]",
     actionBtn: "bg-[#E5F8F3] text-[#007E70] hover:bg-[#06B59A] hover:text-white",
@@ -45,6 +48,7 @@ const variantStyles: Record<
   error: {
     border: "border-[#DC2626]/35 bg-white",
     accent: "bg-[#DC2626]",
+    progress: "bg-[#DC2626]",
     iconWrap: "bg-red-50 text-[#DC2626]",
     title: "text-[#991B1B]",
     actionBtn: "bg-red-50 text-[#DC2626] hover:bg-[#DC2626] hover:text-white",
@@ -54,6 +58,7 @@ const variantStyles: Record<
   warning: {
     border: "border-[#D97706]/35 bg-white",
     accent: "bg-[#D97706]",
+    progress: "bg-[#D97706]",
     iconWrap: "bg-amber-50 text-[#D97706]",
     title: "text-[#92400E]",
     actionBtn: "bg-amber-50 text-[#B45309] hover:bg-[#D97706] hover:text-white",
@@ -63,10 +68,21 @@ const variantStyles: Record<
   info: {
     border: "border-[#50C4FA]/50 bg-white",
     accent: "bg-[#50C4FA]",
+    progress: "bg-[#50C4FA]",
     iconWrap: "bg-[#F0F9FF] text-[#0369A1]",
     title: "text-[#0C0671]",
     actionBtn: "bg-[#E0F2FE] text-[#0369A1] hover:bg-[#0C0671] hover:text-white",
     icon: <Info size={18} strokeWidth={2.1} />,
+    role: "status",
+  },
+  loading: {
+    border: "border-[#0C0671]/25 bg-white",
+    accent: "bg-[#0C0671]",
+    progress: "bg-[#50C4FA]",
+    iconWrap: "bg-[#F0F9FF] text-[#0C0671]",
+    title: "text-[#0C0671]",
+    actionBtn: "bg-[#E0F2FE] text-[#0C0671]",
+    icon: <Loader2 size={18} strokeWidth={2.1} className="animate-spin" />,
     role: "status",
   },
 };
@@ -81,14 +97,20 @@ function showToast(
   const dedupeId =
     options?.id ?? `${variant}:${title.trim()}:${(message ?? "").trim()}`;
   const defaultDuration =
-    variant === "error" || variant === "warning" ? Infinity : 5000;
+    variant === "error" || variant === "warning" || variant === "loading"
+      ? Infinity
+      : 4500;
+  const resolvedDuration = options?.duration ?? defaultDuration;
+  const hasAutoDismiss = Number.isFinite(resolvedDuration) && resolvedDuration > 0;
 
   return toast.custom(
     (t) => (
       <div
         role={style.role}
-        aria-live={variant === "error" || variant === "warning" ? "assertive" : "polite"}
-        className={`pointer-events-auto relative flex w-full max-w-[380px] items-start gap-3 overflow-hidden rounded-2xl border p-4 font-sans shadow-lg shadow-[#0C0671]/10 transition-all ${style.border}`}
+        aria-live={
+          variant === "error" || variant === "warning" ? "assertive" : "polite"
+        }
+        className={`pointer-events-auto relative flex w-full max-w-[390px] items-start gap-3 overflow-hidden rounded-2xl border p-4 font-sans shadow-lg shadow-[#0C0671]/12 transition-all ${style.border}`}
       >
         <span
           aria-hidden="true"
@@ -132,11 +154,19 @@ function showToast(
         >
           <X size={15} />
         </button>
+
+        {hasAutoDismiss && (
+          <span
+            aria-hidden="true"
+            className={`toast-progress-bar absolute bottom-0 left-0 right-0 h-[3px] ${style.progress}`}
+            style={{ animationDuration: `${resolvedDuration}ms` }}
+          />
+        )}
       </div>
     ),
     {
       id: dedupeId,
-      duration: options?.duration ?? defaultDuration,
+      duration: resolvedDuration,
     }
   );
 }
@@ -150,6 +180,7 @@ export const notify = {
     showToast("warning", title, message, options),
   info: (title: string, message?: string, options?: NotifyOptions) =>
     showToast("info", title, message, options),
+  loading: (title: string, message?: string, options?: NotifyOptions) =>
+    showToast("loading", title, message, options),
   dismiss: (id?: string | number) => toast.dismiss(id),
 };
-

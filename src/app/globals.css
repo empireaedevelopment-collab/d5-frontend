@@ -144,6 +144,20 @@ button:not(:disabled) {
   outline-offset: 2px;
 }
 
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.toast-progress-bar {
+  transform-origin: left center;
+  animation: toast-progress linear forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -181,6 +195,20 @@ button:not(:disabled) {
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.toast-progress-bar {
+  transform-origin: left center;
+  animation: toast-progress linear forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

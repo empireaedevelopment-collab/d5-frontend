@@ -14,16 +14,16 @@ import {
   FolderOpen,
   Star,
   HardDrive,
-  Info,
   X,
   CheckCircle2,
-  AlertCircle,
-  Trash2,
   Loader2,
   ShieldCheck,
 } from "lucide-react";
 
 import { resumeService } from "@/services/resumeService";
+import { notify } from "@/lib/notify";
+import AppModal from "@/components/ui/modal";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 
 import {
   MAX_RESUMES,
@@ -36,8 +36,6 @@ import ResumeCard from "./ResumeCard";
 export default function ResumeManager() {
   const [resumes, setResumes] = useState<Resume[]>([]);
   const [loadingResumes, setLoadingResumes] = useState(true);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
 
   async function loadResumes() {
     try {
@@ -45,10 +43,9 @@ export default function ResumeManager() {
       const res = await resumeService.getResumes();
       setResumes(res.data);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to load resumes."
+      notify.error(
+        "Unable to load resumes",
+        err instanceof Error ? err.message : "Please try again."
       );
     } finally {
       setLoadingResumes(false);
@@ -64,7 +61,6 @@ export default function ResumeManager() {
     resumes.find((item) => item.isDefault) || resumes[0];
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const uploadingRef = useRef(false);
 
   const [selectedFile, setSelectedFile] =
@@ -84,27 +80,16 @@ export default function ResumeManager() {
   >(null);
 
   const [newName, setNewName] = useState("");
+  const [processingDialog, setProcessingDialog] = useState(false);
 
   const totalSize = resumes.reduce(
     (total, resume) => total + resume.fileSize,
     0
   );
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-
-    if (dialogMode && dialog && !dialog.open) {
-      dialog.showModal();
-    }
-
-    return () => dialog?.close();
-  }, [dialogMode]);
-
   function handleFileSelection(file?: File) {
     if (!file || uploadingRef.current) return;
 
-    setError("");
-    setMessage("");
     setSelectedFile(null);
     setResumeName("");
 
@@ -112,22 +97,25 @@ export default function ResumeManager() {
       file.type !== "application/pdf" ||
       !file.name.toLowerCase().endsWith(".pdf")
     ) {
-      setError("Please select a PDF file.");
+      notify.error("Invalid file format", "Please select a PDF file.");
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setError("File size must not exceed 5 MB.");
+      notify.error("File too large", "File size must not exceed 5 MB.");
       return;
     }
 
     if (file.size === 0) {
-      setError("The selected file is empty.");
+      notify.error("Empty file", "The selected file is empty.");
       return;
     }
 
     if (resumes.length >= MAX_RESUMES) {
-      setError("Maximum resume upload limit reached.");
+      notify.warning(
+        "Resume limit reached",
+        `You can upload up to ${MAX_RESUMES} resumes. Delete one to upload a new file.`
+      );
       return;
     }
 
@@ -147,13 +135,11 @@ export default function ResumeManager() {
 
     try {
       setUploading(true);
-      setError("");
-      setMessage("");
 
       await resumeService.uploadResume(selectedFile, resumeName);
       await loadResumes();
 
-      setMessage("Resume uploaded successfully.");
+      notify.success("Resume uploaded", "Your resume is ready to attach to applications.");
 
       setSelectedFile(null);
       setResumeName("");
@@ -162,10 +148,9 @@ export default function ResumeManager() {
         fileInputRef.current.value = "";
       }
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to upload resume."
+      notify.error(
+        "Upload failed",
+        err instanceof Error ? err.message : "Unable to upload resume."
       );
     } finally {
       uploadingRef.current = false;
@@ -198,14 +183,14 @@ export default function ResumeManager() {
 
     if (!selectedResume) return;
 
+    setProcessingDialog(true);
     try {
       await resumeService.updateResume(selectedResume.id, {
         name: newName,
       });
       await loadResumes();
 
-      setError("");
-      setMessage("Resume renamed successfully.");
+      notify.success("Resume renamed", `Updated name to "${newName.trim()}".`);
 
       closeDialog();
     } catch (err) {
@@ -214,26 +199,29 @@ export default function ResumeManager() {
           ? err.message
           : "Unable to rename resume."
       );
+    } finally {
+      setProcessingDialog(false);
     }
   }
 
   async function handleDelete() {
     if (!selectedResume) return;
 
+    setProcessingDialog(true);
     try {
       await resumeService.deleteResume(selectedResume.id);
       await loadResumes();
 
-      setError("");
-      setMessage("Resume deleted successfully.");
+      notify.success("Resume deleted", `"${selectedResume.name}" has been removed.`);
 
       closeDialog();
     } catch (err) {
-      setDialogError(
-        err instanceof Error
-          ? err.message
-          : "Unable to delete resume."
+      notify.error(
+        "Delete failed",
+        err instanceof Error ? err.message : "Unable to delete resume."
       );
+    } finally {
+      setProcessingDialog(false);
     }
   }
 
@@ -242,13 +230,11 @@ export default function ResumeManager() {
       await resumeService.setDefaultResume(resumeId);
       await loadResumes();
 
-      setError("");
-      setMessage("Default resume updated successfully.");
+      notify.success("Default resume updated", "This resume will be pre-selected when applying.");
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to set default resume."
+      notify.error(
+        "Update failed",
+        err instanceof Error ? err.message : "Unable to set default resume."
       );
     }
   }
@@ -269,10 +255,9 @@ export default function ResumeManager() {
       }
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to access resume file."
+      notify.error(
+        "Unable to access file",
+        err instanceof Error ? err.message : "Unable to access resume file."
       );
     }
   }
@@ -282,7 +267,7 @@ export default function ResumeManager() {
       label: "Uploaded Resumes",
       value: `${resumes.length}/${MAX_RESUMES}`,
       icon: FolderOpen,
-      color: "bg-blue-50 text-blue-700",
+      color: "bg-brand-ice-blue text-brand-deep-sky",
     },
     {
       label: "Default Resume",
@@ -294,99 +279,29 @@ export default function ResumeManager() {
       label: "Total File Size",
       value: formatFileSize(totalSize),
       icon: HardDrive,
-      color: "bg-emerald-50 text-emerald-700",
+      color: "bg-brand-mint text-brand-dark-teal",
     },
   ];
 
   return (
     <div className="space-y-6">
 
-      {/* Page Heading */}
+      {/* Compact Page Heading */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-brand-primary sm:text-3xl">
+            My Resume
+          </h1>
+          <p className="mt-1 text-sm text-brand-muted">
+            Upload, organize, and set your default PDF resume for job applications.
+          </p>
+        </div>
 
-      <div>
-        <h1 className="text-3xl font-semibold tracking-tight text-brand-dark">
-          My Resume
-        </h1>
-
-        <p className="mt-2 text-sm text-slate-500">
-          Upload and manage your professional resumes.
-        </p>
+        <span className="inline-flex items-center gap-2 rounded-full border border-brand-soft-sky bg-brand-ice-blue px-3.5 py-1.5 text-xs font-semibold text-brand-deep-sky">
+          <ShieldCheck size={15} className="text-brand-secondary" />
+          Private until attached to an application
+        </span>
       </div>
-
-      {/* Banner */}
-
-      <section className="rounded-2xl border border-brand-border bg-brand-light p-5 sm:p-6">
-        <div className="flex items-start gap-4 max-w-2xl">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-lavender text-brand-primary">
-            <FileText size={22} />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-brand-primary sm:text-xl">
-              Your experience. Your next opportunity.
-            </h2>
-            <p className="mt-1 text-sm leading-6 text-brand-dark">
-              Showcase your healthcare experience, qualifications, and
-              professional achievements with an updated resume.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Security Notice */}
-
-      <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-xs leading-6 text-slate-500">
-
-        <Info
-          size={19}
-          className="mt-0.5 shrink-0 text-brand-secondary"
-        />
-
-        Resumes are securely stored on the server and only shared
-        when you attach them to a job application.
-
-      </div>
-
-      {/* Success Message */}
-
-      {message && (
-        <div
-          role="status"
-          className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700"
-        >
-          <CheckCircle2 size={20} />
-
-          <span className="flex-1">{message}</span>
-
-          <button
-            type="button"
-            aria-label="Dismiss message"
-            onClick={() => setMessage("")}
-          >
-            <X size={18} />
-          </button>
-        </div>
-      )}
-
-      {/* Error Message */}
-
-      {error && (
-        <div
-          role="alert"
-          className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        >
-          <AlertCircle size={20} />
-
-          <span className="flex-1">{error}</span>
-
-          <button
-            type="button"
-            aria-label="Dismiss error"
-            onClick={() => setError("")}
-          >
-            <X size={18} />
-          </button>
-        </div>
-      )}
 
       {/* Statistics */}
 
@@ -702,134 +617,71 @@ export default function ResumeManager() {
 
       </section>
 
-      {/* Rename / Delete Dialog */}
-
-      {dialogMode && selectedResume && (
-        <dialog
-          ref={dialogRef}
-          aria-labelledby="resume-dialog-title"
-          onCancel={(event) => {
-            event.preventDefault();
-            closeDialog();
-          }}
-          className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 bg-white p-6 shadow-2xl backdrop:bg-slate-950/50"
-        >
-
-          <div className="flex items-center justify-between">
-
-            <h2
-              id="resume-dialog-title"
-              className="text-xl font-semibold text-brand-dark"
-            >
-              {dialogMode === "RENAME"
-                ? "Rename Resume"
-                : "Delete Resume"}
-            </h2>
-
+      {/* Rename Modal */}
+      <AppModal
+        open={dialogMode === "RENAME" && Boolean(selectedResume)}
+        onClose={closeDialog}
+        title="Rename Resume"
+        subtitle={selectedResume?.fileName}
+        icon={<FileText size={19} />}
+        maxWidthClass="max-w-md"
+      >
+        <form id="rename-resume-form" onSubmit={handleRename}>
+          <label
+            htmlFor="new-resume-name"
+            className="text-sm font-semibold text-brand-dark"
+          >
+            Resume Name
+          </label>
+          <input
+            id="new-resume-name"
+            value={newName}
+            required
+            maxLength={100}
+            onChange={(event) => setNewName(event.target.value)}
+            className="mt-2 w-full rounded-xl border border-brand-border px-4 py-3 text-sm outline-none focus:border-brand-accent focus:ring-2 focus:ring-brand-soft-sky"
+          />
+          {dialogError && (
+            <p role="alert" className="mt-3 text-xs font-medium text-red-600">
+              {dialogError}
+            </p>
+          )}
+          <div className="mt-6 flex justify-end gap-2.5">
             <button
               type="button"
-              aria-label="Close dialog"
               onClick={closeDialog}
-              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+              className="rounded-xl border border-brand-border px-4 py-2.5 text-sm font-semibold text-brand-dark hover:bg-brand-background"
             >
-              <X size={20} />
+              Cancel
             </button>
-
+            <button
+              type="submit"
+              disabled={processingDialog}
+              className="rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-indigo disabled:opacity-60"
+            >
+              {processingDialog ? "Saving..." : "Save Changes"}
+            </button>
           </div>
+        </form>
+      </AppModal>
 
-          {dialogMode === "RENAME" ? (
-            <form onSubmit={handleRename} className="mt-5">
-
-              <label
-                htmlFor="new-resume-name"
-                className="text-sm font-medium text-slate-600"
-              >
-                Resume Name
-              </label>
-
-              <input
-                id="new-resume-name"
-                value={newName}
-                required
-                maxLength={100}
-                onChange={(event) =>
-                  setNewName(event.target.value)
-                }
-                className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500"
-              />
-
-              {dialogError && (
-                <p role="alert" className="mt-3 text-xs text-red-600">
-                  {dialogError}
-                </p>
-              )}
-
-              <div className="mt-6 flex justify-end gap-3">
-
-                <button
-                  type="button"
-                  onClick={closeDialog}
-                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="rounded-xl bg-brand-primary px-5 py-3 text-sm font-semibold text-white"
-                >
-                  Save Changes
-                </button>
-
-              </div>
-
-            </form>
-          ) : (
-            <div className="mt-5">
-
-              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-red-50 text-red-600">
-                <Trash2 size={26} />
-              </div>
-
-              <p className="mt-4 text-sm leading-7 text-slate-600">
-                Are you sure you want to delete{" "}
-                <strong>{selectedResume.name}</strong>?
-                This will remove the resume from your
-                available resume list.
-              </p>
-
-              {selectedResume.isDefault && (
-                <p className="mt-3 rounded-lg bg-amber-50 p-3 text-xs leading-6 text-amber-700">
-                  This is your default resume. Another
-                  available resume will become the default.
-                </p>
-              )}
-
-              <div className="mt-6 flex justify-end gap-3">
-
-                <button
-                  type="button"
-                  onClick={closeDialog}
-                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleDelete}
-                  className="rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white hover:bg-red-700"
-                >
-                  Delete Resume
-                </button>
-
-              </div>
-
-            </div>
-          )}
-
-        </dialog>
-      )}
+      {/* Delete Confirmation */}
+      <ConfirmDialog
+        open={dialogMode === "DELETE" && Boolean(selectedResume)}
+        title="Delete Resume?"
+        description={
+          selectedResume
+            ? selectedResume.isDefault
+              ? `Are you sure you want to delete "${selectedResume.name}"? This is your default resume — another available resume will become default.`
+              : `Are you sure you want to delete "${selectedResume.name}"? This action cannot be undone.`
+            : ""
+        }
+        confirmLabel="Delete Resume"
+        destructive
+        loading={processingDialog}
+        onConfirm={() => void handleDelete()}
+        onCancel={closeDialog}
+      />
 
     </div>
   );

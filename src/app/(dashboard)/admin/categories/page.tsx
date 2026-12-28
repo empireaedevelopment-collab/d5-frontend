@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Tags, Plus, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Tags, Plus, Trash2 } from "lucide-react";
 import { adminService } from "@/services/adminService";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import { notify } from "@/lib/notify";
@@ -14,8 +14,6 @@ export default function AdminCategoriesPage() {
   const [kind, setKind] = useState("SPECIALTY");
   const [name, setName] = useState("");
   const [sortOrder, setSortOrder] = useState("0");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -24,8 +22,9 @@ export default function AdminCategoriesPage() {
       const data = await adminService.listCategories(kindFilter || undefined);
       setItems(data);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to load categories."
+      notify.error(
+        "Unable to load categories",
+        err instanceof Error ? err.message : "Please try again."
       );
     }
   }, [kindFilter]);
@@ -38,8 +37,6 @@ export default function AdminCategoriesPage() {
   async function handleCreate(e: FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
-    setError("");
-    setMessage("");
     try {
       await adminService.createCategory({
         kind,
@@ -48,13 +45,12 @@ export default function AdminCategoriesPage() {
       });
       setName("");
       await loadCategories();
-      setMessage("Category added.");
       notify.success("Category created", "New category is now available.");
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : "Unable to create category.";
-      setError(msg);
-      notify.error("Create failed", msg);
+      notify.error(
+        "Unable to create category",
+        err instanceof Error ? err.message : "Please try again."
+      );
     }
   }
 
@@ -64,14 +60,13 @@ export default function AdminCategoriesPage() {
     try {
       await adminService.deleteCategory(deleteTargetId);
       await loadCategories();
-      setMessage("Category deleted.");
       notify.success("Category deleted", "The category has been removed.");
       setDeleteTargetId(null);
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : "Unable to delete category.";
-      setError(msg);
-      notify.error("Delete failed", msg);
+      notify.error(
+        "Unable to delete category",
+        err instanceof Error ? err.message : "Please try again."
+      );
     } finally {
       setDeleting(false);
     }
@@ -88,19 +83,6 @@ export default function AdminCategoriesPage() {
           and course categories.
         </p>
       </div>
-
-      {message && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
-          <CheckCircle2 size={18} />
-          {message}
-        </div>
-      )}
-      {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle size={18} />
-          {error}
-        </div>
-      )}
 
       <form
         onSubmit={handleCreate}

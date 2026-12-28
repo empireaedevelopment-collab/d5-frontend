@@ -1,25 +1,31 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Sliders, Save, CheckCircle2, AlertCircle } from "lucide-react";
+import { Sliders, Save } from "lucide-react";
 import { adminService } from "@/services/adminService";
 import AccountSettingsView from "@/components/dashboard/common/AccountSettingsView";
+import { notify } from "@/lib/notify";
+
+function formatSettingLabel(rawKey: string) {
+  const cleaned = rawKey.trim().replaceAll("_", " ").replaceAll("-", " ");
+  if (!cleaned) return "Setting";
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+}
 
 export default function AdminPlatformSettingsPage() {
   const [settings, setSettings] = useState<Array<Record<string, unknown>>>([]);
   const [key, setKey] = useState("platform_name");
   const [value, setValue] = useState("D5 Connect");
   const [description, setDescription] = useState("");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
 
   async function loadSettings() {
     try {
       const data = await adminService.listSettings();
       setSettings(data);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to load settings."
+      notify.error(
+        "Unable to load settings",
+        err instanceof Error ? err.message : "Please try again."
       );
     }
   }
@@ -31,8 +37,6 @@ export default function AdminPlatformSettingsPage() {
 
   async function handleSave(e: FormEvent) {
     e.preventDefault();
-    setError("");
-    setMessage("");
     try {
       await adminService.saveSetting({
         key: key.trim(),
@@ -40,9 +44,15 @@ export default function AdminPlatformSettingsPage() {
         description: description.trim() || undefined,
       });
       await loadSettings();
-      setMessage(`Setting "${key}" saved.`);
+      notify.success(
+        `${formatSettingLabel(key)} updated`,
+        "Platform configuration saved successfully."
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to save setting.");
+      notify.error(
+        "Unable to save setting",
+        err instanceof Error ? err.message : "Please try again."
+      );
     }
   }
 
@@ -57,19 +67,6 @@ export default function AdminPlatformSettingsPage() {
           account.
         </p>
       </div>
-
-      {message && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
-          <CheckCircle2 size={18} />
-          {message}
-        </div>
-      )}
-      {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle size={18} />
-          {error}
-        </div>
-      )}
 
       <form
         onSubmit={handleSave}
