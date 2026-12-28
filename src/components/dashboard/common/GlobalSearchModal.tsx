@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Clock, CornerDownLeft, Search, SearchX, X } from "lucide-react";
 import type { DashboardNavGroup } from "@/types/dashboard";
@@ -129,21 +130,30 @@ export default function GlobalSearchModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, filteredRoutes, activeIndex, onClose]);
 
-  if (!open) return null;
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
+  if (!open || typeof document === "undefined") return null;
 
   let flatCursor = 0;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Global dashboard search"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/50 p-4 pt-14 backdrop-blur-xs sm:pt-24"
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-slate-950/55 p-4 pt-16 backdrop-blur-xs sm:pt-24"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-brand-border bg-white shadow-2xl">
+      <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-brand-border bg-white shadow-2xl shadow-brand-primary/15">
         {/* Search Input Bar */}
         <div className="flex items-center gap-3 border-b border-brand-border bg-white px-4 py-3.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-ice-blue text-brand-deep-sky">
@@ -266,7 +276,7 @@ export default function GlobalSearchModal({
                                 {item.label}
                               </p>
                               <p className="text-[11px] text-brand-muted">
-                                {item.href}
+                                {item.group}
                               </p>
                             </div>
                           </div>
@@ -321,6 +331,7 @@ export default function GlobalSearchModal({
           </span>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
