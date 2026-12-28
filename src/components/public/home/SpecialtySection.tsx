@@ -151,7 +151,7 @@ export default function SpecialtySection({
               Explore Opportunities
             </span>
 
-            <h2 className="mt-4 text-2xl font-bold tracking-tight text-brand-primary sm:text-3xl lg:text-4xl">
+            <h2 className="mt-4 text-[24px] font-semibold tracking-tight text-brand-primary sm:text-[32px]">
               Explore by{" "}
               <span className="text-brand-secondary">Specialty</span>
             </h2>
