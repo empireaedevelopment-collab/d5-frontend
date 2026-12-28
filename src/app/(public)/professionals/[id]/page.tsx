@@ -43,7 +43,7 @@ export default function ProfessionalDetailsPage() {
             (raw.ratingDistribution as Record<string, number>) || undefined,
           profileImage: raw.profileImage ? String(raw.profileImage) : undefined,
           avatarColor: String(
-            raw.avatarColor || "bg-emerald-100 text-emerald-700"
+            raw.avatarColor || "bg-brand-lavender text-brand-primary"
           ),
           details: {
             summary: String(d.summary || ""),

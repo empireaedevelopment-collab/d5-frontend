@@ -36,7 +36,21 @@ export default function InteractiveDonutChart({
 
   const radius = 52;
   const circumference = 2 * Math.PI * radius;
-  let cumulative = 0;
+
+  const arcItems = nonZero.reduce<
+    Array<DonutSegment & { dash: number; gap: number; offset: number }>
+  >((acc, seg) => {
+    const prevSum = acc.reduce((s, item) => s + item.value / total, 0);
+    const fraction = seg.value / total;
+    const dash = fraction * circumference;
+    acc.push({
+      ...seg,
+      dash,
+      gap: circumference - dash,
+      offset: -prevSum * circumference,
+    });
+    return acc;
+  }, []);
 
   const activeSegment =
     hoveredIdx !== null ? nonZero[hoveredIdx] ?? null : null;
@@ -53,12 +67,7 @@ export default function InteractiveDonutChart({
             stroke="#F6F7FB"
             strokeWidth="16"
           />
-          {nonZero.map((seg, idx) => {
-            const fraction = seg.value / total;
-            const dash = fraction * circumference;
-            const gap = circumference - dash;
-            const offset = -cumulative * circumference;
-            cumulative += fraction;
+          {arcItems.map((seg, idx) => {
             const isHovered = hoveredIdx === idx;
 
             return (
@@ -70,8 +79,8 @@ export default function InteractiveDonutChart({
                 fill="transparent"
                 stroke={seg.color}
                 strokeWidth={isHovered ? 20 : 16}
-                strokeDasharray={`${dash} ${gap}`}
-                strokeDashoffset={offset}
+                strokeDasharray={`${seg.dash} ${seg.gap}`}
+                strokeDashoffset={seg.offset}
                 strokeLinecap="butt"
                 className="cursor-pointer transition-all duration-200"
                 onMouseEnter={() => setHoveredIdx(idx)}

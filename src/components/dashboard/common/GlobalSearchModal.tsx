@@ -26,15 +26,18 @@ export default function GlobalSearchModal({
 
   useEffect(() => {
     if (!open) return;
-    try {
-      const raw = window.localStorage.getItem(`${RECENT_KEY_PREFIX}${roleKey}`);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) setRecent(parsed.slice(0, 5));
+    const timer = window.setTimeout(() => {
+      try {
+        const raw = window.localStorage.getItem(`${RECENT_KEY_PREFIX}${roleKey}`);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) setRecent(parsed.slice(0, 5));
+        }
+      } catch {
+        // ignore storage errors
       }
-    } catch {
-      // ignore storage errors
-    }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [open, roleKey]);
 
   useEffect(() => {

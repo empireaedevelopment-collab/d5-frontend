@@ -195,7 +195,7 @@ export default function JobDetails({
 
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
 
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-brand-primary">
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-brand-pale-blue text-brand-primary">
 
               <Building2 size={38} strokeWidth={1.5} />
 
@@ -205,7 +205,7 @@ export default function JobDetails({
 
               <div className="flex flex-wrap gap-2">
 
-                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                <span className="rounded-full bg-brand-mint px-3 py-1 text-xs font-semibold text-brand-dark-teal">
                   {job.specialty}
                 </span>
 
@@ -230,7 +230,7 @@ export default function JobDetails({
                 {job.isVerified && (
                   <BadgeCheck
                     size={19}
-                    className="text-emerald-600"
+                    className="text-brand-secondary"
                     aria-label="Verified employer"
                   />
                 )}
@@ -288,7 +288,7 @@ export default function JobDetails({
                       className="flex items-center gap-3"
                     >
 
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-brand-secondary">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-ice-blue text-brand-deep-sky">
 
                         <Icon size={21} />
 
@@ -374,7 +374,7 @@ export default function JobDetails({
 
                         <CheckCircle2
                           size={17}
-                          className="mt-1 shrink-0 text-emerald-600"
+                          className="mt-1 shrink-0 text-brand-secondary"
                         />
 
                         {item}
@@ -401,7 +401,7 @@ export default function JobDetails({
                 {details.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800"
+                    className="rounded-lg border border-brand-soft-sky bg-brand-ice-blue px-4 py-2 text-sm font-medium text-brand-primary"
                   >
                     {skill}
                   </span>
@@ -466,7 +466,7 @@ export default function JobDetails({
 
               <div className="mt-5 flex items-center gap-3">
 
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-brand-primary">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-pale-blue text-brand-primary">
 
                   <Building2 size={25} />
 
@@ -479,7 +479,7 @@ export default function JobDetails({
                   </p>
 
                   {job.isVerified && (
-                    <span className="mt-1 flex items-center gap-1 text-xs text-emerald-700">
+                    <span className="mt-1 flex items-center gap-1 text-xs text-brand-dark-teal">
 
                       <BadgeCheck size={14} />
 
@@ -498,7 +498,7 @@ export default function JobDetails({
 
               <Link
                 href="/employers"
-                className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-emerald-200 px-4 py-3 text-sm font-semibold text-brand-primary hover:bg-emerald-50"
+                className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-brand-soft-sky px-4 py-3 text-sm font-semibold text-brand-primary hover:bg-brand-ice-blue"
               >
                 Explore Employers
                 <ChevronRight size={17} />
@@ -508,22 +508,22 @@ export default function JobDetails({
 
             {/* Safety Notice */}
 
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+            <div className="rounded-2xl border border-brand-soft-sky bg-brand-ice-blue p-5">
 
               <div className="flex items-center gap-2">
 
                 <ShieldCheck
                   size={23}
-                  className="text-emerald-700"
+                  className="text-brand-dark-teal"
                 />
 
-                <h3 className="text-sm font-bold text-emerald-900">
+                <h3 className="text-sm font-bold text-brand-primary">
                   Safe Job Search
                 </h3>
 
               </div>
 
-              <p className="mt-3 text-xs leading-6 text-emerald-800">
+              <p className="mt-3 text-xs leading-6 text-brand-dark">
                 Never share passwords, OTPs or sensitive
                 banking information with recruiters.
                 Be cautious of requests for recruitment fees.

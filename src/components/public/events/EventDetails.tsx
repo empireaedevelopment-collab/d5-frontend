@@ -212,7 +212,7 @@ export default function EventDetails({
                   {categoryLabel}
                 </span>
 
-                <span className="rounded-full border border-white/20 px-4 py-2 text-xs font-medium text-emerald-100">
+                <span className="rounded-full border border-white/20 px-4 py-2 text-xs font-medium text-brand-pale-blue">
                   {modeLabel}
                 </span>
               </div>
@@ -221,7 +221,7 @@ export default function EventDetails({
                 {event.title}
               </h1>
 
-              <p className="mt-5 text-sm leading-8 text-emerald-100 sm:text-base">
+              <p className="mt-5 text-sm leading-8 text-brand-pale-blue sm:text-base">
                 {event.description}
               </p>
 
@@ -229,7 +229,7 @@ export default function EventDetails({
                 <div className="flex items-center gap-3">
                   <CalendarDays
                     size={19}
-                    className="shrink-0 text-emerald-200"
+                    className="shrink-0 text-brand-accent"
                   />
                   {dateLabel}
                 </div>
@@ -237,7 +237,7 @@ export default function EventDetails({
                 <div className="flex items-center gap-3">
                   <MapPin
                     size={19}
-                    className="shrink-0 text-emerald-200"
+                    className="shrink-0 text-brand-accent"
                   />
                   {event.location}
                 </div>
@@ -245,7 +245,7 @@ export default function EventDetails({
                 <div className="flex items-center gap-3">
                   <Building2
                     size={19}
-                    className="shrink-0 text-emerald-200"
+                    className="shrink-0 text-brand-accent"
                   />
                   Organized by {event.organizer}
                 </div>
@@ -254,7 +254,7 @@ export default function EventDetails({
 
             {/* Event Image */}
 
-            <div className="relative min-h-[280px] bg-emerald-800 lg:min-h-[420px]">
+            <div className="relative min-h-[280px] bg-brand-primary lg:min-h-[420px]">
               <SafeImage
                 src={
                   event.image ||
@@ -315,7 +315,7 @@ export default function EventDetails({
                       key={item.label}
                       className="flex items-center gap-3"
                     >
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-brand-secondary">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-ice-blue text-brand-deep-sky">
                         <Icon size={22} />
                       </div>
 
@@ -387,7 +387,7 @@ export default function EventDetails({
                     key={item.title}
                     className="flex items-start gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4"
                   >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-sm font-bold text-brand-primary">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-pale-blue text-sm font-bold text-brand-primary">
                       {String(index + 1).padStart(2, "0")}
                     </div>
 
@@ -423,7 +423,7 @@ export default function EventDetails({
                 {details.targetAudience.map((item) => (
                   <span
                     key={item}
-                    className="rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800"
+                    className="rounded-lg border border-brand-soft-sky bg-brand-ice-blue px-4 py-2.5 text-sm text-brand-primary"
                   >
                     {item}
                   </span>
@@ -458,7 +458,7 @@ export default function EventDetails({
             {/* Certificate */}
 
             {event.certificateProvided && (
-              <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8">
+              <section className="rounded-2xl border border-brand-soft-sky bg-brand-ice-blue p-6 sm:p-8">
                 <div className="flex items-start gap-4">
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white text-brand-secondary">
                     <Award size={30} />
@@ -469,7 +469,7 @@ export default function EventDetails({
                       Certificate of Participation
                     </h2>
 
-                    <p className="mt-3 text-sm leading-7 text-emerald-800">
+                    <p className="mt-3 text-sm leading-7 text-brand-dark">
                       This sample event includes a
                       certificate. Actual eligibility
                       and issuance will depend on the
@@ -488,7 +488,7 @@ export default function EventDetails({
               </h2>
 
               <div className="mt-6 flex items-start gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-brand-secondary">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-brand-ice-blue text-brand-deep-sky">
                   <Building2 size={28} />
                 </div>
 
@@ -529,14 +529,14 @@ export default function EventDetails({
               <div
                 className={`mt-5 flex items-center gap-2 rounded-lg p-3 text-xs font-semibold ${
                   event.registrationOpen
-                    ? "bg-emerald-50 text-emerald-700"
+                    ? "bg-brand-mint text-brand-dark-teal"
                     : "bg-slate-100 text-slate-500"
                 }`}
               >
                 <span
                   className={`h-2 w-2 rounded-full ${
                     event.registrationOpen
-                      ? "bg-emerald-500"
+                      ? "bg-brand-secondary"
                       : "bg-slate-400"
                   }`}
                 />
@@ -601,7 +601,7 @@ export default function EventDetails({
 
             {/* Registration Notice */}
 
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+            <div className="rounded-2xl border border-brand-soft-sky bg-brand-ice-blue p-5">
               <div className="flex items-center gap-2">
                 <ShieldCheck
                   size={22}
@@ -613,7 +613,7 @@ export default function EventDetails({
                 </h3>
               </div>
 
-              <p className="mt-3 text-xs leading-6 text-emerald-800">
+              <p className="mt-3 text-xs leading-6 text-brand-dark">
                 Review the event information and
                 organizer requirements before
                 registering. No actual payments

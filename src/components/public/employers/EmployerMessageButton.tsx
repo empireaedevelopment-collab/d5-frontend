@@ -100,7 +100,7 @@ export default function EmployerMessageButton({
         type="button"
         disabled={starting}
         onClick={() => void handleClick()}
-        className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-sm font-semibold text-brand-primary transition-colors hover:bg-emerald-100 disabled:opacity-60"
+        className="inline-flex items-center justify-center gap-2 rounded-xl border border-brand-soft-sky bg-brand-ice-blue px-5 py-3.5 text-sm font-semibold text-brand-primary transition-colors hover:bg-brand-pale-blue disabled:opacity-60"
       >
         {starting ? (
           <Loader2 size={17} className="animate-spin" />

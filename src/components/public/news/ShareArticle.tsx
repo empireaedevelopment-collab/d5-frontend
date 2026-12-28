@@ -68,7 +68,7 @@ export default function ShareArticle({
         <button
           type="button"
           onClick={copyLink}
-          className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-slate-600 hover:bg-emerald-50"
+          className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-slate-600 hover:bg-brand-ice-blue"
         >
           {copied ? (
             <Check size={17} />

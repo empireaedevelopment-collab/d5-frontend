@@ -196,7 +196,7 @@ export default function PricingPlans() {
               className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold transition-colors sm:px-7 ${
                 audience === "job-seeker"
                   ? "bg-brand-primary text-white"
-                  : "text-slate-600 hover:bg-emerald-50"
+                  : "text-slate-600 hover:bg-brand-ice-blue"
               }`}
             >
 
@@ -213,7 +213,7 @@ export default function PricingPlans() {
               className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold transition-colors sm:px-7 ${
                 audience === "employer"
                   ? "bg-brand-primary text-white"
-                  : "text-slate-600 hover:bg-emerald-50"
+                  : "text-slate-600 hover:bg-brand-ice-blue"
               }`}
             >
 
@@ -283,7 +283,7 @@ export default function PricingPlans() {
                 {/* Popular Badge */}
 
                 {plan.isPopular && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-emerald-200 px-5 py-2 text-xs font-bold text-emerald-950">
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-accent px-5 py-2 text-xs font-bold text-brand-primary">
 
                     MOST POPULAR
 
@@ -296,7 +296,7 @@ export default function PricingPlans() {
                   className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
                     plan.isPopular
                       ? "bg-white/15 text-white"
-                      : "bg-emerald-50 text-brand-secondary"
+                      : "bg-brand-ice-blue text-brand-deep-sky"
                   }`}
                 >
 
@@ -313,7 +313,7 @@ export default function PricingPlans() {
                 <p
                   className={`mt-3 min-h-14 text-sm leading-7 ${
                     plan.isPopular
-                      ? "text-emerald-100"
+                      ? "text-brand-pale-blue"
                       : "text-slate-500"
                   }`}
                 >
@@ -328,7 +328,7 @@ export default function PricingPlans() {
 
                   <div className="flex flex-wrap items-end gap-2">
 
-                    <span className="text-5xl font-semibold tracking-tight">
+                    <span className="font-sans text-5xl font-semibold tracking-tight">
 
                       {formatPrice(plan.price, plan.currency)}
 
@@ -337,7 +337,7 @@ export default function PricingPlans() {
                     <span
                       className={`pb-1 text-sm ${
                         plan.isPopular
-                          ? "text-emerald-100"
+                          ? "text-brand-pale-blue"
                           : "text-slate-500"
                       }`}
                     >
@@ -351,7 +351,7 @@ export default function PricingPlans() {
                   <p
                     className={`mt-3 min-h-6 text-xs ${
                       plan.isPopular
-                        ? "text-emerald-100"
+                        ? "text-brand-pale-blue"
                         : "text-slate-500"
                     }`}
                   >
@@ -368,8 +368,8 @@ export default function PricingPlans() {
                   href={`/register?${registrationParams.toString()}`}
                   className={`group mt-7 flex w-full items-center justify-center gap-3 rounded-xl px-5 py-4 text-sm font-semibold transition-colors ${
                     plan.isPopular
-                      ? "bg-white text-brand-primary hover:bg-emerald-100"
-                      : "border border-emerald-200 bg-emerald-50 text-brand-primary hover:bg-brand-primary hover:text-white"
+                      ? "bg-white text-brand-primary hover:bg-brand-pale-blue"
+                      : "border border-brand-soft-sky bg-brand-ice-blue text-brand-primary hover:bg-brand-primary hover:text-white"
                   }`}
                 >
 
@@ -409,8 +409,8 @@ export default function PricingPlans() {
                         <div
                           className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
                             plan.isPopular
-                              ? "bg-white/15 text-emerald-200"
-                              : "bg-emerald-100 text-emerald-700"
+                              ? "bg-white/15 text-brand-accent"
+                              : "bg-brand-mint text-brand-dark-teal"
                           }`}
                         >
 
@@ -421,7 +421,7 @@ export default function PricingPlans() {
                         <span
                           className={`text-sm leading-6 ${
                             plan.isPopular
-                              ? "text-emerald-50"
+                              ? "text-brand-pale-blue"
                               : "text-slate-600"
                           }`}
                         >
@@ -453,7 +453,7 @@ export default function PricingPlans() {
 
         {/* Trust Information */}
 
-        <div className="mt-12 grid gap-6 border-t border-emerald-900/10 pt-9 sm:grid-cols-3">
+        <div className="mt-12 grid gap-6 border-t border-brand-border pt-9 sm:grid-cols-3">
 
           {[
             {
@@ -483,7 +483,7 @@ export default function PricingPlans() {
                 className="flex items-center gap-4 sm:justify-center"
               >
 
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-emerald-100 bg-white text-brand-secondary">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-brand-soft-sky bg-white text-brand-primary">
 
                   <Icon size={23} />
 
@@ -546,7 +546,7 @@ export default function PricingPlans() {
 
             <table className="w-full min-w-[650px] text-left text-sm">
 
-              <thead className="bg-emerald-50">
+              <thead className="bg-brand-ice-blue">
 
                 <tr>
 
@@ -607,7 +607,7 @@ export default function PricingPlans() {
                             <Check
                               aria-hidden="true"
                               size={20}
-                              className="mx-auto text-emerald-600"
+                              className="mx-auto text-brand-secondary"
                             />
 
                             <span className="sr-only">
@@ -656,7 +656,7 @@ export default function PricingPlans() {
 
         <div className="text-center">
 
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-brand-primary">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-pale-blue text-brand-primary">
 
             <CircleHelp size={28} />
 
@@ -746,7 +746,7 @@ export default function PricingPlans() {
 
             <div>
 
-              <p className="text-xs font-semibold tracking-widest text-emerald-200">
+              <p className="text-xs font-semibold tracking-widest text-brand-accent">
 
                 WE ARE HERE TO HELP
 
@@ -758,7 +758,7 @@ export default function PricingPlans() {
 
               </h2>
 
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-emerald-100">
+              <p className="mt-4 max-w-2xl text-sm leading-7 text-brand-pale-blue">
 
                 Connect with our team to discuss
                 your organisation&apos;s healthcare
@@ -770,7 +770,7 @@ export default function PricingPlans() {
 
             <Link
               href="/contact"
-              className="inline-flex shrink-0 items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-semibold text-brand-primary hover:bg-emerald-100"
+              className="inline-flex shrink-0 items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-semibold text-brand-primary hover:bg-brand-pale-blue"
             >
 
               Contact Our Team

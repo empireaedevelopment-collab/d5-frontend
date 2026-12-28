@@ -33,7 +33,7 @@ export default function TrustedEmployers({
 
           </div>
 
-          <h2 className="mt-5 text-3xl font-bold tracking-tight text-brand-dark sm:text-4xl">
+          <h2 className="mt-5 text-[24px] font-semibold tracking-tight text-brand-dark sm:text-[32px]">
 
             Trusted Healthcare{" "}
 
@@ -73,7 +73,7 @@ export default function TrustedEmployers({
         ) : (
           <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-14 text-center">
             <Building2 size={36} className="mx-auto text-slate-400" />
-            <h3 className="mt-4 text-lg font-bold text-brand-dark">
+            <h3 className="mt-4 text-[17px] font-semibold text-brand-dark sm:text-[18px]">
               No Employers Listed Yet
             </h3>
             <p className="mt-2 text-sm text-slate-500">

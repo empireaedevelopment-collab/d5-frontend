@@ -46,7 +46,7 @@ export default function BookmarkArticleButton({
         onClick={() => void handleToggle()}
         className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
           bookmarked
-            ? "border-emerald-300 bg-emerald-50 text-brand-primary"
+            ? "border-brand-soft-sky bg-brand-ice-blue text-brand-primary"
             : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
         }`}
       >

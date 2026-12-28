@@ -130,9 +130,9 @@ export default function Navbar() {
                 aria-current={
                   active ? "page" : undefined
                 }
-                className={`relative whitespace-nowrap py-7 text-sm font-medium transition-colors ${
+                className={`relative whitespace-nowrap py-7 text-[15px] font-semibold transition-colors ${
                   active
-                    ? "font-semibold text-brand-secondary"
+                    ? "text-brand-secondary"
                     : "text-slate-600 hover:text-brand-primary"
                 }`}
               >
@@ -155,7 +155,7 @@ export default function Navbar() {
           {user ? (
             <Link
               href={dashboardRoutes[user.role]}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-indigo"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-brand-indigo"
             >
               <LayoutDashboard size={16} />
               Go to Dashboard
@@ -164,7 +164,7 @@ export default function Navbar() {
             <>
               <Link
                 href="/login"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-brand-soft-sky bg-brand-ice-blue px-5 py-2.5 text-sm font-semibold text-brand-primary transition-colors hover:border-brand-accent hover:bg-brand-pale-blue"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-brand-soft-sky bg-brand-ice-blue px-5 py-2.5 text-[15px] font-semibold text-brand-primary transition-colors hover:border-brand-accent hover:bg-brand-pale-blue"
               >
                 <LogIn size={16} />
                 Login
@@ -172,7 +172,7 @@ export default function Navbar() {
 
               <Link
                 href="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-indigo"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-brand-indigo"
               >
                 Register
                 <ArrowRight size={16} />

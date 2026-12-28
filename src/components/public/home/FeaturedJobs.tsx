@@ -22,12 +22,13 @@ export default function FeaturedJobs({
 
           <div>
 
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-brand-deep-sky">
+            <span className="text-[14px] font-semibold uppercase tracking-[0.05em] text-brand-deep-sky">
               Discover Your Next Opportunity
             </span>
 
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-brand-primary sm:mt-3 sm:text-4xl">
-              Featured Healthcare Jobs
+            <h2 className="mt-2 text-[24px] font-semibold tracking-tight text-brand-primary sm:mt-3 sm:text-[32px]">
+              Featured{" "}
+              <span className="text-brand-secondary">Healthcare Jobs</span>
             </h2>
 
             <p className="mt-2 max-w-2xl text-sm leading-6 text-brand-muted sm:mt-3 sm:text-base sm:leading-7">
@@ -67,7 +68,7 @@ export default function FeaturedJobs({
         ) : (
           <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center">
             <BriefcaseBusiness size={36} className="mx-auto text-slate-400" />
-            <h3 className="mt-4 text-lg font-bold text-brand-dark">
+            <h3 className="mt-4 text-[17px] font-semibold text-brand-dark sm:text-[18px]">
               No Featured Jobs Published Yet
             </h3>
             <p className="mt-2 text-sm text-slate-500">

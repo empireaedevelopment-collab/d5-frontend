@@ -1,12 +1,11 @@
 import {
   UserRoundPlus,
-  Search,
-  FileCheck,
-  PartyPopper,
+  ShieldCheck,
+  CreditCard,
+  BriefcaseBusiness,
   Building2,
+  BadgeCheck,
   ClipboardList,
-  UsersRound,
-  Handshake,
   type LucideIcon,
 } from "lucide-react";
 
@@ -20,61 +19,61 @@ export interface WorkflowStep {
 export const jobSeekerSteps: WorkflowStep[] = [
   {
     id: 1,
-    title: "Create Your Profile",
+    title: "Register",
     description:
-      "Build your professional profile by adding your qualifications, experience, certifications and healthcare skills.",
+      "Create your Dfivee Connect job seeker account in minutes using your healthcare email.",
     icon: UserRoundPlus,
   },
   {
     id: 2,
-    title: "Discover Opportunities",
+    title: "Complete Profile and Verification",
     description:
-      "Explore healthcare job openings and find opportunities that match your specialty, experience and preferences.",
-    icon: Search,
+      "Add your qualifications, clinical experience, resume, and submit credentials for verification.",
+    icon: ShieldCheck,
   },
   {
     id: 3,
-    title: "Apply for Jobs",
+    title: "Activate Membership",
     description:
-      "Apply directly to suitable job openings and track the progress of your applications from your dashboard.",
-    icon: FileCheck,
+      "Choose a 1, 2, or 3-month membership plan to unlock application quotas and featured visibility.",
+    icon: CreditCard,
   },
   {
     id: 4,
-    title: "Get Hired",
+    title: "Find and Apply for Jobs",
     description:
-      "Connect with healthcare employers, attend interviews and take the next step in your professional journey.",
-    icon: PartyPopper,
+      "Browse verified hospital and clinic vacancies, apply directly, and track interviews.",
+    icon: BriefcaseBusiness,
   },
 ];
 
 export const employerSteps: WorkflowStep[] = [
   {
     id: 1,
-    title: "Register Organisation",
+    title: "Register Organization",
     description:
-      "Create your organisation's profile and submit the required information for employer verification.",
+      "Set up your hospital, clinic, or healthcare institution profile with organization details.",
     icon: Building2,
   },
   {
     id: 2,
-    title: "Post Job Openings",
+    title: "Get Verified",
     description:
-      "Publish healthcare vacancies with detailed job descriptions, qualifications and hiring requirements.",
-    icon: ClipboardList,
+      "Submit official registration documents so candidates can trust your verified employer badge.",
+    icon: BadgeCheck,
   },
   {
     id: 3,
-    title: "Discover Talent",
+    title: "Activate Membership",
     description:
-      "Explore professional profiles, review applications and shortlist candidates who match your requirements.",
-    icon: UsersRound,
+      "Select an employer membership plan to enable job postings, talent search, and messaging.",
+    icon: CreditCard,
   },
   {
     id: 4,
-    title: "Hire Professionals",
+    title: "Post Jobs and Recruit",
     description:
-      "Communicate with shortlisted candidates, manage interviews and complete your recruitment process.",
-    icon: Handshake,
+      "Publish healthcare vacancies, review verified applicants, schedule interviews, and hire.",
+    icon: ClipboardList,
   },
 ];

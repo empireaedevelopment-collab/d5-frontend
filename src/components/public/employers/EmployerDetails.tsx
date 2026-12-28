@@ -59,7 +59,7 @@ export default function EmployerDetails({
     },
   ];
 
-  const brandColor = employer.brandColor || "bg-emerald-50 text-emerald-700";
+  const brandColor = employer.brandColor || "bg-brand-pale-blue text-brand-primary";
   const isHexColor = brandColor.startsWith("#");
 
   return (
@@ -112,7 +112,7 @@ export default function EmployerDetails({
 
           {/* Cover Banner */}
 
-          <div className="relative h-44 overflow-hidden bg-gradient-to-r from-emerald-950 to-emerald-700 sm:h-60">
+          <div className="relative h-44 overflow-hidden bg-gradient-to-r from-brand-primary to-brand-indigo sm:h-60">
 
             {details.coverImage ? (
               <SafeImage
@@ -292,7 +292,7 @@ export default function EmployerDetails({
                       className="flex items-center gap-3"
                     >
 
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-brand-secondary">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-ice-blue text-brand-deep-sky">
                         <Icon size={22} />
                       </div>
 
@@ -370,7 +370,7 @@ export default function EmployerDetails({
                 {details.specialties.map((specialty) => (
                   <span
                     key={specialty}
-                    className="rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-800"
+                    className="rounded-lg border border-brand-soft-sky bg-brand-ice-blue px-4 py-2.5 text-sm font-medium text-brand-primary"
                   >
                     {specialty}
                   </span>
@@ -412,7 +412,7 @@ export default function EmployerDetails({
 
                     <CheckCircle2
                       size={20}
-                      className="shrink-0 text-emerald-600"
+                      className="shrink-0 text-brand-secondary"
                     />
 
                     <span className="text-sm text-slate-600">
@@ -438,7 +438,7 @@ export default function EmployerDetails({
 
               <div className="flex items-center gap-3">
 
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-brand-primary">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-pale-blue text-brand-primary">
                   <BriefcaseBusiness size={24} />
                 </div>
 
@@ -465,7 +465,7 @@ export default function EmployerDetails({
                 <span
                   className={`h-2.5 w-2.5 rounded-full ${
                     employer.openJobs > 0
-                      ? "bg-emerald-500"
+                      ? "bg-brand-secondary"
                       : "bg-slate-400"
                   }`}
                 />
@@ -614,7 +614,7 @@ export default function EmployerDetails({
                   href={details.mapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-emerald-200 px-4 py-3 text-sm font-semibold text-brand-primary hover:bg-emerald-50"
+                  className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-brand-soft-sky px-4 py-3 text-sm font-semibold text-brand-primary hover:bg-brand-ice-blue"
                 >
                   <MapPin size={17} />
                   View on Google Maps
@@ -626,22 +626,22 @@ export default function EmployerDetails({
 
             {/* Safety Notice */}
 
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+            <div className="rounded-2xl border border-brand-soft-sky bg-brand-ice-blue p-5">
 
               <div className="flex items-center gap-2">
 
                 <ShieldCheck
                   size={23}
-                  className="text-emerald-700"
+                  className="text-brand-dark-teal"
                 />
 
-                <h3 className="text-sm font-bold text-emerald-900">
+                <h3 className="text-sm font-bold text-brand-primary">
                   Safe Recruitment
                 </h3>
 
               </div>
 
-              <p className="mt-3 text-xs leading-6 text-emerald-800">
+              <p className="mt-3 text-xs leading-6 text-brand-dark">
                 Always verify recruitment communications.
                 Never share passwords, OTPs or sensitive
                 banking information with recruiters.

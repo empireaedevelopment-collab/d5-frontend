@@ -92,7 +92,7 @@ export default function HelpContent() {
   }
 
   return (
-    <div className="bg-[#f7f9f6]">
+    <div className="bg-brand-background">
       <PageHeader
         eyebrow="D5 CONNECT SUPPORT"
         title="How can we"
@@ -140,11 +140,11 @@ export default function HelpContent() {
                 onClick={() => selectCategory(topic.category)}
                 className={`group flex items-center gap-4 rounded-2xl border p-6 text-left transition-colors ${
                   category === topic.category
-                    ? "border-emerald-400 bg-emerald-50"
-                    : "border-slate-200 bg-white hover:border-emerald-300"
+                    ? "border-brand-accent bg-brand-ice-blue"
+                    : "border-slate-200 bg-white hover:border-brand-soft-sky"
                 }`}
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-brand-primary">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-pale-blue text-brand-primary">
                   <Icon size={23} />
                 </div>
 
@@ -179,7 +179,7 @@ export default function HelpContent() {
               className={`shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold ${
                 category === item.value
                   ? "bg-brand-primary text-white"
-                  : "border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50"
+                  : "border border-slate-200 bg-white text-slate-600 hover:bg-brand-ice-blue"
               }`}
             >
               {item.label}
@@ -264,13 +264,13 @@ export default function HelpContent() {
       <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8">
         <div className="flex flex-col items-start justify-between gap-7 rounded-3xl bg-brand-primary p-8 text-white lg:flex-row lg:items-center lg:p-12">
           <div>
-            <MessageSquare size={30} className="text-emerald-200" />
+            <MessageSquare size={30} className="text-brand-accent" />
 
             <h2 className="mt-5 text-3xl font-semibold">
               Still need help?
             </h2>
 
-            <p className="mt-3 max-w-xl text-sm leading-7 text-emerald-100">
+            <p className="mt-3 max-w-xl text-sm leading-7 text-brand-pale-blue">
               Visit our contact page for additional support
               and enquiry options.
             </p>
@@ -278,7 +278,7 @@ export default function HelpContent() {
 
           <Link
             href="/contact"
-            className="inline-flex shrink-0 items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-semibold text-brand-primary hover:bg-emerald-100"
+            className="inline-flex shrink-0 items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-semibold text-brand-primary hover:bg-brand-pale-blue"
           >
             Contact Support
             <ArrowRight size={18} />

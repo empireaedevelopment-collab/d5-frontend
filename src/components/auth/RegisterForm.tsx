@@ -116,14 +116,17 @@ export default function RegisterForm({
       }
       return;
     }
-    try {
-      const saved = window.sessionStorage.getItem("d5_referral_code");
-      if (saved && !form.referralCode) {
-        setForm((prev) => ({ ...prev, referralCode: saved }));
+    const timer = window.setTimeout(() => {
+      try {
+        const saved = window.sessionStorage.getItem("d5_referral_code");
+        if (saved && !form.referralCode) {
+          setForm((prev) => ({ ...prev, referralCode: saved }));
+        }
+      } catch {
+        // ignore storage errors
       }
-    } catch {
-      // ignore storage errors
-    }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [initialReferralCode, form.referralCode]);
 
   const [showPassword, setShowPassword] =

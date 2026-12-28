@@ -38,6 +38,14 @@ const filters: {
     label: "Workshops",
     value: "WORKSHOP",
   },
+  {
+    label: "Job Fairs",
+    value: "JOB_FAIR",
+  },
+  {
+    label: "Health Fairs",
+    value: "HEALTH_FAIR",
+  },
 ];
 
 export default function UpcomingEvents({
@@ -74,7 +82,7 @@ export default function UpcomingEvents({
 
           </div>
 
-          <h2 className="mt-5 text-3xl font-bold tracking-tight text-brand-dark sm:text-4xl">
+          <h2 className="mt-5 text-[24px] font-semibold tracking-tight text-brand-dark sm:text-[32px]">
 
             Upcoming{" "}
 
@@ -112,7 +120,7 @@ export default function UpcomingEvents({
               className={`rounded-full border px-5 py-2.5 text-sm font-semibold transition-all duration-300 ${
                 activeFilter === filter.value
                   ? "border-brand-primary bg-brand-primary text-white"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-brand-primary"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-brand-accent hover:text-brand-primary"
               }`}
             >
 
@@ -135,13 +143,14 @@ export default function UpcomingEvents({
             </div>
           ) : filteredEvents.length > 0 ? (
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pb-0 xl:grid-cols-4">
 
               {filteredEvents.map((event) => (
-                <EventCard
-                  key={event.id}
-                  event={event}
-                />
+                <div key={event.id} className="min-w-[82%] snap-start sm:min-w-0">
+                  <EventCard
+                    event={event}
+                  />
+                </div>
               ))}
 
             </div>
@@ -155,7 +164,7 @@ export default function UpcomingEvents({
                 className="mx-auto text-slate-400"
               />
 
-              <h3 className="mt-4 text-lg font-bold text-brand-dark">
+              <h3 className="mt-4 text-[17px] font-semibold text-brand-dark sm:text-[18px]">
                 No Upcoming Events
               </h3>
 
@@ -183,7 +192,7 @@ export default function UpcomingEvents({
           <div className="mt-12 rounded-2xl border border-slate-200 bg-white p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-lg font-bold text-brand-dark">
+                <h3 className="text-[17px] font-semibold text-brand-dark sm:text-[18px]">
                   Featured Continuing Education Courses
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -204,7 +213,7 @@ export default function UpcomingEvents({
                 <Link
                   key={String(c.id)}
                   href={`/courses/${String(c.id)}`}
-                  className="rounded-xl border border-slate-200 p-4 transition hover:border-emerald-300"
+                  className="rounded-xl border border-slate-200 p-4 transition hover:border-brand-accent"
                 >
                   <span className="text-[11px] font-semibold text-brand-secondary">
                     {String(c.category)}

@@ -61,11 +61,11 @@ export default function EmployerCTA() {
 
               {/* Heading */}
 
-              <h2 className="mt-6 max-w-xl text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+              <h2 className="mt-6 max-w-xl text-[24px] font-semibold leading-tight tracking-tight text-white sm:text-[32px]">
 
                 Build Your Dream{" "}
 
-                <span className="text-emerald-200">
+                <span className="text-brand-accent">
                   Healthcare Team.
                 </span>
 
@@ -73,7 +73,7 @@ export default function EmployerCTA() {
 
               {/* Description */}
 
-              <p className="mt-5 max-w-xl text-sm leading-7 text-emerald-100/90 sm:text-base">
+              <p className="mt-5 max-w-xl text-sm leading-7 text-brand-pale-blue/90 sm:text-base">
 
                 Find qualified healthcare professionals,
                 simplify your recruitment process and
@@ -96,7 +96,7 @@ export default function EmployerCTA() {
                       className="flex items-start gap-3"
                     >
 
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-emerald-200">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-brand-accent">
 
                         <Icon
                           size={21}
@@ -111,7 +111,7 @@ export default function EmployerCTA() {
                           {benefit.title}
                         </h3>
 
-                        <p className="mt-1 text-xs leading-5 text-emerald-100/80">
+                        <p className="mt-1 text-xs leading-5 text-brand-soft-sky/90">
                           {benefit.description}
                         </p>
 
@@ -129,7 +129,7 @@ export default function EmployerCTA() {
 
                 <Link
                   href="/register?role=employer"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-brand-primary transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-brand-primary transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-ice-blue"
                 >
 
                   Register as Employer
@@ -149,7 +149,7 @@ export default function EmployerCTA() {
 
               </div>
 
-              <p className="mt-5 text-xs leading-6 text-emerald-100/80">
+              <p className="mt-5 text-xs leading-6 text-brand-soft-sky/90">
 
                 Designed for hospitals, clinics,
                 diagnostic centres and healthcare
@@ -181,7 +181,7 @@ export default function EmployerCTA() {
                       Healthcare Recruitment
                     </h3>
 
-                    <p className="mt-1 text-xs text-emerald-100">
+                    <p className="mt-1 text-xs text-brand-pale-blue">
                       Your hiring journey
                     </p>
 
@@ -197,7 +197,7 @@ export default function EmployerCTA() {
 
                   <div className="flex items-center gap-3 rounded-xl bg-white p-4">
 
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand-pale-blue text-brand-primary">
 
                       <ClipboardList size={22} />
 
@@ -217,7 +217,7 @@ export default function EmployerCTA() {
 
                     <CheckCircle2
                       size={20}
-                      className="shrink-0 text-emerald-600"
+                      className="shrink-0 text-brand-secondary"
                     />
 
                   </div>
@@ -246,7 +246,7 @@ export default function EmployerCTA() {
 
                     <CheckCircle2
                       size={20}
-                      className="shrink-0 text-emerald-600"
+                      className="shrink-0 text-brand-secondary"
                     />
 
                   </div>
@@ -275,7 +275,7 @@ export default function EmployerCTA() {
 
                     <CheckCircle2
                       size={20}
-                      className="shrink-0 text-emerald-600"
+                      className="shrink-0 text-brand-secondary"
                     />
 
                   </div>
@@ -284,11 +284,11 @@ export default function EmployerCTA() {
 
                 {/* Bottom Illustration Content */}
 
-                <div className="mt-6 flex items-center gap-3 rounded-xl border border-white/15 bg-emerald-950/20 p-4">
+                <div className="mt-6 flex items-center gap-3 rounded-xl border border-white/15 bg-brand-indigo/30 p-4">
 
                   <HeartPulse
                     size={30}
-                    className="shrink-0 text-emerald-200"
+                    className="shrink-0 text-brand-accent"
                   />
 
                   <div>
@@ -299,7 +299,7 @@ export default function EmployerCTA() {
 
                     </p>
 
-                    <p className="mt-1 text-xs leading-5 text-emerald-100">
+                    <p className="mt-1 text-xs leading-5 text-brand-pale-blue">
 
                       Connecting the right people with
                       the right opportunities.

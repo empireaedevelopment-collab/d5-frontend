@@ -11,6 +11,8 @@ import {
     GraduationCap,
     Video,
     HeartPulse,
+    Sparkles,
+    Building2,
 } from "lucide-react";
 
 import type { HealthcareEvent } from "@/types/event";
@@ -26,7 +28,7 @@ const categoryStyles: Record<
     CONFERENCE: {
         label: "Conference",
         icon: UsersRound,
-        color: "bg-emerald-50 text-emerald-700",
+        color: "bg-brand-mint text-brand-dark-teal",
     },
     COURSE: {
         label: "Course",
@@ -86,7 +88,7 @@ export default function EventCard({
             typeof event.category === "string"
                 ? event.category.replaceAll("_", " ")
                 : "Event",
-        color: "bg-emerald-50 text-emerald-700",
+        color: "bg-brand-mint text-brand-dark-teal",
         icon: CalendarDays,
     };
 
@@ -105,13 +107,40 @@ export default function EventCard({
               }).format(parsedDate)
             : "Date TBA";
 
+    const formattedDeadline =
+        event.registrationDeadline &&
+        !Number.isNaN(new Date(event.registrationDeadline).getTime())
+            ? new Intl.DateTimeFormat("en-IN", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                  timeZone: "UTC",
+              }).format(new Date(event.registrationDeadline))
+            : null;
+
+    const calendarMonth =
+        parsedDate && !Number.isNaN(parsedDate.getTime())
+            ? new Intl.DateTimeFormat("en-IN", {
+                  month: "short",
+                  timeZone: "UTC",
+              }).format(parsedDate)
+            : "TBA";
+
+    const calendarDay =
+        parsedDate && !Number.isNaN(parsedDate.getTime())
+            ? new Intl.DateTimeFormat("en-IN", {
+                  day: "2-digit",
+                  timeZone: "UTC",
+              }).format(parsedDate)
+            : "--";
+
     const formattedPrice =
         !event.price || event.price === 0
             ? "Free"
             : formatCurrency(event.price, event.currency);
 
     return (
-        <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-950/5">
+        <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-brand-border bg-white transition-all duration-300 hover:-translate-y-1 hover:border-brand-accent hover:shadow-xl hover:shadow-brand-primary/5">
 
             {/* Event Banner */}
 
@@ -132,16 +161,32 @@ export default function EventCard({
                     <Icon size={64} strokeWidth={1.2} />
                 )}
 
+                {/* Calendar-Style Date Indicator */}
+                <div className="absolute left-3.5 top-3.5 flex flex-col items-center justify-center rounded-xl bg-white/95 px-2.5 py-1.5 text-center shadow-sm backdrop-blur-xs">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-brand-deep-sky">
+                        {calendarMonth}
+                    </span>
+                    <span className="text-base font-extrabold leading-tight text-brand-primary">
+                        {calendarDay}
+                    </span>
+                </div>
+
+                {/* Top Right Badges */}
+                <div className="absolute right-3.5 top-3.5 flex flex-col items-end gap-1.5">
+                    {event.isFeatured && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-brand-primary px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm">
+                            <Sparkles size={11} className="text-brand-accent" />
+                            Featured
+                        </span>
+                    )}
+                    <span className="rounded-md bg-white/95 px-2.5 py-1 text-xs font-semibold text-brand-dark shadow-sm backdrop-blur-xs">
+                        {modeLabels[event.mode] ?? event.mode ?? "Online"}
+                    </span>
+                </div>
+
                 {/* Category Label */}
-
-                <span className="absolute left-4 top-4 rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-brand-dark shadow-sm">
+                <span className="absolute bottom-3 left-3.5 rounded-md bg-white/95 px-2.5 py-1 text-xs font-semibold text-brand-primary shadow-sm backdrop-blur-xs">
                     {category.label}
-                </span>
-
-                {/* Event Mode */}
-
-                <span className="absolute right-4 top-4 rounded-md bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm">
-                    {modeLabels[event.mode] ?? event.mode ?? "Online"}
                 </span>
 
             </div>
@@ -150,9 +195,12 @@ export default function EventCard({
 
             <div className="flex flex-1 flex-col p-5">
 
-                <p className="text-xs font-medium text-brand-secondary">
-                    {event.organizer}
-                </p>
+                <div className="flex items-center gap-2 text-xs font-semibold text-brand-deep-sky">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-brand-ice-blue text-brand-primary">
+                        <Building2 size={13} />
+                    </span>
+                    <span className="truncate">{event.organizer}</span>
+                </div>
 
                 <Link
                     href={`/events/${event.id}`}
@@ -190,7 +238,9 @@ export default function EventCard({
                             size={17}
                             className="shrink-0 text-slate-400"
                         />
-                        {event.duration}
+                        {formattedDeadline
+                            ? `Register by ${formattedDeadline}`
+                            : event.duration}
                     </div>
 
                 </div>
@@ -198,7 +248,7 @@ export default function EventCard({
                 {/* Certificate */}
 
                 {event.certificateProvided && (
-                    <div className="mt-4 flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">
+                    <div className="mt-4 flex items-center gap-2 rounded-lg bg-brand-ice-blue px-3 py-2 text-xs font-medium text-brand-deep-sky">
 
                         <Award size={17} />
 
@@ -225,7 +275,7 @@ export default function EventCard({
 
                         <span
                             className={`text-xs font-medium ${event.registrationOpen
-                                    ? "text-emerald-600"
+                                    ? "text-brand-dark-teal"
                                     : "text-slate-500"
                                 }`}
                         >
@@ -238,9 +288,13 @@ export default function EventCard({
 
                     <Link
                         href={`/events/${event.id}`}
-                        className="flex w-full items-center justify-between rounded-xl border border-emerald-200 px-4 py-3 text-sm font-semibold text-brand-primary transition-colors hover:bg-brand-primary hover:text-white"
+                        className={`mt-4 flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
+                            event.registrationOpen
+                                ? "bg-brand-primary text-white hover:bg-brand-indigo"
+                                : "border border-brand-soft-sky bg-brand-ice-blue/60 text-brand-primary hover:bg-brand-primary hover:text-white"
+                        }`}
                     >
-                        View Details
+                        {event.registrationOpen ? "Register Now" : "View Details"}
 
                         <ArrowRight size={17} />
                     </Link>

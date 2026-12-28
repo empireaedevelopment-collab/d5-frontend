@@ -85,7 +85,7 @@ export default function PublicCoursesPage() {
                 type="checkbox"
                 checked={freeOnly}
                 onChange={(e) => setFreeOnly(e.target.checked)}
-                className="h-4 w-4 accent-emerald-700"
+                className="h-4 w-4 accent-brand-primary"
               />
               Free Courses Only
             </label>
@@ -126,7 +126,7 @@ export default function PublicCoursesPage() {
                 >
                   <div>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-700">
+                      <span className="rounded-full bg-brand-mint px-3 py-1 font-semibold text-brand-dark-teal">
                         {String(course.category)}
                       </span>
                       <span className="text-slate-500">{String(course.mode)}</span>
@@ -146,7 +146,7 @@ export default function PublicCoursesPage() {
                         {String(course.duration)}
                       </span>
                       {Boolean(course.certificateProvided) && (
-                        <span className="flex items-center gap-1 text-emerald-700">
+                        <span className="flex items-center gap-1 text-brand-dark-teal">
                           <Award size={14} />
                           Certificate Included
                         </span>
@@ -155,7 +155,7 @@ export default function PublicCoursesPage() {
                   </div>
 
                   <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-                    <span className="text-sm font-bold text-emerald-700">
+                    <span className="text-sm font-bold text-brand-primary">
                       {price === 0
                         ? "Free"
                         : `${currency} ${price.toLocaleString("en-IN")}`}

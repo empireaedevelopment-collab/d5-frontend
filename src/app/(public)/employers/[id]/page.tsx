@@ -31,7 +31,7 @@ export default function EmployerDetailsPage() {
           organizationType: String(raw.organizationType || "Healthcare"),
           openJobs: Number(raw.openJobs || 0),
           isVerified: Boolean(raw.isVerified),
-          brandColor: String(raw.brandColor || "bg-emerald-50 text-emerald-700"),
+          brandColor: String(raw.brandColor || "bg-brand-pale-blue text-brand-primary"),
           details: {
             description: String(d.description || ""),
             establishedYear: d.establishedYear

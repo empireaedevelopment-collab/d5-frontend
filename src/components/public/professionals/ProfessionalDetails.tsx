@@ -42,8 +42,8 @@ interface ProfessionalDetailsProps {
 const availabilityStyles = {
   OPEN_TO_WORK: {
     label: "Open to Work",
-    className: "bg-emerald-50 text-emerald-700",
-    dot: "bg-emerald-500",
+    className: "bg-brand-mint text-brand-dark-teal",
+    dot: "bg-brand-secondary",
   },
 
   AVAILABLE_IMMEDIATELY: {
@@ -102,7 +102,7 @@ export default function ProfessionalDetails({
     availabilityStyles[professional.availability] ||
     availabilityStyles.OPEN_TO_WORK;
   const avatarColor =
-    professional.avatarColor || "bg-emerald-100 text-emerald-700";
+    professional.avatarColor || "bg-brand-lavender text-brand-primary";
   const isHexAvatar = avatarColor.startsWith("#");
 
   const overviewItems = [
@@ -182,7 +182,7 @@ export default function ProfessionalDetails({
 
           {/* Cover Banner */}
 
-          <div className="relative h-40 overflow-hidden bg-gradient-to-r from-emerald-950 to-emerald-700 sm:h-52">
+          <div className="relative h-40 overflow-hidden bg-gradient-to-r from-brand-primary to-brand-indigo sm:h-52">
 
             <div className="absolute -right-16 -top-24 h-96 w-96 rounded-full border border-white/10" />
 
@@ -248,7 +248,7 @@ export default function ProfessionalDetails({
                   </h1>
 
                   {professional.isVerified && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-mint px-3 py-1.5 text-xs font-semibold text-brand-dark-teal">
 
                       <BadgeCheck size={17} />
 
@@ -393,7 +393,7 @@ export default function ProfessionalDetails({
                       className="flex items-center gap-3"
                     >
 
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-brand-secondary">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-ice-blue text-brand-deep-sky">
 
                         <Icon size={22} />
 
@@ -443,10 +443,10 @@ export default function ProfessionalDetails({
                     (experience) => (
                       <div
                         key={experience.id}
-                        className="relative border-l-2 border-emerald-100 pb-2 pl-6"
+                        className="relative border-l-2 border-brand-soft-sky pb-2 pl-6"
                       >
 
-                        <span className="absolute -left-[7px] top-1 h-3 w-3 rounded-full border-2 border-white bg-emerald-600" />
+                        <span className="absolute -left-[7px] top-1 h-3 w-3 rounded-full border-2 border-white bg-brand-secondary" />
 
                         <h3 className="font-bold text-brand-dark">
                           {experience.designation}
@@ -527,7 +527,7 @@ export default function ProfessionalDetails({
                         className="flex items-start gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4"
                       >
 
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-brand-secondary">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-pale-blue text-brand-primary">
 
                           <GraduationCap size={22} />
 
@@ -591,7 +591,7 @@ export default function ProfessionalDetails({
                 {professional.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="inline-flex items-center gap-2 rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-800"
+                    className="inline-flex items-center gap-2 rounded-lg border border-brand-soft-sky bg-brand-ice-blue px-4 py-2.5 text-sm font-medium text-brand-primary"
                   >
 
                     <CheckCircle2 size={15} />
@@ -722,7 +722,7 @@ export default function ProfessionalDetails({
                   {details.registrations.map((reg) => (
                     <div
                       key={reg.id}
-                      className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4 text-xs"
+                      className="rounded-xl border border-brand-soft-sky bg-brand-ice-blue/60 p-4 text-xs"
                     >
                       <p className="font-semibold text-brand-dark">
                         {reg.councilName}
@@ -1176,7 +1176,7 @@ export default function ProfessionalDetails({
               <div
                 className={`mt-5 rounded-xl p-4 ${
                   professional.isVerified
-                    ? "bg-emerald-50"
+                    ? "bg-brand-ice-blue"
                     : "bg-slate-50"
                 }`}
               >
@@ -1201,22 +1201,22 @@ export default function ProfessionalDetails({
 
             {/* Privacy Notice */}
 
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+            <div className="rounded-2xl border border-brand-soft-sky bg-brand-ice-blue p-5">
 
               <div className="flex items-center gap-2">
 
                 <ShieldCheck
                   size={22}
-                  className="text-emerald-700"
+                  className="text-brand-dark-teal"
                 />
 
-                <h3 className="text-sm font-bold text-emerald-900">
+                <h3 className="text-sm font-bold text-brand-primary">
                   Profile Privacy
                 </h3>
 
               </div>
 
-              <p className="mt-3 text-xs leading-6 text-emerald-800">
+              <p className="mt-3 text-xs leading-6 text-brand-dark">
                 Private contact information, resumes
                 and personal documents are not
                 displayed on public profiles.

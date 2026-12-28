@@ -234,7 +234,7 @@ export default function EventsListing() {
 
         <div className="relative mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
 
-          <div className="flex items-center gap-2 text-emerald-200">
+          <div className="flex items-center gap-2 text-brand-accent">
 
             <GraduationCap size={20} />
 
@@ -252,7 +252,7 @@ export default function EventsListing() {
 
           </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-8 text-emerald-100">
+          <p className="mt-5 max-w-2xl text-base leading-8 text-brand-pale-blue">
 
             Discover healthcare conferences,
             professional workshops, webinars
@@ -341,7 +341,7 @@ export default function EventsListing() {
               className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${
                 filters.category === category.value
                   ? "bg-brand-primary text-white"
-                  : "border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50 hover:text-brand-primary"
+                  : "border border-slate-200 bg-white text-slate-600 hover:bg-brand-ice-blue hover:text-brand-primary"
               }`}
             >
 
@@ -505,7 +505,7 @@ export default function EventsListing() {
                       onChange={() =>
                         updateFilter("price", option.value)
                       }
-                      className="accent-emerald-700"
+                      className="accent-brand-primary"
                     />
 
                     {option.label}
@@ -538,7 +538,7 @@ export default function EventsListing() {
                       event.target.checked
                     )
                   }
-                  className="mt-1 accent-emerald-700"
+                  className="mt-1 accent-brand-primary"
                 />
 
                 Certificate Provided
@@ -556,7 +556,7 @@ export default function EventsListing() {
                       event.target.checked
                     )
                   }
-                  className="mt-1 accent-emerald-700"
+                  className="mt-1 accent-brand-primary"
                 />
 
                 Registration Open
@@ -712,7 +712,7 @@ export default function EventsListing() {
 
       <section className="mx-auto max-w-7xl px-5 pb-14 sm:px-8">
 
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-emerald-100/60 p-8 sm:p-10 lg:flex-row lg:items-center">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-brand-ice-blue p-8 sm:p-10 lg:flex-row lg:items-center">
 
           <div>
 

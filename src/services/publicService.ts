@@ -9,7 +9,8 @@ export const publicService = {
       upcomingEvents: Array<Record<string, unknown>>;
       featuredCourses: Array<Record<string, unknown>>;
       latestNews: Array<Record<string, unknown>>;
-      specialties: Array<{ id: string; name: string; slug: string }>;
+      specialties: Array<{ id: string; name: string; slug: string; jobCount?: number }>;
+      specialtyJobCounts?: Record<string, number>;
     }>("/public/home");
     return res.data;
   },

@@ -33,7 +33,7 @@ const categoryStyles: Record<
   "Healthcare Policy": {
     label: "Healthcare Policy",
     icon: Newspaper,
-    color: "bg-emerald-50 text-emerald-700",
+    color: "bg-brand-mint text-brand-dark-teal",
   },
   "Medical Research": {
     label: "Medical Research",
@@ -58,7 +58,7 @@ const categoryStyles: Record<
   INDUSTRY_UPDATES: {
     label: "Industry Updates",
     icon: Newspaper,
-    color: "bg-emerald-50 text-emerald-700",
+    color: "bg-brand-mint text-brand-dark-teal",
   },
   MEDICAL_INNOVATION: {
     label: "Medical Innovation",
@@ -90,7 +90,7 @@ export default function NewsCard({
       typeof article.category === "string"
         ? article.category.replaceAll("_", " ")
         : "Healthcare News",
-    color: "bg-emerald-50 text-emerald-700",
+    color: "bg-brand-mint text-brand-dark-teal",
     icon: Clock3,
   };
 
@@ -129,7 +129,7 @@ export default function NewsCard({
       : "Recently published";
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-950/5">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-brand-accent hover:shadow-xl hover:shadow-brand-primary/5">
 
       {/* Article Cover / Carousel / Video */}
 
@@ -222,7 +222,7 @@ export default function NewsCard({
 
         <div className="mt-5 flex items-center gap-2.5">
 
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-50 text-brand-secondary">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-ice-blue text-brand-deep-sky">
 
             <Newspaper size={16} />
 
@@ -270,7 +270,7 @@ export default function NewsCard({
               onClick={handleShare}
               className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-dark"
             >
-              {copied ? <Check size={14} className="text-emerald-600" /> : <Share2 size={14} />}
+              {copied ? <Check size={14} className="text-brand-secondary" /> : <Share2 size={14} />}
               {copied ? "Copied" : "Share"}
             </button>
           </div>

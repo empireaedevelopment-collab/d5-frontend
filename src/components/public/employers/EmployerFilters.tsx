@@ -78,7 +78,7 @@ export default function EmployerFilters({
                 organizationType: event.target.value,
               })
             }
-            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm text-slate-600 outline-none focus:border-emerald-500"
+            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm text-slate-600 outline-none focus:border-brand-accent"
           >
 
             <option value="">
@@ -108,7 +108,7 @@ export default function EmployerFilters({
 
           <ShieldCheck
             size={18}
-            className="text-emerald-600"
+            className="text-brand-secondary"
           />
 
           <h3 className="text-sm font-semibold text-brand-dark">
@@ -130,7 +130,7 @@ export default function EmployerFilters({
                 verifiedOnly: event.target.checked,
               })
             }
-            className="mt-1 h-4 w-4 accent-emerald-700"
+            className="mt-1 h-4 w-4 accent-brand-primary"
           />
 
           <div>
@@ -183,7 +183,7 @@ export default function EmployerFilters({
                 hiringOnly: event.target.checked,
               })
             }
-            className="mt-1 h-4 w-4 accent-emerald-700"
+            className="mt-1 h-4 w-4 accent-brand-primary"
           />
 
           <div>

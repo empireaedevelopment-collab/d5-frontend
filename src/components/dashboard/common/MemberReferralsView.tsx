@@ -75,7 +75,7 @@ export default function MemberReferralsView() {
     const idempotencyKey =
       typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
         ? `redeem-${crypto.randomUUID()}`
-        : `redeem-${Date.now()}`;
+        : undefined;
     try {
       await referralService.redeemReward(rewardId, idempotencyKey);
       setFeedback("Reward redeemed successfully.");

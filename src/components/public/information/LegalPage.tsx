@@ -40,7 +40,7 @@ export default function LegalPage({
   document,
 }: LegalPageProps) {
   return (
-    <div className="bg-[#f7f9f6]">
+    <div className="bg-brand-background">
       <PageHeader
         eyebrow="D5 CONNECT LEGAL"
         title={document.title}
@@ -153,7 +153,7 @@ export default function LegalPage({
               </section>
             ))}
 
-            <div className="mt-6 rounded-2xl bg-emerald-50 p-6">
+            <div className="mt-6 rounded-2xl bg-brand-ice-blue p-6">
               <h3 className="font-semibold text-brand-primary">
                 Have questions about this policy?
               </h3>

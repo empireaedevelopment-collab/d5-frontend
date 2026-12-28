@@ -64,7 +64,7 @@ const supportOptions = [
 ];
 
 const inputClass =
-  "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-700 outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100";
+  "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-700 outline-none transition-colors focus:border-brand-accent focus:ring-2 focus:ring-brand-soft-sky";
 
 export default function ContactContent() {
   const [form, setForm] = useState(initialForm);
@@ -138,7 +138,7 @@ export default function ContactContent() {
   }
 
   return (
-    <div className="bg-[#f7f9f6]">
+    <div className="bg-brand-background">
       <PageHeader
         eyebrow="GET IN TOUCH"
         title="Let's start a"
@@ -169,9 +169,9 @@ export default function ContactContent() {
                 <Link
                   key={item.title}
                   href={item.href}
-                  className="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-emerald-300"
+                  className="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-brand-accent"
                 >
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-brand-secondary">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-ice-blue text-brand-deep-sky">
                     <Icon size={23} />
                   </div>
 
@@ -195,13 +195,13 @@ export default function ContactContent() {
           </div>
 
           <div className="mt-7 rounded-2xl bg-brand-primary p-7 text-white">
-            <MessageSquare size={27} className="text-emerald-200" />
+            <MessageSquare size={27} className="text-brand-accent" />
 
             <h3 className="mt-4 text-xl font-semibold">
               Looking for a quick answer?
             </h3>
 
-            <p className="mt-3 text-sm leading-7 text-emerald-100">
+            <p className="mt-3 text-sm leading-7 text-brand-pale-blue">
               Visit our Help Centre for answers to frequently
               asked questions.
             </p>
@@ -383,7 +383,7 @@ export default function ContactContent() {
                 onChange={(e) =>
                   updateField("consent", e.target.checked)
                 }
-                className="mt-1 accent-emerald-700"
+                className="mt-1 accent-brand-primary"
               />
 
               <span className="text-xs leading-6 text-slate-600">

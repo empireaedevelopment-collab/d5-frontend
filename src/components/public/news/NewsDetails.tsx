@@ -133,7 +133,7 @@ export default function NewsDetails({
           </Link>
 
           <div className="mt-8 flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-emerald-100 px-4 py-2 text-xs font-semibold text-brand-primary">
+            <span className="rounded-full bg-brand-pale-blue px-4 py-2 text-xs font-semibold text-brand-primary">
               {getCategoryLabel(article.category)}
             </span>
             {article.isPinned && (
@@ -158,7 +158,7 @@ export default function NewsDetails({
 
             <div className="flex items-center gap-3">
 
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 text-brand-primary">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-pale-blue text-brand-primary">
                 <UserRound size={22} />
               </div>
 
@@ -204,7 +204,7 @@ export default function NewsDetails({
 
         {/* Cover Image / Carousel / Video */}
 
-        <div className="relative mt-9 h-[280px] overflow-hidden rounded-3xl bg-emerald-100 sm:h-[420px] lg:h-[520px]">
+        <div className="relative mt-9 h-[280px] overflow-hidden rounded-3xl bg-brand-ice-blue sm:h-[420px] lg:h-[520px]">
           <NewsMediaViewer
             title={article.title}
             mediaType={article.mediaType}
@@ -266,7 +266,7 @@ export default function NewsDetails({
 
             <section
               id="key-takeaways"
-              className="mt-10 scroll-mt-28 rounded-2xl border border-emerald-200 bg-emerald-50 p-7 sm:p-8"
+              className="mt-10 scroll-mt-28 rounded-2xl border border-brand-soft-sky bg-brand-ice-blue p-7 sm:p-8"
             >
 
               <h2 className="text-xl font-bold text-brand-primary">
@@ -278,7 +278,7 @@ export default function NewsDetails({
                 {article.keyTakeaways.map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-3 text-sm leading-7 text-emerald-900"
+                    className="flex items-start gap-3 text-sm leading-7 text-brand-primary"
                   >
                     <CheckCircle2
                       size={19}
@@ -317,7 +317,7 @@ export default function NewsDetails({
               {article.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-emerald-200 bg-white px-4 py-2 text-xs font-medium text-brand-primary"
+                  className="rounded-full border border-brand-soft-sky bg-white px-4 py-2 text-xs font-medium text-brand-primary"
                 >
                   {tag}
                 </span>
@@ -410,21 +410,21 @@ export default function NewsDetails({
 
               <Newspaper
                 size={28}
-                className="text-emerald-200"
+                className="text-brand-accent"
               />
 
               <h3 className="mt-5 text-xl font-semibold">
                 Your next opportunity awaits.
               </h3>
 
-              <p className="mt-3 text-sm leading-7 text-emerald-100">
+              <p className="mt-3 text-sm leading-7 text-brand-pale-blue">
                 Discover healthcare careers and
                 connect with healthcare employers.
               </p>
 
               <Link
                 href="/jobs"
-                className="mt-6 flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3.5 text-sm font-semibold text-brand-primary hover:bg-emerald-50"
+                className="mt-6 flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3.5 text-sm font-semibold text-brand-primary hover:bg-brand-ice-blue"
               >
                 Explore Jobs
                 <ArrowRight size={17} />
@@ -434,7 +434,7 @@ export default function NewsDetails({
 
             {/* Learning CTA */}
 
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
+            <div className="rounded-2xl border border-brand-soft-sky bg-brand-ice-blue p-6">
 
               <h3 className="font-semibold text-brand-primary">
                 Continue Learning

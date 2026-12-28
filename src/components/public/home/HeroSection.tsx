@@ -168,7 +168,7 @@ export default function HeroSection() {
 
               <span className="h-2 w-2 rounded-full bg-brand-accent" />
 
-              <span className="text-[10px] font-semibold tracking-[0.16em] text-brand-deep-sky sm:text-xs">
+              <span className="text-[14px] font-semibold uppercase tracking-[0.05em] text-brand-deep-sky">
 
                 THE FUTURE OF HEALTHCARE RECRUITMENT
 
@@ -178,7 +178,7 @@ export default function HeroSection() {
 
             {/* Main Heading */}
 
-            <h1 className="mt-4 text-3xl font-bold leading-[1.12] tracking-tight text-brand-primary sm:mt-6 sm:text-5xl lg:text-[56px] xl:text-[64px]">
+            <h1 className="mt-4 text-[34px] font-semibold leading-[1.2] tracking-[-0.01em] text-brand-primary sm:mt-6 sm:text-[48px] lg:text-[60px]">
 
               Better careers.
 
@@ -192,7 +192,7 @@ export default function HeroSection() {
 
             {/* Description */}
 
-            <p className="mt-4 max-w-lg text-sm leading-7 text-brand-muted sm:mt-6 sm:text-lg sm:leading-[1.8]">
+            <p className="mt-4 max-w-lg text-[15px] leading-[1.6] text-brand-muted sm:mt-6 sm:text-[16px] sm:leading-[1.6]">
 
               Connecting exceptional healthcare
               professionals with organisations that
@@ -207,7 +207,7 @@ export default function HeroSection() {
 
               <Link
                 href="/jobs"
-                className="group inline-flex min-h-[48px] w-full items-center justify-center gap-3 rounded-xl bg-brand-primary px-6 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-brand-indigo sm:w-auto sm:rounded-full sm:px-7 sm:py-4"
+                className="group inline-flex min-h-[48px] w-full items-center justify-center gap-3 rounded-xl bg-brand-primary px-6 py-3.5 text-[15px] font-semibold text-white transition-all duration-300 hover:bg-brand-indigo sm:w-auto sm:rounded-full sm:px-7 sm:py-4"
               >
 
                 Find your next job
@@ -309,11 +309,11 @@ export default function HeroSection() {
 
                   {/* Image Caption */}
                   <div className="absolute bottom-14 left-6 right-6 lg:bottom-24 lg:left-9 lg:right-9">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-soft-sky sm:text-xs">
+                    <p className="text-[14px] font-semibold uppercase tracking-[0.05em] text-brand-soft-sky">
                       {slide.eyebrow}
                     </p>
 
-                    <h2 className="mt-2.5 max-w-sm text-2xl font-semibold leading-tight tracking-tight text-white sm:text-3xl">
+                    <h2 className="mt-2.5 max-w-sm text-[24px] font-semibold leading-[1.2] tracking-[-0.01em] text-white sm:text-[32px]">
                       {slide.heading}
                     </h2>
                   </div>

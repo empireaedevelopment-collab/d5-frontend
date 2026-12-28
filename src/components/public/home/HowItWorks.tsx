@@ -44,7 +44,7 @@ export default function HowItWorks() {
 
           </div>
 
-          <h2 className="mt-5 text-3xl font-bold tracking-tight text-brand-dark sm:text-4xl">
+          <h2 className="mt-5 text-[24px] font-semibold tracking-tight text-brand-dark sm:text-[32px]">
 
             How{" "}
 
@@ -113,75 +113,86 @@ export default function HowItWorks() {
 
         {/* Workflow Cards */}
 
-        <div className="relative mt-14">
-
-          {/* Desktop Connecting Line */}
-
+        <div className="relative mt-10 sm:mt-14">
+          {/* Desktop Horizontal Connecting Line */}
           <div
             aria-hidden="true"
-            className="absolute left-[12.5%] right-[12.5%] top-10 hidden border-t-2 border-dashed border-emerald-200 lg:block"
+            className="absolute left-[12.5%] right-[12.5%] top-10 hidden border-t-2 border-dashed border-brand-soft-sky lg:block"
           />
 
-          <div className="relative grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Mobile Compact Vertical Timeline */}
+          <div className="relative space-y-5 pl-6 lg:hidden">
+            <div
+              aria-hidden="true"
+              className="absolute bottom-6 left-[1.65rem] top-6 w-0.5 bg-gradient-to-b from-brand-accent via-brand-secondary to-brand-primary"
+            />
+            {steps.map((step) => {
+              const Icon = step.icon;
+              return (
+                <div
+                  key={`mobile-${activeTab}-${step.id}`}
+                  className="relative flex items-start gap-4 rounded-2xl border border-brand-border bg-white p-4 shadow-2xs transition-all duration-200 hover:border-brand-accent"
+                >
+                  <div className="relative z-10 -ml-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-white bg-brand-ice-blue text-brand-primary shadow-sm">
+                    <Icon size={21} strokeWidth={1.8} />
+                    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-primary text-[10px] font-bold text-white">
+                      {step.id}
+                    </span>
+                  </div>
 
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-brand-deep-sky">
+                      Step 0{step.id}
+                    </p>
+                    <h3 className="mt-1 text-base font-bold text-brand-dark">
+                      {step.title}
+                    </h3>
+                    <p className="mt-1 text-sm leading-6 text-brand-muted">
+                      {step.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Connected Step Cards */}
+          <div className="relative hidden gap-6 lg:grid lg:grid-cols-4">
             {steps.map((step) => {
               const Icon = step.icon;
 
               return (
                 <div
-                  key={`${activeTab}-${step.id}`}
-                  className="group flex flex-col items-center text-center"
+                  key={`desktop-${activeTab}-${step.id}`}
+                  className="group flex flex-col items-center rounded-2xl border border-brand-border bg-white p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:border-brand-accent hover:shadow-lg hover:shadow-brand-primary/5"
                 >
-
                   {/* Step Icon */}
+                  <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-brand-soft-sky bg-brand-ice-blue text-brand-primary ring-8 ring-white transition-all duration-300 group-hover:bg-brand-primary group-hover:text-white">
+                    <Icon size={30} strokeWidth={1.7} />
 
-                  <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-100 bg-emerald-50 text-brand-secondary ring-8 ring-white transition-all duration-300 group-hover:-translate-y-1 group-hover:bg-brand-primary group-hover:text-white">
-
-                    <Icon
-                      size={32}
-                      strokeWidth={1.7}
-                    />
-
-                    {/* Step Number */}
-
-                    <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-brand-primary text-xs font-bold text-white">
-
+                    <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-brand-secondary text-xs font-bold text-white">
                       {step.id}
-
                     </span>
-
                   </div>
 
                   {/* Step Content */}
-
-                  <div className="mt-7">
-
-                    <p className="text-xs font-bold uppercase tracking-widest text-brand-secondary">
-
+                  <div className="mt-6">
+                    <p className="text-xs font-bold uppercase tracking-widest text-brand-deep-sky">
                       Step 0{step.id}
-
                     </p>
 
-                    <h3 className="mt-3 text-lg font-bold text-brand-dark">
-
+                    <h3 className="mt-2.5 text-lg font-bold text-brand-dark">
                       {step.title}
-
                     </h3>
 
-                    <p className="mt-3 max-w-xs text-sm leading-7 text-slate-500">
-
+                    <p className="mt-2.5 text-sm leading-6 text-brand-muted">
                       {step.description}
-
                     </p>
-
                   </div>
-
                 </div>
               );
             })}
-
           </div>
-
         </div>
 
         {/* Bottom CTA */}

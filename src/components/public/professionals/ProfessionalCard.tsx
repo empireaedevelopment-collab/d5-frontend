@@ -21,8 +21,8 @@ interface ProfessionalCardProps {
 const availabilityStyles = {
   OPEN_TO_WORK: {
     label: "Open to Work",
-    className: "bg-emerald-50 text-emerald-700",
-    dot: "bg-emerald-500",
+    className: "bg-brand-mint text-brand-dark-teal",
+    dot: "bg-brand-secondary",
   },
 
   AVAILABLE_IMMEDIATELY: {
@@ -45,14 +45,17 @@ export default function ProfessionalCard({
     availabilityStyles[professional.availability] ||
     availabilityStyles.OPEN_TO_WORK;
   const avatarColor =
-    professional.avatarColor || "bg-emerald-100 text-emerald-700";
+    professional.avatarColor || "bg-brand-lavender text-brand-primary";
   const isHexAvatar = avatarColor.startsWith("#");
   const skills = Array.isArray(professional.skills)
     ? professional.skills
     : [];
 
   return (
-    <article className="group flex h-full min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 transition-all duration-200 hover:border-emerald-300 hover:shadow-md">
+    <article className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-brand-border bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-accent hover:shadow-lg hover:shadow-brand-primary/5">
+      {professional.isFeatured && (
+        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-primary via-brand-accent to-brand-secondary" />
+      )}
 
       {/* Profile Image */}
 
@@ -95,7 +98,7 @@ export default function ProfessionalCard({
 
         <div className="flex flex-col items-end gap-1.5">
           {professional.isVerified && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700">
+            <span className="inline-flex items-center gap-1 rounded-full bg-brand-mint px-2.5 py-1.5 text-xs font-semibold text-brand-dark-teal">
 
               <BadgeCheck size={15} />
 
@@ -228,7 +231,7 @@ export default function ProfessionalCard({
           .map((skill) => (
             <span
               key={skill}
-              className="rounded-md border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700"
+              className="rounded-md border border-brand-soft-sky bg-brand-ice-blue px-2.5 py-1 text-xs font-medium text-brand-deep-sky"
             >
               {skill}
             </span>
@@ -260,14 +263,22 @@ export default function ProfessionalCard({
 
         </span>
 
-       <Link
-  href={`/professionals/${professional.id}`}
-  className="mt-4 flex w-full items-center justify-between gap-3 rounded-xl border border-emerald-200 px-4 py-3 text-sm font-semibold text-brand-primary hover:bg-brand-primary hover:text-white"
->
-  View Profile
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
+          <Link
+            href={`/professionals/${professional.id}`}
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-brand-soft-sky bg-brand-ice-blue/60 px-3 py-2.5 text-sm font-semibold text-brand-primary transition-colors hover:border-brand-primary hover:bg-brand-pale-blue"
+          >
+            View Portfolio
+          </Link>
 
-  <ArrowRight size={18} />
-</Link>
+          <Link
+            href={`/professionals/${professional.id}`}
+            className="flex items-center justify-center gap-1.5 rounded-xl bg-brand-primary px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-indigo"
+          >
+            Connect
+            <ArrowRight size={15} />
+          </Link>
+        </div>
 
       </div>
 

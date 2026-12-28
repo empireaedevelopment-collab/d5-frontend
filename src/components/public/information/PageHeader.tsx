@@ -35,13 +35,9 @@ export default function PageHeader({
         </nav>
 
         <div className="mt-7 max-w-4xl">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-600" />
-
-            <span className="text-xs font-semibold tracking-[0.16em] text-brand-secondary">
-              {eyebrow}
-            </span>
-          </div>
+          <span className="text-xs font-semibold tracking-[0.16em] text-brand-secondary">
+            {eyebrow}
+          </span>
 
           <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-brand-dark sm:text-5xl">
             {title}

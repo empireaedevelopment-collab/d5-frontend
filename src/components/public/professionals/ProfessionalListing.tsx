@@ -420,7 +420,7 @@ export default function ProfessionalListing() {
                 className="flex items-center gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4"
               >
 
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-brand-primary">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-pale-blue text-brand-primary">
 
                   <Icon size={24} />
 
@@ -530,7 +530,7 @@ export default function ProfessionalListing() {
                     Filters
 
                     {activeFilters > 0 && (
-                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-700">
+                      <span className="rounded-full bg-brand-mint px-2 py-0.5 text-xs text-brand-dark-teal">
                         {activeFilters}
                       </span>
                     )}
@@ -737,7 +737,7 @@ export default function ProfessionalListing() {
 
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
 
-          <div className="flex flex-col justify-between gap-6 rounded-2xl border border-emerald-100 bg-emerald-50 p-7 sm:p-9 lg:flex-row lg:items-center">
+          <div className="flex flex-col justify-between gap-6 rounded-2xl border border-brand-soft-sky bg-brand-ice-blue p-7 sm:p-9 lg:flex-row lg:items-center">
 
             <div>
 

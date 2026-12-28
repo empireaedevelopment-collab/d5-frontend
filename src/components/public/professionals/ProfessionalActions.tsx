@@ -94,7 +94,7 @@ export default function ProfessionalActions({
 
       <Link
         href={loginUrl}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 px-5 py-3.5 text-sm font-semibold text-brand-primary transition-colors hover:bg-emerald-50"
+        className="flex w-full items-center justify-center gap-2 rounded-xl border border-brand-soft-sky px-5 py-3.5 text-sm font-semibold text-brand-primary transition-colors hover:bg-brand-ice-blue"
       >
         <Bookmark size={18} />
 
@@ -121,7 +121,7 @@ export default function ProfessionalActions({
           {shareMessage.includes("copied") && (
             <Check
               size={15}
-              className="text-emerald-600"
+              className="text-brand-secondary"
             />
           )}
 

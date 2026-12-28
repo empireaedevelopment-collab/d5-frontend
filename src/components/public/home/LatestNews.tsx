@@ -42,7 +42,7 @@ export default function LatestNews({
 
             </div>
 
-            <h2 className="mt-5 text-3xl font-bold tracking-tight text-brand-dark sm:text-4xl">
+            <h2 className="mt-5 text-[24px] font-semibold tracking-tight text-brand-dark sm:text-[32px]">
 
               Latest Healthcare{" "}
 
@@ -111,7 +111,7 @@ export default function LatestNews({
               className="mx-auto text-slate-400"
             />
 
-            <h3 className="mt-4 text-lg font-bold text-brand-dark">
+            <h3 className="mt-4 text-[17px] font-semibold text-brand-dark sm:text-[18px]">
 
               No Articles Available
 

@@ -41,7 +41,7 @@ export default function EmployerSearchBar({
 
         {/* Section Heading */}
 
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold text-emerald-100">
+        <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold text-brand-pale-blue">
 
           <Building2 size={16} />
 
@@ -55,7 +55,7 @@ export default function EmployerSearchBar({
 
         </h1>
 
-        <p className="mt-4 max-w-2xl text-sm leading-7 text-emerald-100 sm:text-base">
+        <p className="mt-4 max-w-2xl text-sm leading-7 text-brand-pale-blue sm:text-base">
 
           Discover hospitals, clinics and healthcare
           organisations. Explore their profiles and

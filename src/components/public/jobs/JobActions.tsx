@@ -106,7 +106,7 @@ export default function JobActions({
           onClick={() => void handleSaveJob()}
           className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition-colors ${
             saved
-              ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+              ? "border-brand-soft-sky bg-brand-ice-blue text-brand-primary"
               : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
           }`}
         >

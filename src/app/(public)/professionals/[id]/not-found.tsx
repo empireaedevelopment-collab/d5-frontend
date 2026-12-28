@@ -11,7 +11,7 @@ export default function ProfessionalNotFound() {
 
       <div className="max-w-md text-center">
 
-        <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-emerald-50 text-brand-secondary">
+        <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-brand-pale-blue text-brand-primary">
 
           <UserRound
             size={45}

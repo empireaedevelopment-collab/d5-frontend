@@ -55,7 +55,7 @@ export default function EmployerJobs({
 
           </div>
 
-          <span className="rounded-full bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700">
+          <span className="rounded-full bg-brand-mint px-4 py-2 text-sm font-semibold text-brand-dark-teal">
 
             {employerJobs.length} Sample Listings
 
@@ -112,7 +112,7 @@ export default function EmployerJobs({
               href={`/jobs?search=${encodeURIComponent(
                 employer.name
               )}`}
-              className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 px-6 py-3 text-sm font-semibold text-brand-primary hover:bg-emerald-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-brand-soft-sky px-6 py-3 text-sm font-semibold text-brand-primary hover:bg-brand-ice-blue"
             >
               View All Jobs from this Employer
               <ArrowRight size={17} />

@@ -32,9 +32,9 @@ export default function FeaturedProfessionals({
 
           </div>
 
-          <h2 className="mt-5 text-3xl font-bold tracking-tight text-brand-dark sm:text-4xl">
+          <h2 className="mt-5 text-[24px] font-semibold tracking-tight text-brand-dark sm:text-[32px]">
 
-            Top-Rated Healthcare{" "}
+            Featured Healthcare{" "}
 
             <span className="text-brand-secondary">
               Professionals
@@ -74,7 +74,7 @@ export default function FeaturedProfessionals({
         ) : (
           <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center">
             <UsersRound size={36} className="mx-auto text-slate-400" />
-            <h3 className="mt-4 text-lg font-bold text-brand-dark">
+            <h3 className="mt-4 text-[17px] font-semibold text-brand-dark sm:text-[18px]">
               No Public Professional Profiles Yet
             </h3>
             <p className="mt-2 text-sm text-slate-500">
@@ -94,7 +94,7 @@ export default function FeaturedProfessionals({
 
           <Link
             href="/professionals"
-            className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-7 py-3.5 text-sm font-semibold text-brand-primary transition-colors hover:border-brand-primary hover:bg-emerald-50"
+            className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-brand-soft-sky bg-white px-7 py-3.5 text-sm font-semibold text-brand-primary transition-colors hover:border-brand-primary hover:bg-brand-ice-blue"
           >
 
             Explore All Professionals

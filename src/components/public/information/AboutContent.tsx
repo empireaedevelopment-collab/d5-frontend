@@ -73,7 +73,7 @@ const audiences = [
 
 export default function AboutContent() {
   return (
-    <div className="bg-[#f7f9f6]">
+    <div className="bg-brand-background">
       <PageHeader
         eyebrow="ABOUT D5 CONNECT"
         title="Connecting talent."
@@ -85,7 +85,7 @@ export default function AboutContent() {
       {/* Our Story */}
 
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-2 lg:py-24">
-        <div className="relative h-[350px] overflow-hidden rounded-[32px] bg-emerald-100 lg:h-[480px]">
+        <div className="relative h-[350px] overflow-hidden rounded-[32px] bg-brand-pale-blue lg:h-[480px]">
           <Image
             src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1400&q=85"
             alt="Healthcare professionals working together"
@@ -157,9 +157,9 @@ export default function AboutContent() {
           return (
             <div
               key={item.title}
-              className="rounded-3xl border border-emerald-100 bg-white p-8 sm:p-10"
+              className="rounded-3xl border border-brand-soft-sky bg-white p-8 sm:p-10"
             >
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-brand-primary">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-pale-blue text-brand-primary">
                 <Icon size={28} />
               </div>
 
@@ -236,7 +236,7 @@ export default function AboutContent() {
                 key={item.title}
                 className="flex flex-col rounded-3xl border border-slate-200 bg-white p-8"
               >
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-brand-secondary">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-ice-blue text-brand-deep-sky">
                   <Icon size={27} />
                 </div>
 
@@ -269,14 +269,14 @@ export default function AboutContent() {
             Be part of the future of healthcare recruitment.
           </h2>
 
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-emerald-100">
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-brand-pale-blue">
             Discover opportunities, build professional connections
             and take the next step in your healthcare journey.
           </p>
 
           <Link
             href="/register"
-            className="mt-8 inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-semibold text-brand-primary hover:bg-emerald-100"
+            className="mt-8 inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-semibold text-brand-primary hover:bg-brand-pale-blue"
           >
             Get Started
             <ArrowUpRight size={18} />

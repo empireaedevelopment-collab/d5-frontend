@@ -230,7 +230,7 @@ export default function NewsListing() {
 
               <div className="flex flex-col justify-center p-8 sm:p-10 lg:p-12">
 
-                <span className="w-fit rounded-full bg-white/10 px-4 py-2 text-xs font-semibold tracking-wide text-emerald-100">
+                <span className="w-fit rounded-full bg-white/10 px-4 py-2 text-xs font-semibold tracking-wide text-brand-pale-blue">
                   FEATURED ARTICLE
                 </span>
 
@@ -238,11 +238,11 @@ export default function NewsListing() {
                   {featuredArticle.title}
                 </h2>
 
-                <p className="mt-5 text-sm leading-8 text-emerald-100">
+                <p className="mt-5 text-sm leading-8 text-brand-pale-blue">
                   {featuredArticle.excerpt}
                 </p>
 
-                <div className="mt-6 flex flex-wrap items-center gap-5 text-xs text-emerald-100">
+                <div className="mt-6 flex flex-wrap items-center gap-5 text-xs text-brand-pale-blue">
                   <span className="flex items-center gap-2">
                     <CalendarDays size={16} />
                     {formatDate(featuredArticle.publishedAt)}
@@ -256,7 +256,7 @@ export default function NewsListing() {
 
                 <Link
                   href={`/news/${featuredArticle.slug}`}
-                  className="group mt-8 inline-flex w-fit items-center gap-3 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-brand-primary transition-colors hover:bg-emerald-100"
+                  className="group mt-8 inline-flex w-fit items-center gap-3 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-brand-primary transition-colors hover:bg-brand-pale-blue"
                 >
                   Read Article
                   <ArrowUpRight size={18} />
@@ -298,7 +298,7 @@ export default function NewsListing() {
               className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-medium transition-colors ${
                 category === item.value
                   ? "bg-brand-primary text-white"
-                  : "border border-slate-200 bg-white text-slate-600 hover:bg-emerald-50"
+                  : "border border-slate-200 bg-white text-slate-600 hover:bg-brand-ice-blue"
               }`}
             >
               {item.label}
@@ -425,7 +425,7 @@ export default function NewsListing() {
 
       <section className="mx-auto max-w-7xl px-5 pb-14 sm:px-8">
 
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-emerald-100/70 p-8 lg:flex-row lg:items-center lg:p-12">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-brand-ice-blue p-8 lg:flex-row lg:items-center lg:p-12">
 
           <div>
             <h2 className="text-2xl font-semibold text-brand-primary">

@@ -1,5 +1,4 @@
 import Link from "next/link";
-
 import {
   Stethoscope,
   HeartPulse,
@@ -7,176 +6,233 @@ import {
   Pill,
   Microscope,
   Building2,
+  GraduationCap,
+  BriefcaseBusiness,
+  Sparkles,
   ArrowUpRight,
   ArrowRight,
+  type LucideIcon,
 } from "lucide-react";
 
-const defaultSpecialties = [
+interface SpecialtyCardItem {
+  name: string;
+  slug: string;
+  description: string;
+  href: string;
+  countLookupKeys: string[];
+  tag: string;
+  icon: LucideIcon;
+  tone: "blue" | "teal" | "indigo";
+}
+
+const specialtyItems: SpecialtyCardItem[] = [
   {
     name: "Doctors",
     slug: "doctors",
-    description: "Physicians and specialists",
+    description: "Physicians, surgeons, and medical specialists",
+    href: "/jobs?specialty=Doctors",
+    countLookupKeys: ["doctors", "doctor", "physicians"],
+    tag: "Clinical",
     icon: Stethoscope,
-    color:
-      "border border-brand-soft-sky bg-brand-ice-blue text-brand-deep-sky group-hover:bg-brand-primary group-hover:text-white group-hover:border-brand-primary",
+    tone: "blue",
   },
   {
     name: "Nursing",
     slug: "nursing",
-    description: "Nurses and care professionals",
+    description: "Registered nurses, ICU, OT, and care leaders",
+    href: "/jobs?specialty=Nursing",
+    countLookupKeys: ["nursing", "nurse"],
+    tag: "Clinical",
     icon: HeartPulse,
-    color:
-      "border border-brand-secondary/25 bg-brand-mint text-brand-dark-teal group-hover:bg-brand-secondary group-hover:text-white group-hover:border-brand-secondary",
-  },
-  {
-    name: "Allied Health",
-    slug: "allied-health",
-    description: "Therapists and healthcare support",
-    icon: Activity,
-    color:
-      "border border-brand-indigo/20 bg-brand-lavender text-brand-primary group-hover:bg-brand-primary group-hover:text-white group-hover:border-brand-primary",
+    tone: "teal",
   },
   {
     name: "Pharmacy",
     slug: "pharmacy",
-    description: "Pharmacists and pharmacy staff",
+    description: "Clinical pharmacists and dispensary teams",
+    href: "/jobs?specialty=Pharmacy",
+    countLookupKeys: ["pharmacy", "pharmacist"],
+    tag: "Clinical",
     icon: Pill,
-    color:
-      "border border-brand-soft-sky bg-brand-ice-blue text-brand-deep-sky group-hover:bg-brand-primary group-hover:text-white group-hover:border-brand-primary",
+    tone: "indigo",
   },
   {
     name: "Laboratory",
     slug: "laboratory",
-    description: "Diagnostics and lab professionals",
+    description: "Pathology, diagnostics, and lab technologists",
+    href: "/jobs?specialty=Laboratory",
+    countLookupKeys: ["laboratory", "lab", "diagnostics"],
+    tag: "Diagnostics",
     icon: Microscope,
-    color:
-      "border border-brand-secondary/25 bg-brand-mint text-brand-dark-teal group-hover:bg-brand-secondary group-hover:text-white group-hover:border-brand-secondary",
+    tone: "blue",
   },
   {
-    name: "Administration",
-    slug: "administration",
-    description: "Healthcare management roles",
+    name: "Physiotherapy",
+    slug: "physiotherapy",
+    description: "Rehabilitation, sports therapy, and mobility care",
+    href: "/jobs?specialty=Physiotherapy",
+    countLookupKeys: ["physiotherapy", "physiotherapist"],
+    tag: "Rehab",
+    icon: Activity,
+    tone: "teal",
+  },
+  {
+    name: "Allied Healthcare",
+    slug: "allied-health",
+    description: "Radiology, nutrition, optometry, and technicians",
+    href: "/jobs?specialty=Allied%20Health",
+    countLookupKeys: ["allied health", "allied healthcare"],
+    tag: "Allied",
+    icon: Sparkles,
+    tone: "indigo",
+  },
+  {
+    name: "Hospital Administration",
+    slug: "hospital-administration",
+    description: "Operations, quality, billing, and health management",
+    href: "/jobs?specialty=Administration",
+    countLookupKeys: ["administration", "hospital administration"],
+    tag: "Management",
     icon: Building2,
-    color:
-      "border border-brand-indigo/20 bg-brand-lavender text-brand-primary group-hover:bg-brand-primary group-hover:text-white group-hover:border-brand-primary",
+    tone: "blue",
+  },
+  {
+    name: "Trainee Jobs",
+    slug: "trainee-jobs",
+    description: "Entry-level clinical and hospital trainee roles",
+    href: "/jobs?search=Trainee",
+    countLookupKeys: ["trainee", "trainee jobs"],
+    tag: "Career Stage",
+    icon: BriefcaseBusiness,
+    tone: "teal",
+  },
+  {
+    name: "Internships",
+    slug: "internships",
+    description: "Medical, nursing, and allied health internships",
+    href: "/jobs?search=Internship",
+    countLookupKeys: ["internship", "internships"],
+    tag: "Career Stage",
+    icon: GraduationCap,
+    tone: "indigo",
   },
 ];
 
+const toneStyles = {
+  blue: "border border-brand-soft-sky bg-brand-ice-blue text-brand-deep-sky group-hover:border-brand-primary group-hover:bg-brand-primary group-hover:text-white",
+  teal: "border border-brand-secondary/25 bg-brand-mint text-brand-dark-teal group-hover:border-brand-secondary group-hover:bg-brand-secondary group-hover:text-white",
+  indigo:
+    "border border-brand-indigo/20 bg-brand-lavender text-brand-primary group-hover:border-brand-primary group-hover:bg-brand-primary group-hover:text-white",
+};
+
 export default function SpecialtySection({
   specialties: dynamicSpecialties = [],
+  specialtyJobCounts = {},
 }: {
-  specialties?: Array<{ id: string; name: string; slug: string }>;
+  specialties?: Array<{ id: string; name: string; slug: string; jobCount?: number }>;
+  specialtyJobCounts?: Record<string, number>;
 }) {
-  const items =
-    dynamicSpecialties.length > 0
-      ? dynamicSpecialties.slice(0, 6).map((item, idx) => {
-          const normalizedSlug = item.slug?.trim().toLowerCase();
-          const normalizedName = item.name?.trim().toLowerCase();
-          const matchedPreset = defaultSpecialties.find(
-            (p) =>
-              p.slug === normalizedSlug ||
-              p.name.toLowerCase() === normalizedName
-          );
-          const preset =
-            matchedPreset ||
-            defaultSpecialties[idx % defaultSpecialties.length];
-          return {
-            name: item.name,
-            slug: item.slug,
-            description: matchedPreset
-              ? matchedPreset.description
-              : `Browse ${item.name} healthcare openings`,
-            icon: preset.icon,
-            color: preset.color,
-          };
-        })
-      : defaultSpecialties;
+  const countMap = new Map<string, number>();
+  Object.entries(specialtyJobCounts).forEach(([k, v]) => {
+    countMap.set(k.trim().toLowerCase(), Number(v) || 0);
+  });
+  dynamicSpecialties.forEach((s) => {
+    if (typeof s.jobCount === "number") {
+      countMap.set(s.name.trim().toLowerCase(), s.jobCount);
+    }
+  });
+
   return (
-    <section className="bg-white py-10 sm:py-16 lg:py-24">
-
+    <section className="bg-gradient-to-b from-white via-brand-ice-blue/40 to-white py-12 sm:py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-8">
-
         {/* Section Heading */}
-
-        <div className="mb-6 flex flex-col justify-between gap-3 sm:mb-10 sm:flex-row sm:items-end sm:gap-5">
-
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-12 sm:flex-row sm:items-end sm:gap-6">
           <div>
-
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-brand-deep-sky">
+            <span className="inline-flex items-center rounded-full border border-brand-soft-sky bg-brand-ice-blue px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-brand-deep-sky">
               Explore Opportunities
             </span>
 
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-brand-primary sm:text-4xl">
-              Browse by Specialty
+            <h2 className="mt-4 text-2xl font-bold tracking-tight text-brand-primary sm:text-3xl lg:text-4xl">
+              Explore by{" "}
+              <span className="text-brand-secondary">Specialty</span>
             </h2>
 
-            <p className="mt-3 max-w-xl text-sm leading-7 text-brand-muted sm:text-base">
-              Find opportunities that match your expertise
-              and healthcare career goals.
+            <p className="mt-2.5 max-w-xl text-sm leading-6 text-brand-muted sm:text-base sm:leading-7">
+              Browse verified openings across clinical specialties, hospital
+              management, trainee tracks, and healthcare internships.
             </p>
-
           </div>
 
           <Link
             href="/jobs"
-            className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-brand-primary transition-colors hover:text-brand-deep-sky"
+            className="inline-flex w-fit shrink-0 items-center gap-2 rounded-xl border border-brand-soft-sky bg-white px-4 py-2.5 text-sm font-semibold text-brand-primary shadow-2xs transition-all duration-200 hover:border-brand-primary hover:bg-brand-primary hover:text-white"
           >
             Explore all jobs
-            <ArrowRight size={18} />
+            <ArrowRight size={17} />
           </Link>
-
         </div>
 
-        {/* Specialty Cards */}
-
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-
-          {items.map((specialty) => {
+        {/* Specialty Cards (9-card responsive grid) */}
+        <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3">
+          {specialtyItems.map((specialty) => {
             const Icon = specialty.icon;
+            const genuineCount = specialty.countLookupKeys.reduce(
+              (sum, key) => sum + (countMap.get(key) ?? 0),
+              0
+            );
 
             return (
               <Link
                 key={specialty.slug}
-                href={`/jobs?specialty=${encodeURIComponent(specialty.name)}`}
-                className="group relative flex flex-col items-start gap-3 rounded-2xl border border-brand-border bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-accent hover:shadow-[0_10px_30px_rgba(12,6,113,0.06)] sm:flex-row sm:gap-4 sm:p-6"
+                href={specialty.href}
+                className="group relative flex h-full flex-col justify-between rounded-2xl border border-brand-border bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-accent hover:shadow-[0_14px_34px_rgba(12,6,113,0.07)] sm:p-6"
               >
+                <div>
+                  <div className="flex items-start justify-between gap-3">
+                    <div
+                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-colors duration-200 ${toneStyles[specialty.tone]}`}
+                    >
+                      <Icon size={22} strokeWidth={1.8} />
+                    </div>
 
-                <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors duration-300 sm:h-13 sm:w-13 sm:rounded-2xl ${specialty.color}`}
-                >
-                  <Icon size={22} strokeWidth={1.8} />
-                </div>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-full bg-brand-ice-blue px-2.5 py-1 text-[11px] font-semibold text-brand-deep-sky">
+                        {specialty.tag}
+                      </span>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-slate-50 text-slate-400 transition-all duration-200 group-hover:border-brand-primary group-hover:bg-brand-primary group-hover:text-white">
+                        <ArrowUpRight size={15} />
+                      </span>
+                    </div>
+                  </div>
 
-                <div className="w-full flex-1 sm:pr-4">
-
-                  <h3 className="text-sm font-bold text-brand-primary sm:text-base">
+                  <h3 className="mt-4 text-lg font-bold text-brand-dark transition-colors group-hover:text-brand-primary">
                     {specialty.name}
                   </h3>
 
-                  <p className="mt-1 hidden text-sm leading-6 text-brand-muted sm:block">
+                  <p className="mt-1.5 text-sm leading-relaxed text-brand-muted">
                     {specialty.description}
                   </p>
-
-                  <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-dark-teal transition-colors group-hover:text-brand-deep-sky sm:mt-3.5">
-                    Explore jobs
-                    <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
-                  </span>
-
                 </div>
 
-                <ArrowUpRight
-                  size={17}
-                  className="absolute right-3.5 top-4 text-slate-400 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-primary sm:right-5 sm:top-5"
-                />
-
+                <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs font-semibold">
+                  <span className="text-brand-deep-sky">
+                    {genuineCount > 0
+                      ? `${genuineCount} open ${genuineCount === 1 ? "vacancy" : "vacancies"}`
+                      : "Browse openings"}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-brand-dark-teal transition-colors group-hover:text-brand-primary">
+                    View jobs
+                    <ArrowRight
+                      size={14}
+                      className="transition-transform duration-200 group-hover:translate-x-1"
+                    />
+                  </span>
+                </div>
               </Link>
             );
           })}
-
         </div>
-
       </div>
-
     </section>
   );
 }

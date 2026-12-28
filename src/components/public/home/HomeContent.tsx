@@ -29,7 +29,8 @@ export default function HomeContent() {
     upcomingEvents: HealthcareEvent[];
     featuredCourses: Array<Record<string, unknown>>;
     latestNews: NewsArticle[];
-    specialties: Array<{ id: string; name: string; slug: string }>;
+    specialties: Array<{ id: string; name: string; slug: string; jobCount?: number }>;
+    specialtyJobCounts: Record<string, number>;
   }>({
     featuredJobs: [],
     trustedEmployers: [],
@@ -38,6 +39,7 @@ export default function HomeContent() {
     featuredCourses: [],
     latestNews: [],
     specialties: [],
+    specialtyJobCounts: {},
   });
 
   useEffect(() => {
@@ -53,6 +55,7 @@ export default function HomeContent() {
           featuredCourses: res.featuredCourses || [],
           latestNews: res.latestNews as unknown as NewsArticle[],
           specialties: res.specialties || [],
+          specialtyJobCounts: res.specialtyJobCounts || {},
         });
       })
       .catch((err) => {
@@ -68,7 +71,10 @@ export default function HomeContent() {
   return (
     <>
       <HeroSection />
-      <SpecialtySection specialties={data.specialties} />
+      <SpecialtySection
+        specialties={data.specialties}
+        specialtyJobCounts={data.specialtyJobCounts}
+      />
       {error && !loading && (
         <div className="mx-auto mt-6 max-w-7xl px-5 sm:px-8">
           <PublicFetchBanner
