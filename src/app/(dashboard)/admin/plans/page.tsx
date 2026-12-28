@@ -12,7 +12,7 @@ import { derivePlanFeatures } from "@/constants/subscriptionPlans";
 import { notify } from "@/lib/notify";
 
 const inputClass =
-  "mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500";
+  "mt-1 w-full rounded-xl border border-brand-border bg-white px-3 py-2 text-sm outline-none transition-colors focus:border-brand-accent focus:ring-2 focus:ring-brand-soft-sky";
 
 interface PlanFormState {
   name: string;
@@ -249,12 +249,27 @@ export default function AdminPlansPage() {
             <select
               disabled={Boolean(editingId)}
               value={form.audience}
-              onChange={(e) =>
+              onChange={(e) => {
+                const nextAudience = e.target.value as "JOB_SEEKER" | "EMPLOYER";
                 setForm({
                   ...form,
-                  audience: e.target.value as "JOB_SEEKER" | "EMPLOYER",
-                })
-              }
+                  audience: nextAudience,
+                  ...(nextAudience === "JOB_SEEKER"
+                    ? {
+                        jobPostLimit: "0",
+                        isUnlimitedJobPosts: false,
+                        talentSearchAccess: false,
+                        viewApplicantsAccess: false,
+                        featuredJobAccess: false,
+                      }
+                    : {
+                        applicationLimit: "0",
+                        isUnlimitedApplications: false,
+                        portfolioAccess: false,
+                        featuredProfileAccess: false,
+                      }),
+                });
+              }}
               className={inputClass}
             >
               <option value="EMPLOYER">Employer</option>
@@ -292,94 +307,108 @@ export default function AdminPlansPage() {
             </select>
           </div>
 
-          <div>
-            <label className="text-xs font-medium text-slate-600">
-              Application Limit
-            </label>
-            <input
-              type="number"
-              min={0}
-              disabled={form.isUnlimitedApplications}
-              value={form.applicationLimit}
-              onChange={(e) =>
-                setForm({ ...form, applicationLimit: e.target.value })
-              }
-              className={inputClass}
-            />
-            <label className="mt-2 flex items-center gap-2 text-xs text-slate-600">
+          {form.audience === "JOB_SEEKER" ? (
+            <div>
+              <label className="text-xs font-medium text-slate-600">
+                Application Limit
+              </label>
               <input
-                type="checkbox"
-                checked={form.isUnlimitedApplications}
+                type="number"
+                min={0}
+                disabled={form.isUnlimitedApplications}
+                value={form.applicationLimit}
                 onChange={(e) =>
-                  setForm({
-                    ...form,
-                    isUnlimitedApplications: e.target.checked,
-                  })
+                  setForm({ ...form, applicationLimit: e.target.value })
                 }
-                className="h-4 w-4 accent-emerald-700"
+                className={inputClass}
               />
-              Unlimited applications
-            </label>
-          </div>
-
-          <div>
-            <label className="text-xs font-medium text-slate-600">
-              Job Post Limit
-            </label>
-            <input
-              type="number"
-              min={0}
-              disabled={form.isUnlimitedJobPosts}
-              value={form.jobPostLimit}
-              onChange={(e) =>
-                setForm({ ...form, jobPostLimit: e.target.value })
-              }
-              className={inputClass}
-            />
-            <label className="mt-2 flex items-center gap-2 text-xs text-slate-600">
-              <input
-                type="checkbox"
-                checked={form.isUnlimitedJobPosts}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    isUnlimitedJobPosts: e.target.checked,
-                  })
-                }
-                className="h-4 w-4 accent-emerald-700"
-              />
-              Unlimited job posts
-            </label>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 md:col-span-2">
-            {(
-              [
-                ["talentSearchAccess", "Talent Search"],
-                ["viewApplicantsAccess", "View Applicants"],
-                ["chatAccess", "Chat Access"],
-                ["newsPostAccess", "News Posting"],
-                ["portfolioAccess", "Portfolio Listing"],
-                ["featuredProfileAccess", "Featured Profile"],
-                ["featuredJobAccess", "Featured Jobs"],
-                ["isPopular", "Mark Popular"],
-              ] as const
-            ).map(([key, label]) => (
-              <label
-                key={key}
-                className="flex items-center gap-2 text-xs text-slate-700"
-              >
+              <label className="mt-2 flex items-center gap-2 text-xs text-slate-600">
                 <input
                   type="checkbox"
-                  checked={form[key]}
+                  checked={form.isUnlimitedApplications}
                   onChange={(e) =>
-                    setForm({ ...form, [key]: e.target.checked })
+                    setForm({
+                      ...form,
+                      isUnlimitedApplications: e.target.checked,
+                    })
                   }
-                  className="h-4 w-4 accent-emerald-700"
+                  className="h-4 w-4 accent-brand-primary"
                 />
-                {label}
+                Unlimited applications
               </label>
-            ))}
+            </div>
+          ) : (
+            <div>
+              <label className="text-xs font-medium text-slate-600">
+                Job Post Limit
+              </label>
+              <input
+                type="number"
+                min={0}
+                disabled={form.isUnlimitedJobPosts}
+                value={form.jobPostLimit}
+                onChange={(e) =>
+                  setForm({ ...form, jobPostLimit: e.target.value })
+                }
+                className={inputClass}
+              />
+              <label className="mt-2 flex items-center gap-2 text-xs text-slate-600">
+                <input
+                  type="checkbox"
+                  checked={form.isUnlimitedJobPosts}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      isUnlimitedJobPosts: e.target.checked,
+                    })
+                  }
+                  className="h-4 w-4 accent-brand-primary"
+                />
+                Unlimited job posts
+              </label>
+            </div>
+          )}
+
+          <div className="rounded-xl border border-brand-border bg-brand-background/60 p-3.5 md:col-span-3">
+            <p className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-brand-deep-sky">
+              {form.audience === "EMPLOYER"
+                ? "Employer Capabilities"
+                : "Job Seeker Capabilities"}
+            </p>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              {(form.audience === "EMPLOYER"
+                ? ([
+                    ["talentSearchAccess", "Talent Search"],
+                    ["viewApplicantsAccess", "View Applicants"],
+                    ["featuredJobAccess", "Featured Jobs"],
+                    ["chatAccess", "Chat Access"],
+                    ["newsPostAccess", "News Posting"],
+                    ["isPopular", "Mark Popular"],
+                  ] as const)
+                : ([
+                    ["portfolioAccess", "Portfolio Listing"],
+                    ["featuredProfileAccess", "Featured Profile"],
+                    ["chatAccess", "Chat Access"],
+                    ["newsPostAccess", "News Posting"],
+                    ["isPopular", "Mark Popular"],
+                  ] as const)
+              ).map(([key, label]) => (
+                <label
+                  key={key}
+                  className="flex cursor-pointer items-center gap-2 text-xs font-medium text-brand-dark"
+                >
+                  <input
+                    type="checkbox"
+                    checked={form[key]}
+                    onChange={(e) =>
+                      setForm({ ...form, [key]: e.target.checked })
+                    }
+                    className="h-4 w-4 accent-brand-primary"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
           </div>
 
           <div className="md:col-span-4">
