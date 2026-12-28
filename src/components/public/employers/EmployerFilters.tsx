@@ -5,7 +5,9 @@ import {
   RotateCcw,
   ShieldCheck,
   BriefcaseBusiness,
+  X,
 } from "lucide-react";
+import SearchableSelect from "@/components/ui/searchable-select";
 
 import type {
   EmployerFilterValues,
@@ -58,46 +60,65 @@ export default function EmployerFilters({
 
       </div>
 
+      {/* Active Filter Chips */}
+
+      {(filters.organizationType || filters.verifiedOnly || filters.hiringOnly) && (
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {filters.organizationType && (
+            <button
+              type="button"
+              onClick={() => onChange({ ...filters, organizationType: "" })}
+              className="inline-flex items-center gap-1 rounded-full border border-brand-soft-sky bg-brand-ice-blue px-2.5 py-1 text-xs font-semibold text-brand-primary hover:bg-brand-pale-blue"
+            >
+              {filters.organizationType}
+              <X size={12} />
+            </button>
+          )}
+          {filters.verifiedOnly && (
+            <button
+              type="button"
+              onClick={() => onChange({ ...filters, verifiedOnly: false })}
+              className="inline-flex items-center gap-1 rounded-full border border-brand-secondary/30 bg-brand-mint px-2.5 py-1 text-xs font-semibold text-brand-dark-teal"
+            >
+              Verified
+              <X size={12} />
+            </button>
+          )}
+          {filters.hiringOnly && (
+            <button
+              type="button"
+              onClick={() => onChange({ ...filters, hiringOnly: false })}
+              className="inline-flex items-center gap-1 rounded-full border border-brand-soft-sky bg-brand-ice-blue px-2.5 py-1 text-xs font-semibold text-brand-deep-sky"
+            >
+              Hiring
+              <X size={12} />
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Organisation Type */}
 
       <div className="mt-6">
-
-        <label className="block">
-
-          <span className="mb-2 block text-sm font-semibold text-brand-dark">
-
-            Organisation Type
-
-          </span>
-
-          <select
-            value={filters.organizationType}
-            onChange={(event) =>
-              onChange({
-                ...filters,
-                organizationType: event.target.value,
-              })
-            }
-            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm text-slate-600 outline-none focus:border-brand-accent"
-          >
-
-            <option value="">
-              All Organisations
-            </option>
-
-            {organizationTypes.map((type) => (
-              <option
-                key={type}
-                value={type}
-              >
-                {type}
-              </option>
-            ))}
-
-          </select>
-
-        </label>
-
+        <SearchableSelect
+          label="Organisation Type"
+          value={filters.organizationType}
+          placeholder="All Organisations"
+          searchPlaceholder="Search organization type..."
+          options={[
+            { label: "All Organisations", value: "" },
+            ...organizationTypes.map((type) => ({
+              label: type,
+              value: type,
+            })),
+          ]}
+          onChange={(value) =>
+            onChange({
+              ...filters,
+              organizationType: value,
+            })
+          }
+        />
       </div>
 
       {/* Verified Employers */}

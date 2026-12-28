@@ -87,6 +87,31 @@ body {
     font-weight: 700;
     letter-spacing: -0.015em;
   }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  thead th {
+    background-color: #F0F9FF;
+    color: #0C0671;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-bottom: 1px solid #E5E7EB;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid #F1F5F9;
+    transition: background-color 150ms ease;
+  }
+
+  tbody tr:hover {
+    background-color: #F8FBFF;
+  }
 }
 
 main,

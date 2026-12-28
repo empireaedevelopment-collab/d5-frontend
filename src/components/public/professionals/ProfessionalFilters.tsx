@@ -5,7 +5,9 @@ import {
   SlidersHorizontal,
   RotateCcw,
   ShieldCheck,
+  X,
 } from "lucide-react";
+import SearchableSelect from "@/components/ui/searchable-select";
 
 import {
   professionalExperienceOptions,
@@ -36,32 +38,13 @@ function FilterSelect({
   onChange,
 }: FilterSelectProps) {
   return (
-    <label className="block">
-
-      <span className="mb-2 block text-sm font-semibold text-brand-dark">
-        {label}
-      </span>
-
-      <select
-        value={value}
-        onChange={(event) =>
-          onChange(event.target.value)
-        }
-        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm text-slate-600 outline-none focus:border-brand-accent"
-      >
-
-        {options.map((option) => (
-          <option
-            key={option.value}
-            value={option.value}
-          >
-            {option.label}
-          </option>
-        ))}
-
-      </select>
-
-    </label>
+    <SearchableSelect
+      label={label}
+      value={value}
+      options={options}
+      onChange={onChange}
+      clearable={Boolean(value)}
+    />
   );
 }
 
@@ -108,11 +91,51 @@ export default function ProfessionalFilters({
 
           <RotateCcw size={13} />
 
-          Reset
+          Clear All
 
         </button>
 
       </div>
+
+      {(filters.specialty ||
+        filters.qualification ||
+        filters.minExperience ||
+        filters.availability ||
+        filters.minRating ||
+        filters.verifiedOnly) && (
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {filters.specialty && (
+            <button
+              type="button"
+              onClick={() => onChange({ ...filters, specialty: "" })}
+              className="inline-flex items-center gap-1 rounded-full border border-brand-soft-sky bg-brand-ice-blue px-2.5 py-1 text-xs font-semibold text-brand-primary"
+            >
+              {filters.specialty}
+              <X size={12} />
+            </button>
+          )}
+          {filters.qualification && (
+            <button
+              type="button"
+              onClick={() => onChange({ ...filters, qualification: "" })}
+              className="inline-flex items-center gap-1 rounded-full border border-brand-soft-sky bg-brand-ice-blue px-2.5 py-1 text-xs font-semibold text-brand-primary"
+            >
+              {filters.qualification}
+              <X size={12} />
+            </button>
+          )}
+          {filters.verifiedOnly && (
+            <button
+              type="button"
+              onClick={() => onChange({ ...filters, verifiedOnly: false })}
+              className="inline-flex items-center gap-1 rounded-full border border-brand-secondary/30 bg-brand-mint px-2.5 py-1 text-xs font-semibold text-brand-dark-teal"
+            >
+              Verified
+              <X size={12} />
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Filter Options */}
 
