@@ -459,7 +459,17 @@ export default function DashboardEvents() {
 
           <button
             type="button"
-            onClick={() => changeTab("DISCOVER")}
+            onClick={() => {
+              changeTab("DISCOVER");
+              setSearch("");
+              setCategory("ALL");
+              setMode("ALL");
+              setFreeOnly(false);
+              setPage(1);
+              document
+                .getElementById("discover-events-section")
+                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
             className="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-indigo"
           >
             Explore Events
@@ -472,14 +482,14 @@ export default function DashboardEvents() {
 
       {/* Events & Courses Notice */}
 
-      <div className="flex items-start gap-3 rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+      <div className="flex items-start gap-3 rounded-xl border border-brand-soft-sky bg-brand-ice-blue p-4">
 
         <Info
           size={20}
-          className="mt-0.5 shrink-0 text-emerald-700"
+          className="mt-0.5 shrink-0 text-brand-deep-sky"
         />
 
-        <p className="text-xs leading-6 text-emerald-800">
+        <p className="text-xs leading-6 text-brand-dark">
           {loadingEvents
             ? "Loading healthcare events and continuing education courses..."
             : "Browse upcoming conferences, workshops, webinars, and courses. Registrations and course enrollments are saved to your profile."}
@@ -568,7 +578,10 @@ export default function DashboardEvents() {
 
       {/* Tabs and Filters */}
 
-      <section className="rounded-2xl border border-slate-200 bg-white">
+      <section
+        id="discover-events-section"
+        className="scroll-mt-24 rounded-2xl border border-brand-border bg-white"
+      >
 
         <div className="flex gap-2 overflow-x-auto border-b border-slate-100 p-3">
 
@@ -583,7 +596,7 @@ export default function DashboardEvents() {
                 onClick={() => changeTab(tab.id)}
                 className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold ${
                   activeTab === tab.id
-                    ? "bg-emerald-50 text-brand-primary"
+                    ? "bg-brand-ice-blue text-brand-primary"
                     : "text-slate-500 hover:bg-slate-50"
                 }`}
               >
@@ -621,7 +634,7 @@ export default function DashboardEvents() {
                   setPage(1);
                 }}
                 placeholder="Search events, courses or organizers..."
-                className="w-full rounded-xl border border-slate-200 py-3 pl-10 pr-4 text-sm outline-none focus:border-emerald-500"
+                className="w-full rounded-xl border border-slate-200 py-3 pl-10 pr-4 text-sm outline-none focus:border-brand-accent"
               />
 
             </div>
