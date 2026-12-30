@@ -7,6 +7,7 @@ import {
   Bookmark,
   Mail,
   FileText,
+  FileCheck2,
   ShieldCheck,
   UsersRound,
   GraduationCap,
@@ -82,6 +83,11 @@ export const jobSeekerNavigation: DashboardNavGroup[] = [
         label: "My Resume",
         href: "/job-seeker/resume",
         icon: FileText,
+      },
+      {
+        label: "CV Builder",
+        href: "/job-seeker/cvs",
+        icon: FileCheck2,
       },
       {
         label: "Credential Verification",
