@@ -363,32 +363,22 @@ export default function CredentialVerification() {
             </div>
           </div>
 
-          <button
-            type="button"
-            disabled={
-              credentials.length >= MAX_CREDENTIALS
-            }
-            onClick={openNewCredential}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-indigo disabled:opacity-50"
-          >
-            <UploadCloud size={17} />
-            Submit Documents
-          </button>
-
+          <span className="inline-flex items-center gap-2 rounded-full border border-brand-soft-sky bg-brand-ice-blue px-3.5 py-1.5 text-xs font-semibold text-brand-primary">
+            {credentials.length}/{MAX_CREDENTIALS} Submitted
+          </span>
         </div>
-
       </section>
 
       {/* Verification Notice */}
 
-      <div className="flex items-start gap-3 rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+      <div className="flex items-start gap-3 rounded-xl border border-brand-soft-sky bg-brand-ice-blue p-4">
 
         <Info
           size={20}
-          className="mt-0.5 shrink-0 text-emerald-700"
+          className="mt-0.5 shrink-0 text-brand-deep-sky"
         />
 
-        <p className="text-xs leading-6 text-emerald-800">
+        <p className="text-xs leading-6 text-brand-dark">
           Submitted documents are securely stored on the server and
           accessible only to you and authorized verification reviewers.
         </p>

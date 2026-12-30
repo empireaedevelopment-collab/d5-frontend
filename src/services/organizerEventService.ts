@@ -163,5 +163,24 @@ export const organizerEventService = {
       { method: "POST" }
     );
   },
+
+  getCourseEnrollments(courseId: string) {
+    return apiRequest<
+      Array<{
+        id: string;
+        status: string;
+        progressPercent: number;
+        enrolledAt: string;
+        certificateCode?: string | null;
+        user: {
+          id: string;
+          fullName: string;
+          email: string | null;
+          phone?: string | null;
+          role: string;
+        };
+      }>
+    >(`/employer/courses/${encodeURIComponent(courseId)}/enrollments`);
+  },
 };
 

@@ -398,6 +398,26 @@ export const adminService = {
     return res.data;
   },
 
+  async getCourseEnrollments(courseId: string) {
+    const res = await apiRequest<
+      Array<{
+        id: string;
+        status: string;
+        progressPercent: number;
+        enrolledAt: string;
+        certificateCode?: string | null;
+        user: {
+          id: string;
+          fullName: string;
+          email: string | null;
+          phone?: string | null;
+          role: string;
+        };
+      }>
+    >(`/admin/courses/${encodeURIComponent(courseId)}/enrollments`);
+    return res.data;
+  },
+
   async createCourse(payload: Record<string, unknown>) {
     const res = await apiRequest<unknown>("/admin/courses", {
       method: "POST",

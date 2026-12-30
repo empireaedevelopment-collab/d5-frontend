@@ -637,66 +637,78 @@ export default function EmployerApplicationsView({
               )}
 
               {/* Submitted Application Credentials */}
-              {detail.submittedCredentials &&
-                detail.submittedCredentials.length > 0 && (
-                  <div>
-                    <h3 className="text-sm font-semibold text-brand-dark">
-                      Submitted Licences & Credentials
-                    </h3>
-                    <div className="mt-2 space-y-2">
-                      {detail.submittedCredentials.map((cred) => (
-                        <div
-                          key={cred.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 text-xs"
-                        >
-                          <div>
-                            <p className="font-semibold text-emerald-900">
-                              {cred.title}{" "}
-                              <span className="ml-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                                {cred.verificationStatus.replace(/_/g, " ")}
-                              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-brand-dark">
+                  Submitted Licences & Credentials
+                </h3>
+                {detail.submittedCredentials &&
+                detail.submittedCredentials.length > 0 ? (
+                  <div className="mt-2 space-y-2">
+                    {detail.submittedCredentials.map((cred) => (
+                      <div
+                        key={cred.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-soft-sky bg-brand-ice-blue/50 p-3 text-xs"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <p className="font-semibold text-brand-dark">
+                              {cred.title}
                             </p>
-                            <p className="text-emerald-700">
-                              {cred.issuingAuthority} · Reg #{cred.registrationNumber}
+                            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-brand-primary">
+                              {cred.verificationStatus.replace(/_/g, " ")}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-slate-600">
+                            {cred.type.replace(/_/g, " ")} ·{" "}
+                            {cred.issuingAuthority} · Reg #{cred.registrationNumber}
+                          </p>
+                          {cred.fileName && (
+                            <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                              File: {cred.fileName}
                             </p>
-                          </div>
-                          <div className="flex gap-2">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void handleDownloadCredential(
-                                  detail.id,
-                                  cred.id,
-                                  cred.fileName,
-                                  true
-                                )
-                              }
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-50"
-                            >
-                              <FileText size={13} />
-                              View
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void handleDownloadCredential(
-                                  detail.id,
-                                  cred.id,
-                                  cred.fileName,
-                                  false
-                                )
-                              }
-                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-2.5 py-1.5 font-semibold text-emerald-800 hover:bg-emerald-200"
-                            >
-                              <Download size={13} />
-                              Download
-                            </button>
-                          </div>
+                          )}
                         </div>
-                      ))}
-                    </div>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleDownloadCredential(
+                                detail.id,
+                                cred.id,
+                                cred.fileName,
+                                true
+                              )
+                            }
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-50"
+                          >
+                            <FileText size={13} />
+                            View
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleDownloadCredential(
+                                detail.id,
+                                cred.id,
+                                cred.fileName,
+                                false
+                              )
+                            }
+                            className="inline-flex items-center gap-1 rounded-lg bg-brand-primary px-2.5 py-1.5 font-semibold text-white hover:bg-brand-secondary"
+                          >
+                            <Download size={13} />
+                            Download
+                          </button>
+                        </div>
+                      </div>
+                    ))}
                   </div>
+                ) : (
+                  <p className="mt-2 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">
+                    No credential documents were attached to this application.
+                  </p>
                 )}
+              </div>
 
               {/* Verified Credentials */}
               {detail.candidate.verifiedCredentials.length > 0 && (
@@ -715,7 +727,7 @@ export default function EmployerApplicationsView({
                             {cred.title}
                           </p>
                           <p className="text-emerald-700">
-                            {cred.issuingAuthority}
+                            {cred.type.replace(/_/g, " ")} · {cred.issuingAuthority}
                             {cred.registrationNumber
                               ? ` · #${cred.registrationNumber}`
                               : ""}
@@ -758,6 +770,67 @@ export default function EmployerApplicationsView({
                   </div>
                 </div>
               )}
+
+              {/* Professional Registrations & Licences */}
+              {detail.candidate.registrations &&
+                detail.candidate.registrations.length > 0 && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-brand-dark">
+                      Professional Registrations & Licences
+                    </h3>
+                    <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                      {detail.candidate.registrations.map((reg) => (
+                        <div
+                          key={reg.id}
+                          className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs"
+                        >
+                          <p className="font-semibold text-brand-dark">
+                            {reg.councilName}
+                          </p>
+                          <p className="mt-0.5 text-slate-600">
+                            Reg #{reg.registrationNumber}
+                          </p>
+                          {(reg.registrationDate || reg.expiryDate) && (
+                            <p className="mt-0.5 text-[11px] text-slate-500">
+                              {reg.registrationDate
+                                ? `Issued ${new Date(reg.registrationDate).toLocaleDateString("en-IN")}`
+                                : ""}
+                              {reg.registrationDate && reg.expiryDate ? " · " : ""}
+                              {reg.expiryDate
+                                ? `Expires ${new Date(reg.expiryDate).toLocaleDateString("en-IN")}`
+                                : ""}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+              {/* Certifications */}
+              {detail.candidate.certifications &&
+                detail.candidate.certifications.length > 0 && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-brand-dark">
+                      Certifications
+                    </h3>
+                    <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                      {detail.candidate.certifications.map((cert) => (
+                        <div
+                          key={cert.id}
+                          className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs"
+                        >
+                          <p className="font-semibold text-brand-dark">
+                            {cert.name}
+                          </p>
+                          <p className="mt-0.5 text-slate-600">
+                            {cert.issuingOrganization}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
               {/* Education & Skills */}
               {detail.candidate.skills.length > 0 && (

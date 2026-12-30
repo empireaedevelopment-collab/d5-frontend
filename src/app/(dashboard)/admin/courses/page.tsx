@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { GraduationCap, Plus, CheckCircle2, AlertCircle } from "lucide-react";
+import { GraduationCap, Plus, CheckCircle2, AlertCircle, Users } from "lucide-react";
 import { adminService } from "@/services/adminService";
 
 const inputClass =
@@ -20,6 +20,24 @@ export default function AdminCoursesPage() {
   const [description, setDescription] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [selectedCourseEnrollees, setSelectedCourseEnrollees] = useState<{
+    courseId: string;
+    courseTitle: string;
+    items: Array<{
+      id: string;
+      status: string;
+      progressPercent: number;
+      enrolledAt: string;
+      certificateCode?: string | null;
+      user: {
+        id: string;
+        fullName: string;
+        email: string | null;
+        phone?: string | null;
+        role: string;
+      };
+    }>;
+  } | null>(null);
 
   async function loadCourses() {
     try {
@@ -235,10 +253,37 @@ export default function AdminCoursesPage() {
                   </p>
                   <p className="text-xs text-slate-500">
                     {String(course.category)} · {String(course.instructorName)} ·{" "}
-                    {String(course.duration)}
+                    {String(course.duration)} ·{" "}
+                    {Number(course.enrollmentsCount ?? 0)} enrolled
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError("");
+                      void adminService
+                        .getCourseEnrollments(id)
+                        .then((items) =>
+                          setSelectedCourseEnrollees({
+                            courseId: id,
+                            courseTitle: String(course.title),
+                            items,
+                          })
+                        )
+                        .catch((err) =>
+                          setError(
+                            err instanceof Error
+                              ? err.message
+                              : "Unable to load course enrollments."
+                          )
+                        );
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    <Users size={13} />
+                    Enrolled ({Number(course.enrollmentsCount ?? 0)})
+                  </button>
                   <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold">
                     {cStatus}
                   </span>
@@ -301,6 +346,87 @@ export default function AdminCoursesPage() {
           })}
         </div>
       </div>
+
+      {selectedCourseEnrollees && (
+        <div className="rounded-2xl border border-brand-soft-sky bg-white p-6 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-base font-semibold text-brand-dark">
+              Enrolled Applicants — {selectedCourseEnrollees.courseTitle}
+            </h3>
+            <button
+              type="button"
+              onClick={() => setSelectedCourseEnrollees(null)}
+              className="text-xs font-medium text-slate-500 hover:underline"
+            >
+              Close
+            </button>
+          </div>
+          {selectedCourseEnrollees.items.length === 0 ? (
+            <p className="text-xs text-slate-500">
+              No applicants enrolled in this course yet.
+            </p>
+          ) : (
+            <div className="divide-y divide-slate-100 text-xs">
+              {selectedCourseEnrollees.items.map((enr) => (
+                <div
+                  key={enr.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3"
+                >
+                  <div>
+                    <p className="font-semibold text-brand-dark">
+                      {enr.user.fullName}{" "}
+                      <span className="font-normal text-slate-500">
+                        ({enr.user.role.replace(/_/g, " ")})
+                      </span>
+                    </p>
+                    <p className="text-slate-500">
+                      {enr.user.email || "No email"}
+                      {enr.user.phone ? ` · ${enr.user.phone}` : ""} · Enrolled{" "}
+                      {new Date(enr.enrolledAt).toLocaleDateString("en-IN")}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-brand-ice-blue px-2.5 py-1 font-semibold text-brand-primary">
+                      {enr.status} · {enr.progressPercent}%
+                    </span>
+                    {enr.status !== "COMPLETED" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setError("");
+                          void adminService
+                            .completeCourseEnrollment(enr.id)
+                            .then(() =>
+                              adminService.getCourseEnrollments(
+                                selectedCourseEnrollees.courseId
+                              )
+                            )
+                            .then((items) => {
+                              setSelectedCourseEnrollees((prev) =>
+                                prev ? { ...prev, items } : null
+                              );
+                              setMessage("Enrollment marked as completed.");
+                            })
+                            .catch((err) =>
+                              setError(
+                                err instanceof Error
+                                  ? err.message
+                                  : "Unable to complete enrollment."
+                              )
+                            );
+                        }}
+                        className="rounded-lg bg-brand-primary px-3 py-1.5 font-semibold text-white hover:bg-brand-secondary"
+                      >
+                        Mark Completed
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

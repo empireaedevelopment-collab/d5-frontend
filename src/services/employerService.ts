@@ -469,12 +469,28 @@ export const employerService = {
           responsibilities?: string;
         }>;
         skills: string[];
+        certifications?: Array<{
+          id: string;
+          name: string;
+          issuingOrganization: string;
+          issueDate?: string;
+          expiryDate?: string | null;
+        }>;
+        registrations?: Array<{
+          id: string;
+          councilName: string;
+          registrationNumber: string;
+          registrationDate?: string;
+          expiryDate?: string | null;
+        }>;
         verifiedCredentials: Array<{
           id: string;
           type: string;
           title: string;
           issuingAuthority: string;
           registrationNumber?: string;
+          issueDate?: string | null;
+          expiryDate?: string | null;
           downloadUrl?: string;
         }>;
       };

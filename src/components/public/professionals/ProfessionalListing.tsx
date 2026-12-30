@@ -52,57 +52,6 @@ export default function ProfessionalListing() {
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
-  useEffect(() => {
-    let active = true;
-    publicService
-      .listProfessionals({ limit: 50 })
-      .then((res) => {
-        if (!active) return;
-        setProfessionals(res.items as unknown as Professional[]);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Unable to load healthcare professionals right now."
-        );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [reloadKey]);
-
-  const specialties = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          professionals
-            .map((professional) => professional.specialty)
-            .filter(Boolean)
-        )
-      ).sort(),
-    [professionals]
-  );
-
-  const qualifications = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          professionals.flatMap((professional) =>
-            professional.qualification
-              .split(",")
-              .map((value) => value.trim())
-              .filter(Boolean)
-          )
-        )
-      ).sort(),
-    [professionals]
-  );
-
   // Read filters from URL
 
   const initialFilters: ProfessionalFilterValues = {
@@ -137,6 +86,69 @@ export default function ProfessionalListing() {
     );
 
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    let active = true;
+    publicService
+      .listProfessionals({
+        limit: 50,
+        search: filters.search.trim() || undefined,
+        location: filters.location.trim() || undefined,
+        specialty: filters.specialty || undefined,
+        qualification: filters.qualification || undefined,
+        availability: filters.availability || undefined,
+        minExperience: filters.minExperience || undefined,
+        minRating: filters.minRating || undefined,
+        verifiedOnly: filters.verifiedOnly ? "true" : undefined,
+        sort: sortBy,
+      })
+      .then((res) => {
+        if (!active) return;
+        setProfessionals(res.items as unknown as Professional[]);
+        setError("");
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load healthcare professionals right now."
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [filters, sortBy, reloadKey]);
+
+  const specialties = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          professionals
+            .map((professional) => professional.specialty)
+            .filter(Boolean)
+        )
+      ).sort(),
+    [professionals]
+  );
+
+  const qualifications = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          professionals.flatMap((professional) =>
+            (professional.qualification ?? "")
+              .split(",")
+              .map((value) => value.trim())
+              .filter(Boolean)
+          )
+        )
+      ).sort(),
+    [professionals]
+  );
 
   const [showMobileFilters, setShowMobileFilters] =
     useState(false);
@@ -202,9 +214,9 @@ export default function ProfessionalListing() {
           professional.fullName,
           professional.designation,
           professional.specialty,
-          professional.qualification,
+          professional.qualification ?? "",
           professional.location,
-          ...professional.skills,
+          ...(professional.skills ?? []),
         ]
           .join(" ")
           .toLowerCase();
@@ -241,7 +253,7 @@ export default function ProfessionalListing() {
         // Qualification filter
 
         const professionalQualifications =
-          professional.qualification
+          (professional.qualification ?? "")
             .split(",")
             .map((value) =>
               value.trim().toLowerCase()

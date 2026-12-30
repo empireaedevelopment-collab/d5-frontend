@@ -75,6 +75,25 @@ export default function EmployerEventsWorkspace() {
     }>;
   } | null>(null);
 
+  // Course enrollees drawer
+  const [selectedCourseEnrollees, setSelectedCourseEnrollees] = useState<{
+    courseTitle: string;
+    items: Array<{
+      id: string;
+      status: string;
+      progressPercent: number;
+      enrolledAt: string;
+      certificateCode?: string | null;
+      user: {
+        id: string;
+        fullName: string;
+        email: string | null;
+        phone?: string | null;
+        role: string;
+      };
+    }>;
+  } | null>(null);
+
   const loadData = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -627,36 +646,116 @@ export default function EmployerEventsWorkspace() {
           </form>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
-            <h3 className="font-semibold text-brand-dark">Submitted Courses</h3>
-            {courses.map((c) => (
-              <div
-                key={c.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 p-4 text-xs"
-              >
-                <div>
-                  <p className="font-semibold text-brand-dark">{c.title}</p>
-                  <p className="text-slate-500">
-                    {c.category} · {c.instructorName} · Status: <strong>{c.status}</strong> ·{" "}
-                    {c.enrollmentsCount} enrolled
-                  </p>
-                  {c.rejectionReason && (
-                    <p className="text-red-600">Rejected: {c.rejectionReason}</p>
-                  )}
+            <h3 className="font-semibold text-brand-dark">Submitted & Draft Courses ({courses.length})</h3>
+            {courses.length === 0 ? (
+              <p className="text-xs text-slate-500">No courses created yet.</p>
+            ) : (
+              courses.map((c) => (
+                <div
+                  key={c.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 p-4 text-xs"
+                >
+                  <div>
+                    <p className="font-semibold text-brand-dark">{c.title}</p>
+                    <p className="text-slate-500">
+                      {c.category} · {c.instructorName} · {c.duration} · {c.mode} · Status:{" "}
+                      <strong>{c.status}</strong> · {c.enrollmentsCount} enrolled
+                    </p>
+                    {c.rejectionReason && (
+                      <p className="text-red-600">Rejected: {c.rejectionReason}</p>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {(c.status === "DRAFT" || c.status === "REJECTED") && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void organizerEventService.submitCourse(c.id).then(loadData)
+                        }
+                        className="rounded-lg bg-brand-primary px-3 py-1.5 font-semibold text-white"
+                      >
+                        Submit
+                      </button>
+                    )}
+                    {(c.status === "PUBLISHED" || c.enrollmentsCount > 0) && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void organizerEventService
+                            .getCourseEnrollments(c.id)
+                            .then((res) =>
+                              setSelectedCourseEnrollees({
+                                courseTitle: c.title,
+                                items: res.data,
+                              })
+                            )
+                            .catch((err) =>
+                              setError(
+                                err instanceof Error
+                                  ? err.message
+                                  : "Unable to load course enrollments."
+                              )
+                            )
+                        }
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        <Users size={13} />
+                        Enrolled ({c.enrollmentsCount})
+                      </button>
+                    )}
+                  </div>
                 </div>
-                {(c.status === "DRAFT" || c.status === "REJECTED") && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void organizerEventService.submitCourse(c.id).then(loadData)
-                    }
-                    className="rounded-lg bg-brand-primary px-3 py-1.5 font-semibold text-white"
-                  >
-                    Submit
-                  </button>
-                )}
-              </div>
-            ))}
+              ))
+            )}
           </div>
+
+          {selectedCourseEnrollees && (
+            <div className="rounded-2xl border border-brand-soft-sky bg-white p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="text-sm font-semibold text-brand-dark">
+                  Enrolled Applicants for {selectedCourseEnrollees.courseTitle}
+                </h4>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCourseEnrollees(null)}
+                  className="text-xs text-slate-500 hover:underline"
+                >
+                  Close
+                </button>
+              </div>
+              {selectedCourseEnrollees.items.length === 0 ? (
+                <p className="text-xs text-slate-500">No applicants enrolled yet.</p>
+              ) : (
+                <div className="divide-y divide-slate-100 text-xs">
+                  {selectedCourseEnrollees.items.map((enr) => (
+                    <div
+                      key={enr.id}
+                      className="flex flex-wrap items-center justify-between gap-2 py-2.5"
+                    >
+                      <div>
+                        <p className="font-semibold text-brand-dark">
+                          {enr.user.fullName}{" "}
+                          <span className="font-normal text-slate-500">
+                            ({enr.user.role.replace(/_/g, " ")})
+                          </span>
+                        </p>
+                        <p className="text-slate-500">
+                          {enr.user.email || "No email"}
+                          {enr.user.phone ? ` · ${enr.user.phone}` : ""} · Enrolled{" "}
+                          {new Date(enr.enrolledAt).toLocaleDateString("en-IN")}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-full bg-brand-ice-blue px-2.5 py-0.5 font-semibold text-brand-primary">
+                          {enr.status} · {enr.progressPercent}%
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

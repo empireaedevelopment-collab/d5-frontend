@@ -96,8 +96,18 @@ export default function ApplyJobModal({
                 (!c.expiryDate || new Date(c.expiryDate).getTime() >= Date.now())
             )
             .map((c) => c.id);
+          const eligibleIds = credRes.data.credentials
+            .filter(
+              (c) =>
+                c.status !== "REJECTED" &&
+                c.fileAvailable !== false &&
+                (!c.expiryDate || new Date(c.expiryDate).getTime() >= Date.now())
+            )
+            .map((c) => c.id);
           if (verifiedIds.length > 0) {
             setSelectedCredentialIds([verifiedIds[0]]);
+          } else if (eligibleIds.length > 0) {
+            setSelectedCredentialIds([eligibleIds[0]]);
           }
         }
       } catch {
