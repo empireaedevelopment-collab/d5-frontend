@@ -228,17 +228,15 @@ export default function EventsListing() {
 
       <section className="relative overflow-hidden bg-brand-primary">
 
-        <div className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full border border-white/10" />
+        <div className="pointer-events-none absolute -right-24 -top-32 h-72 w-72 rounded-full border border-white/10" />
 
-        <div className="pointer-events-none absolute right-20 top-16 h-64 w-64 rounded-full border border-white/10" />
-
-        <div className="relative mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
+        <div className="relative mx-auto max-w-7xl px-5 py-5 sm:px-8 lg:py-6">
 
           <div className="flex items-center gap-2 text-brand-accent">
 
-            <GraduationCap size={20} />
+            <GraduationCap size={17} />
 
-            <span className="text-xs font-semibold tracking-widest">
+            <span className="text-[11px] font-semibold tracking-widest">
 
               LEARN. CONNECT. ADVANCE.
 
@@ -246,13 +244,13 @@ export default function EventsListing() {
 
           </div>
 
-          <h1 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl">
+          <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
 
             Healthcare Events & Courses
 
           </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-8 text-brand-pale-blue">
+          <p className="mt-1.5 max-w-2xl text-xs leading-5 text-brand-pale-blue sm:text-sm">
 
             Discover healthcare conferences,
             professional workshops, webinars
@@ -263,12 +261,12 @@ export default function EventsListing() {
 
           {/* Search Bar */}
 
-          <div className="mt-8 grid max-w-4xl gap-3 rounded-2xl bg-white p-3 shadow-xl md:grid-cols-[1.4fr_1fr_auto]">
+          <div className="mt-4 grid max-w-4xl gap-2 rounded-2xl bg-white p-2 shadow-xl md:grid-cols-[1.4fr_1fr_auto]">
 
-            <div className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-4">
+            <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 px-3.5 py-2.5">
 
               <Search
-                size={21}
+                size={18}
                 className="shrink-0 text-brand-secondary"
               />
 
@@ -285,10 +283,10 @@ export default function EventsListing() {
 
             </div>
 
-            <div className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-4">
+            <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 px-3.5 py-2.5">
 
               <MapPin
-                size={21}
+                size={18}
                 className="shrink-0 text-brand-secondary"
               />
 
@@ -307,12 +305,12 @@ export default function EventsListing() {
 
             <a
               href="#event-results"
-              className="flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-7 py-4 text-sm font-semibold text-white hover:bg-brand-secondary"
+              className="flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-secondary"
             >
 
               Explore Events
 
-              <ArrowRight size={18} />
+              <ArrowRight size={16} />
 
             </a>
 

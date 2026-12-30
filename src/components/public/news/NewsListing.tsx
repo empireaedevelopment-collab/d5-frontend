@@ -160,32 +160,32 @@ export default function NewsListing() {
       {/* Page Header */}
 
       <section className="border-b border-brand-border bg-brand-light">
-        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
+        <div className="mx-auto max-w-7xl px-5 py-5 sm:px-8 lg:py-6">
 
           <div className="flex items-center gap-2 text-brand-secondary">
-            <Newspaper size={18} />
+            <Newspaper size={16} />
 
-            <span className="text-xs font-semibold tracking-[0.18em]">
+            <span className="text-[11px] font-semibold tracking-[0.18em]">
               THE D5 CONNECT JOURNAL
             </span>
           </div>
 
-          <h1 className="mt-5 max-w-3xl text-4xl font-semibold tracking-tight text-brand-dark sm:text-6xl">
-            Healthcare insights.
-            <span className="block text-brand-secondary">
+          <h1 className="mt-2.5 max-w-3xl text-2xl font-semibold tracking-tight text-brand-dark sm:text-3xl">
+            Healthcare insights.{" "}
+            <span className="text-brand-secondary">
               Stay ahead.
             </span>
           </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-8 text-slate-600">
+          <p className="mt-1.5 max-w-2xl text-xs leading-5 text-slate-600 sm:text-sm">
             Explore healthcare industry updates,
             medical innovations, recruitment trends
             and expert career guidance.
           </p>
 
-          <div className="mt-8 flex max-w-xl items-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+          <div className="mt-4 flex max-w-xl items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
             <Search
-              size={21}
+              size={18}
               className="shrink-0 text-brand-secondary"
             />
 
@@ -210,7 +210,7 @@ export default function NewsListing() {
       {featuredArticle &&
         !search.trim() &&
         category === "ALL" && (
-          <section className="mx-auto max-w-7xl px-5 pt-10 sm:px-8">
+          <section className="mx-auto max-w-7xl px-5 pt-6 sm:px-8">
 
             <div className="grid overflow-hidden rounded-3xl bg-brand-primary lg:grid-cols-2">
 
@@ -270,7 +270,7 @@ export default function NewsListing() {
 
       {/* News Listing */}
 
-      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:py-16">
+      <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:py-10">
         <PublicFetchBanner
           loading={loading}
           error={error}

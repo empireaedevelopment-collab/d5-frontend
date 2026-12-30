@@ -52,21 +52,21 @@ export default function ReferAndEarnPage() {
   return (
     <div className="bg-[#F6F7FB]">
       {/* Hero */}
-      <section className="bg-[#0C0671] py-16 text-white lg:py-20">
+      <section className="bg-[#0C0671] py-7 text-white lg:py-8">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-[#50C4FA]">
-            <Gift size={14} />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-[#50C4FA]">
+            <Gift size={13} />
             Dfivee Connect Referral Programme
           </span>
-          <h1 className="mt-5 max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">
+          <h1 className="mt-3 max-w-3xl text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
             Refer Healthcare Talent &amp; Employers. Earn Platform Rewards.
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-slate-200">
+          <p className="mt-2 max-w-2xl text-xs leading-5 text-slate-200 sm:text-sm">
             Invite clinicians, nurses, allied health professionals, and
             healthcare organizations to Dfivee Connect and unlock membership
             benefits when they join an eligible plan.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-wrap gap-3">
             <Link
               href="/login"
               className="inline-flex items-center gap-2 rounded-xl bg-[#06B59A] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"

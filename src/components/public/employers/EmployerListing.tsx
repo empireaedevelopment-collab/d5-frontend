@@ -362,7 +362,7 @@ export default function EmployerListing() {
 
       {/* Employer Directory */}
 
-      <section className="bg-brand-background py-10 lg:py-14">
+      <section className="bg-brand-background py-6 lg:py-8">
 
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
 

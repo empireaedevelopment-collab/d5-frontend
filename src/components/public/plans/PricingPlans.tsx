@@ -157,27 +157,27 @@ export default function PricingPlans() {
 
       <section className="border-b border-brand-border bg-brand-light">
 
-        <div className="mx-auto max-w-5xl px-5 py-14 text-center sm:px-8 lg:py-20">
+        <div className="mx-auto max-w-5xl px-5 py-6 text-center sm:px-8 lg:py-7">
 
-          <div className="inline-flex items-center gap-2 rounded-full border border-brand-border bg-white px-4 py-2 text-xs font-semibold tracking-wider text-brand-primary">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-white px-3.5 py-1.5 text-[11px] font-semibold tracking-wider text-brand-primary">
 
-            <BadgeCheck size={16} />
+            <BadgeCheck size={14} />
 
             FLEXIBLE MEMBERSHIP PLANS
 
           </div>
 
-          <h1 className="mt-6 text-3xl font-semibold leading-tight tracking-tight text-brand-dark sm:text-5xl lg:text-6xl">
+          <h1 className="mt-3 text-2xl font-semibold leading-tight tracking-tight text-brand-dark sm:text-4xl">
 
-            Invest in your next
+            Invest in your next{" "}
 
-            <span className="block text-brand-secondary">
+            <span className="text-brand-secondary">
               opportunity.
             </span>
 
           </h1>
 
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
+          <p className="mx-auto mt-2 max-w-2xl text-xs leading-5 text-slate-600 sm:text-sm">
 
             Whether you are building your healthcare
             career or recruiting exceptional talent,
@@ -187,7 +187,7 @@ export default function PricingPlans() {
 
           {/* Audience Switch */}
 
-          <div className="mt-9 inline-flex flex-wrap justify-center gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
+          <div className="mt-5 inline-flex flex-wrap justify-center gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
 
             <button
               type="button"

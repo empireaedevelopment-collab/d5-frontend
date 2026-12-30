@@ -43,21 +43,21 @@ export default function PublicCoursesPage() {
   }, [loadCourses]);
 
   return (
-    <div className="min-h-[70vh] bg-brand-background py-8 sm:py-10">
+    <div className="min-h-[70vh] bg-brand-background py-5 sm:py-6">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="rounded-2xl border border-brand-border bg-brand-light p-6 text-brand-dark sm:p-8">
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-brand-deep-sky">
+        <div className="rounded-2xl border border-brand-border bg-brand-light p-5 text-brand-dark sm:p-6">
+          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-deep-sky">
             Continuing Medical Education
           </span>
-          <h1 className="mt-2 text-2xl font-bold text-brand-primary sm:text-4xl">
+          <h1 className="mt-1.5 text-2xl font-bold text-brand-primary sm:text-3xl">
             Healthcare Courses & Training
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-brand-muted">
+          <p className="mt-1 max-w-2xl text-xs text-brand-muted sm:text-sm">
             Upskill with accredited healthcare courses taught by clinical
             specialists and educators.
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-3 rounded-2xl border border-brand-border bg-white p-3 text-brand-dark">
+          <div className="mt-4 flex flex-wrap gap-2.5 rounded-2xl border border-brand-border bg-white p-2 text-brand-dark">
             <div className="relative w-full min-w-0 flex-1 sm:min-w-[220px]">
               <Search
                 size={16}
