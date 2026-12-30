@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowDown,
   ArrowLeft,
+  ArrowUp,
   Check,
   CheckCircle2,
   Download,
@@ -18,8 +20,9 @@ import {
   RefreshCw,
   Save,
   ShieldCheck,
-  Sparkles,
   Trash2,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 
 import AppModal from "@/components/ui/modal";
@@ -72,6 +75,8 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
   const [dirty, setDirty] = useState(false);
   const [versionConflict, setVersionConflict] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
+  const [activeSection, setActiveSection] = useState<string>("all");
+  const [previewZoom, setPreviewZoom] = useState<"fit" | "full">("fit");
 
   const hydrateFromServer = useCallback((record: GeneratedCv) => {
     setCv(record);
@@ -413,6 +418,56 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
   const remainingToday = meta?.remainingToday ?? 0;
   const aiDisabled = !aiEnabled || remainingToday <= 0 || isGenerating;
 
+  const sectionCompleteness = [
+    Boolean(cvData.contact.fullName.trim() && cvData.contact.email.trim()),
+    Boolean(cvData.professionalSummary.trim()),
+    cvData.workExperience.length > 0,
+    cvData.education.length > 0,
+    cvData.skills.length > 0,
+    cvData.certifications.length > 0,
+    cvData.languages.length > 0,
+  ];
+  const filledSectionsCount = sectionCompleteness.filter(Boolean).length;
+  const completenessPct = Math.round(
+    (filledSectionsCount / sectionCompleteness.length) * 100
+  );
+
+  const editorTabs = [
+    { id: "all", label: "All Sections", done: false },
+    { id: "settings", label: "Settings", done: Boolean(title.trim()) },
+    { id: "contact", label: "Contact", done: sectionCompleteness[0] },
+    { id: "summary", label: "Summary", done: sectionCompleteness[1] },
+    {
+      id: "experience",
+      label: `Experience (${cvData.workExperience.length})`,
+      done: sectionCompleteness[2],
+    },
+    {
+      id: "education",
+      label: `Education (${cvData.education.length})`,
+      done: sectionCompleteness[3],
+    },
+    {
+      id: "skills",
+      label: `Skills (${cvData.skills.length})`,
+      done: sectionCompleteness[4],
+    },
+    {
+      id: "certifications",
+      label: `Certifications (${cvData.certifications.length})`,
+      done: sectionCompleteness[5],
+    },
+    {
+      id: "languages",
+      label: `Languages (${cvData.languages.length})`,
+      done: sectionCompleteness[6],
+    },
+    { id: "ats", label: "ATS Check", done: Boolean(atsReport) },
+  ];
+
+  const showSection = (id: string) =>
+    activeSection === "all" || activeSection === id;
+
   return (
     <div className="space-y-5">
       {/* Top Toolbar */}
@@ -446,32 +501,32 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {meta ? (
+          {aiEnabled && meta ? (
             <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-600">
-              AI Quota: {meta.usedToday}/{meta.dailyUserLimit} today
+              Writing Quota: {meta.usedToday}/{meta.dailyUserLimit} today
             </span>
           ) : null}
 
-          <button
-            type="button"
-            disabled={aiDisabled}
-            onClick={() => void handleAiGenerate("ALL")}
-            title={
-              !aiEnabled
-                ? "AI generation is currently disabled"
-                : remainingToday <= 0
-                  ? "Daily AI generation quota reached"
-                  : "Generate summary & experience bullets with AI"
-            }
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#50C4FA] bg-[#F0F9FF] px-3.5 py-2 text-xs font-semibold text-[#0C0671] transition hover:bg-[#E0F2FE] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {isGenerating ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Sparkles className="h-3.5 w-3.5 text-[#0284C7]" />
-            )}
-            {isGenerating ? "Generating..." : "AI Polish All"}
-          </button>
+          {aiEnabled ? (
+            <button
+              type="button"
+              disabled={aiDisabled}
+              onClick={() => void handleAiGenerate("ALL")}
+              title={
+                remainingToday <= 0
+                  ? "Daily writing assistant quota reached"
+                  : "Polish summary & experience bullets"
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#50C4FA] bg-[#F0F9FF] px-3.5 py-2 text-xs font-semibold text-[#0C0671] transition hover:bg-[#E0F2FE] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isGenerating ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <PenLine className="h-3.5 w-3.5 text-[#0284C7]" />
+              )}
+              {isGenerating ? "Polishing..." : "Polish All"}
+            </button>
+          ) : null}
 
           <button
             type="button"
@@ -575,22 +630,61 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
         </div>
       ) : null}
 
-      {/* AI Disabled / Quota Notice */}
-      {!aiEnabled ? (
-        <div className="flex items-start gap-2.5 rounded-xl border border-sky-200 bg-[#F0F9FF] px-4 py-3 text-xs text-slate-700">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#0284C7]" />
-          <span>
-            AI generation is currently disabled. All manual CV editing, template switching, and live A4 preview features remain fully active.
-          </span>
-        </div>
-      ) : remainingToday <= 0 ? (
+      {/* Quota Notice (only when AI is enabled and quota is exhausted) */}
+      {aiEnabled && remainingToday <= 0 ? (
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
           <span>
-            You have used all {meta?.dailyUserLimit ?? 3} AI generations for today. Manual editing remains unlimited.
+            You have used all {meta?.dailyUserLimit ?? 3} automated writing assists for today. Manual editing remains unlimited.
           </span>
         </div>
       ) : null}
+
+      {/* Interactive Section Progress & Quick-Jump Bar */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
+          <span className="text-xs font-semibold text-slate-700">
+            CV Sections ({filledSectionsCount}/{sectionCompleteness.length} completed)
+          </span>
+          <div className="flex items-center gap-2">
+            <div className="h-2 w-28 overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-[#06B59A] transition-all duration-300"
+                style={{ width: `${completenessPct}%` }}
+              />
+            </div>
+            <span className="text-xs font-bold text-[#0C0671]">
+              {completenessPct}%
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {editorTabs.map((tab) => {
+            const isActive = activeSection === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveSection(tab.id)}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                  isActive
+                    ? "bg-[#0C0671] text-white"
+                    : "bg-slate-50 text-slate-700 hover:bg-[#E0F2FE] hover:text-[#0C0671]"
+                }`}
+              >
+                {tab.done ? (
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      isActive ? "bg-[#50C4FA]" : "bg-[#06B59A]"
+                    }`}
+                  />
+                ) : null}
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Mobile Edit / Preview Tabs */}
       <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-1 lg:hidden">
@@ -629,6 +723,7 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
           }`}
         >
           {/* CV Settings */}
+          {showSection("settings") ? (
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <h2 className="text-sm font-bold text-[#0C0671]">CV Settings</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -706,8 +801,10 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
               </div>
             </div>
           </section>
+          ) : null}
 
           {/* Contact Information */}
+          {showSection("contact") ? (
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <h2 className="text-sm font-bold text-[#0C0671]">
               Contact Information
@@ -811,22 +908,26 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
               </div>
             </div>
           </section>
+          ) : null}
 
           {/* Headline & Professional Summary */}
+          {showSection("summary") ? (
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-[#0C0671]">
                 Headline & Professional Summary
               </h2>
-              <button
-                type="button"
-                disabled={aiDisabled}
-                onClick={() => void handleAiGenerate("SUMMARY")}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#50C4FA] bg-[#F0F9FF] px-2.5 py-1 text-xs font-semibold text-[#0C0671] hover:bg-[#E0F2FE] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <Sparkles className="h-3 w-3 text-[#0284C7]" />
-                Generate Summary
-              </button>
+              {aiEnabled ? (
+                <button
+                  type="button"
+                  disabled={aiDisabled}
+                  onClick={() => void handleAiGenerate("SUMMARY")}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#50C4FA] bg-[#F0F9FF] px-2.5 py-1 text-xs font-semibold text-[#0C0671] hover:bg-[#E0F2FE] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <PenLine className="h-3 w-3 text-[#0284C7]" />
+                  Draft Summary
+                </button>
+              ) : null}
             </div>
             <div className="mt-3 space-y-3">
               <div>
@@ -860,8 +961,10 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
               </div>
             </div>
           </section>
+          ) : null}
 
           {/* Work Experience */}
+          {showSection("experience") ? (
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-[#0C0671]">
@@ -907,16 +1010,50 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
                       <span className="text-xs font-bold text-slate-700">
                         Experience #{idx + 1}
                       </span>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          disabled={aiDisabled}
-                          onClick={() => void handleAiGenerate("EXPERIENCE", idx)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#50C4FA] bg-white px-2 py-1 text-[11px] font-semibold text-[#0C0671] disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          <Sparkles className="h-3 w-3 text-[#0284C7]" />
-                          AI Bullets
-                        </button>
+                      <div className="flex items-center gap-1.5">
+                        {idx > 0 ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateCvData((p) => {
+                                const list = [...p.workExperience];
+                                [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
+                                return { ...p, workExperience: list };
+                              })
+                            }
+                            className="rounded-md border border-slate-200 bg-white p-1 text-slate-600 hover:bg-slate-100"
+                            aria-label="Move experience up"
+                          >
+                            <ArrowUp className="h-3.5 w-3.5" />
+                          </button>
+                        ) : null}
+                        {idx < cvData.workExperience.length - 1 ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateCvData((p) => {
+                                const list = [...p.workExperience];
+                                [list[idx], list[idx + 1]] = [list[idx + 1], list[idx]];
+                                return { ...p, workExperience: list };
+                              })
+                            }
+                            className="rounded-md border border-slate-200 bg-white p-1 text-slate-600 hover:bg-slate-100"
+                            aria-label="Move experience down"
+                          >
+                            <ArrowDown className="h-3.5 w-3.5" />
+                          </button>
+                        ) : null}
+                        {aiEnabled ? (
+                          <button
+                            type="button"
+                            disabled={aiDisabled}
+                            onClick={() => void handleAiGenerate("EXPERIENCE", idx)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#50C4FA] bg-white px-2 py-1 text-[11px] font-semibold text-[#0C0671] disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            <PenLine className="h-3 w-3 text-[#0284C7]" />
+                            Refine Bullets
+                          </button>
+                        ) : null}
                         <button
                           type="button"
                           onClick={() =>
@@ -1046,8 +1183,10 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
               )}
             </div>
           </section>
+          ) : null}
 
           {/* Education */}
+          {showSection("education") ? (
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-[#0C0671]">Education</h2>
@@ -1166,8 +1305,10 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
               ))}
             </div>
           </section>
+          ) : null}
 
           {/* Skills */}
+          {showSection("skills") ? (
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <h2 className="text-sm font-bold text-[#0C0671]">Skills</h2>
             <div className="mt-3 flex gap-2">
@@ -1230,8 +1371,10 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
               ))}
             </div>
           </section>
+          ) : null}
 
           {/* Certifications & Registrations */}
+          {showSection("certifications") ? (
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-[#0C0671]">
@@ -1352,8 +1495,10 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
               )}
             </div>
           </section>
+          ) : null}
 
           {/* Languages */}
+          {showSection("languages") ? (
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-[#0C0671]">Languages</h2>
@@ -1424,8 +1569,10 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
               ))}
             </div>
           </section>
+          ) : null}
 
           {/* Rule-Based ATS Analysis Panel */}
+          {showSection("ats") ? (
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -1552,6 +1699,7 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
               </div>
             )}
           </section>
+          ) : null}
 
           {/* Separate AI Suggestions Panel (Never auto-merged into CV content) */}
           {cv.aiSuggestions &&
@@ -1559,9 +1707,9 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
             cv.aiSuggestions.suggestedKeywords.length > 0) ? (
             <section className="rounded-2xl border border-sky-200 bg-[#F0F9FF] p-5">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[#0284C7]" />
+                <FileCheck2 className="h-4 w-4 text-[#0284C7]" />
                 <h2 className="text-sm font-bold text-[#0C0671]">
-                  AI Keyword & Skill Gap Insights (Separate from CV)
+                  Keyword & Skill Gap Insights (Separate from CV)
                 </h2>
               </div>
               <p className="mt-1 text-xs text-slate-600">
@@ -1614,19 +1762,60 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
           }`}
         >
           <div className="sticky top-4 rounded-2xl border border-slate-200 bg-[#F6F7FB] p-3 sm:p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Live Single-Column A4 Preview
-              </span>
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0C0671] ring-1 ring-slate-200">
-                {CV_TEMPLATE_OPTIONS.find((t) => t.key === templateKey)?.name}
-              </span>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1">
+                {CV_TEMPLATE_OPTIONS.map((tpl) => (
+                  <button
+                    key={tpl.key}
+                    type="button"
+                    onClick={() => {
+                      setTemplateKey(tpl.key);
+                      setDirty(true);
+                    }}
+                    className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                      templateKey === tpl.key
+                        ? "bg-[#0C0671] text-white"
+                        : "text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    {tpl.name}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setPreviewZoom((z) => (z === "fit" ? "full" : "fit"))
+                }
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                {previewZoom === "fit" ? (
+                  <>
+                    <ZoomIn className="h-3.5 w-3.5" />
+                    100%
+                  </>
+                ) : (
+                  <>
+                    <ZoomOut className="h-3.5 w-3.5" />
+                    Fit
+                  </>
+                )}
+              </button>
             </div>
-            <CvA4Preview
-              cvData={cvData}
-              templateKey={templateKey}
-              targetRole={targetRole}
-            />
+            <div
+              className={
+                previewZoom === "full"
+                  ? "overflow-x-auto"
+                  : ""
+              }
+            >
+              <CvA4Preview
+                cvData={cvData}
+                templateKey={templateKey}
+                targetRole={targetRole}
+              />
+            </div>
           </div>
         </div>
       </div>

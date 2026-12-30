@@ -8,10 +8,10 @@ import {
   Briefcase,
   CheckCircle2,
   FilePlus2,
+  FileCheck2,
   LayoutTemplate,
   Loader2,
   Search,
-  Sparkles,
 } from "lucide-react";
 
 import { ApiError } from "@/lib/api";
@@ -344,7 +344,7 @@ export default function CreateCvView() {
         {/* Submit */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center gap-2 text-xs text-slate-600">
-            <Sparkles className="h-4 w-4 text-[#0284C7]" />
+            <FileCheck2 className="h-4 w-4 text-[#0284C7]" />
             <span>
               Your profile data is imported as a separate editable draft without altering your uploaded resumes.
             </span>

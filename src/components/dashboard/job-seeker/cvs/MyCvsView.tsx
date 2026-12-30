@@ -7,13 +7,13 @@ import {
   Briefcase,
   Copy,
   Edit3,
+  FileCheck2,
   FileText,
   Info,
   LayoutTemplate,
   Loader2,
   Plus,
   RefreshCw,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 
@@ -128,7 +128,7 @@ export default function MyCvsView() {
       <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full bg-[#E0F2FE] px-3 py-1 text-xs font-semibold text-[#0C0671]">
-            <Sparkles className="h-3.5 w-3.5 text-[#0284C7]" />
+            <FileCheck2 className="h-3.5 w-3.5 text-[#0284C7]" />
             ATS-Friendly CV Builder
           </div>
           <h1 className="mt-2 text-2xl font-bold text-[#0C0671]">My CVs</h1>
