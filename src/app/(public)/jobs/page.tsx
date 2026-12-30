@@ -115,8 +115,9 @@ function PublicJobsContent() {
   // Saved jobs state
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
 
-  // Sidebar accordions & mobile drawer
+  // Sidebar accordions & mobile drawers
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const [showAllSpecialties, setShowAllSpecialties] = useState(false);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     specialty: true,
@@ -634,6 +635,210 @@ function PublicJobsContent() {
       ? detailQualifications
       : detailResponsibilities;
 
+  const jobDetailContent = loadingDetail ? (
+    <div className="flex items-center justify-center py-24 text-xs text-slate-500">
+      <Loader2
+        size={18}
+        className="mr-2 animate-spin text-brand-secondary"
+      />
+      Loading job details...
+    </div>
+  ) : !detail ? (
+    <div className="py-24 text-center text-xs text-slate-500">
+      Select a job from the list to view full details and apply.
+    </div>
+  ) : (
+    <div className="space-y-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-3">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-brand-ice-blue text-brand-primary">
+            {detail.employerLogo ? (
+              <Image
+                src={String(detail.employerLogo)}
+                alt={String(detail.employerName)}
+                width={48}
+                height={48}
+                unoptimized
+                className="h-12 w-12 object-cover"
+              />
+            ) : (
+              <Building2 size={22} />
+            )}
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <h2 className="text-lg font-bold text-brand-dark">
+                {String(detail.title)}
+              </h2>
+              {Boolean(detail.isVerified) && (
+                <BadgeCheck
+                  size={16}
+                  className="shrink-0 text-brand-secondary"
+                />
+              )}
+            </div>
+            <p className="text-xs text-slate-600">
+              {String(detail.employerName)}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            aria-label="Share job"
+            onClick={() =>
+              void handleShare(detailId, String(detail.title))
+            }
+            className="rounded-full border border-slate-200 p-2 text-slate-500 hover:bg-slate-50"
+          >
+            <Share2 size={15} />
+          </button>
+          <button
+            type="button"
+            aria-label={savedIds[detailId] ? "Unsave job" : "Save job"}
+            onClick={() => void handleToggleSave(detailId)}
+            className={`rounded-full border p-2 transition ${
+              savedIds[detailId]
+                ? "border-brand-soft-sky bg-brand-ice-blue text-brand-primary"
+                : "border-slate-200 text-slate-500 hover:bg-slate-50"
+            }`}
+          >
+            <Heart
+              size={15}
+              className={
+                savedIds[detailId] ? "fill-brand-primary" : ""
+              }
+            />
+          </button>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
+        <span className="inline-flex items-center gap-1">
+          <MapPin size={14} className="text-slate-400" />
+          {String(detail.location)}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <BriefcaseBusiness size={14} className="text-slate-400" />
+          {JOB_TYPE_LABELS[String(detail.jobType)] ||
+            String(detail.jobType)}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <Building2 size={14} className="text-slate-400" />
+          {WORK_MODE_LABELS[String(detail.workMode)] ||
+            String(detail.workMode)}
+        </span>
+        {Boolean(detail.postedAt) && (
+          <span className="inline-flex items-center gap-1">
+            <CalendarDays size={14} className="text-slate-400" />
+            Posted{" "}
+            {new Date(String(detail.postedAt)).toLocaleDateString(
+              "en-GB",
+              {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              }
+            )}
+          </span>
+        )}
+      </div>
+
+      {Boolean(detail.showSalary) && Number(detail.salaryMin || 0) > 0 && (
+        <div className="rounded-xl bg-brand-ice-blue/70 px-3.5 py-2 text-xs font-semibold text-brand-primary">
+          Salary: {String(detail.currency || "INR")}{" "}
+          {Number(detail.salaryMin).toLocaleString("en-IN")}
+          {Number(detail.salaryMax || 0) > Number(detail.salaryMin)
+            ? ` – ${Number(detail.salaryMax).toLocaleString("en-IN")}`
+            : ""}
+        </div>
+      )}
+
+      {/* Apply & Save Actions */}
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <Link
+          href={
+            isAuthenticated && user?.role === "JOB_SEEKER"
+              ? `/job-seeker/jobs/${detailId}`
+              : `/login?role=job-seeker&redirect=${encodeURIComponent(
+                  `/job-seeker/jobs/${detailId}`
+                )}`
+          }
+          className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-indigo"
+        >
+          <Send size={14} />
+          Apply Now
+        </Link>
+        <button
+          type="button"
+          onClick={() => void handleToggleSave(detailId)}
+          className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-brand-dark hover:bg-slate-50"
+        >
+          <Heart
+            size={14}
+            className={
+              savedIds[detailId]
+                ? "fill-brand-primary text-brand-primary"
+                : ""
+            }
+          />
+          {savedIds[detailId] ? "Saved" : "Save Job"}
+        </button>
+      </div>
+
+      {/* Job Overview */}
+      {Boolean(detail.description) && (
+        <div className="border-t border-slate-100 pt-4">
+          <h3 className="flex items-center gap-1.5 text-sm font-bold text-brand-dark">
+            <FileText size={15} className="text-brand-primary" />
+            Job Overview
+          </h3>
+          <p className="mt-2 line-clamp-5 whitespace-pre-line text-xs leading-6 text-slate-600">
+            {String(detail.description)}
+          </p>
+        </div>
+      )}
+
+      {/* Requirements */}
+      {detailRequirements.length > 0 && (
+        <div className="border-t border-slate-100 pt-4">
+          <h3 className="flex items-center gap-1.5 text-sm font-bold text-brand-dark">
+            <BriefcaseBusiness
+              size={15}
+              className="text-brand-primary"
+            />
+            Requirements
+          </h3>
+          <ul className="mt-2 space-y-2">
+            {detailRequirements.slice(0, 5).map((item, idx) => (
+              <li
+                key={idx}
+                className="flex items-start gap-2 text-xs leading-5 text-slate-600"
+              >
+                <CheckCircle2
+                  size={15}
+                  className="mt-0.5 shrink-0 text-brand-secondary"
+                />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="border-t border-slate-100 pt-3 text-right">
+        <Link
+          href={`/jobs/${detailId}`}
+          className="inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:underline"
+        >
+          Open Full Job Page
+          <ExternalLink size={12} />
+        </Link>
+      </div>
+    </div>
+  );
+
   return (
     <div className="min-h-[75vh] bg-brand-background">
       {/* Hero Banner */}
@@ -727,14 +932,36 @@ function PublicJobsContent() {
         </div>
 
         {showMobileFilters && (
-          <div className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 lg:hidden">
-            {filterSidebarContent}
+          <div className="fixed inset-0 z-50 flex items-end bg-slate-900/40 backdrop-blur-[1px] sm:items-center sm:justify-center lg:hidden">
+            <div className="max-h-[85vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:max-w-md sm:rounded-2xl">
+              <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-3">
+                <span className="text-sm font-bold text-brand-dark">
+                  Filter Jobs
+                </span>
+                <button
+                  type="button"
+                  aria-label="Close filters"
+                  onClick={() => setShowMobileFilters(false)}
+                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              {filterSidebarContent}
+              <button
+                type="button"
+                onClick={() => setShowMobileFilters(false)}
+                className="mt-4 w-full rounded-xl bg-brand-primary py-2.5 text-xs font-semibold text-white"
+              >
+                Show {sortedJobs.length} Jobs
+              </button>
+            </div>
           </div>
         )}
 
-        <div className="grid gap-5 lg:grid-cols-[240px_1fr_400px] xl:grid-cols-[250px_1fr_430px]">
+        <div className="grid gap-5 lg:grid-cols-[220px_1fr_340px] xl:grid-cols-[250px_1fr_420px] 2xl:grid-cols-[260px_1fr_460px]">
           {/* Left Filter Sidebar */}
-          <aside className="hidden h-fit rounded-2xl border border-slate-200 bg-white p-4 lg:block">
+          <aside className="hidden h-fit rounded-2xl border border-slate-200 bg-white p-4 lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
             {filterSidebarContent}
           </aside>
 
@@ -824,7 +1051,10 @@ function PublicJobsContent() {
                   return (
                     <article
                       key={id}
-                      onClick={() => setSelectedJobId(id)}
+                      onClick={() => {
+                        setSelectedJobId(id);
+                        setMobileDetailOpen(true);
+                      }}
                       className={`cursor-pointer rounded-2xl border bg-white p-4 transition-all ${
                         isSelected
                           ? "border-brand-secondary ring-1 ring-brand-secondary/30 shadow-sm"
@@ -958,213 +1188,33 @@ function PublicJobsContent() {
 
           {/* Right Sticky Job Detail Panel (Desktop) */}
           <aside className="hidden lg:block">
-            <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-5">
-              {loadingDetail ? (
-                <div className="flex items-center justify-center py-24 text-xs text-slate-500">
-                  <Loader2
-                    size={18}
-                    className="mr-2 animate-spin text-brand-secondary"
-                  />
-                  Loading job details...
-                </div>
-              ) : !detail ? (
-                <div className="py-24 text-center text-xs text-slate-500">
-                  Select a job from the list to view full details and apply.
-                </div>
-              ) : (
-                <div className="space-y-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-start gap-3">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-brand-ice-blue text-brand-primary">
-                        {detail.employerLogo ? (
-                          <Image
-                            src={String(detail.employerLogo)}
-                            alt={String(detail.employerName)}
-                            width={48}
-                            height={48}
-                            unoptimized
-                            className="h-12 w-12 object-cover"
-                          />
-                        ) : (
-                          <Building2 size={22} />
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <h2 className="text-lg font-bold text-brand-dark">
-                            {String(detail.title)}
-                          </h2>
-                          {Boolean(detail.isVerified) && (
-                            <BadgeCheck
-                              size={16}
-                              className="shrink-0 text-brand-secondary"
-                            />
-                          )}
-                        </div>
-                        <p className="text-xs text-slate-600">
-                          {String(detail.employerName)}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      <button
-                        type="button"
-                        aria-label="Share job"
-                        onClick={() =>
-                          void handleShare(detailId, String(detail.title))
-                        }
-                        className="rounded-full border border-slate-200 p-2 text-slate-500 hover:bg-slate-50"
-                      >
-                        <Share2 size={15} />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={savedIds[detailId] ? "Unsave job" : "Save job"}
-                        onClick={() => void handleToggleSave(detailId)}
-                        className={`rounded-full border p-2 transition ${
-                          savedIds[detailId]
-                            ? "border-brand-soft-sky bg-brand-ice-blue text-brand-primary"
-                            : "border-slate-200 text-slate-500 hover:bg-slate-50"
-                        }`}
-                      >
-                        <Heart
-                          size={15}
-                          className={
-                            savedIds[detailId] ? "fill-brand-primary" : ""
-                          }
-                        />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin size={14} className="text-slate-400" />
-                      {String(detail.location)}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <BriefcaseBusiness size={14} className="text-slate-400" />
-                      {JOB_TYPE_LABELS[String(detail.jobType)] ||
-                        String(detail.jobType)}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Building2 size={14} className="text-slate-400" />
-                      {WORK_MODE_LABELS[String(detail.workMode)] ||
-                        String(detail.workMode)}
-                    </span>
-                    {Boolean(detail.postedAt) && (
-                      <span className="inline-flex items-center gap-1">
-                        <CalendarDays size={14} className="text-slate-400" />
-                        Posted{" "}
-                        {new Date(String(detail.postedAt)).toLocaleDateString(
-                          "en-GB",
-                          {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          }
-                        )}
-                      </span>
-                    )}
-                  </div>
-
-                  {Boolean(detail.showSalary) && Number(detail.salaryMin || 0) > 0 && (
-                    <div className="rounded-xl bg-brand-ice-blue/70 px-3.5 py-2 text-xs font-semibold text-brand-primary">
-                      Salary: {String(detail.currency || "INR")}{" "}
-                      {Number(detail.salaryMin).toLocaleString("en-IN")}
-                      {Number(detail.salaryMax || 0) > Number(detail.salaryMin)
-                        ? ` – ${Number(detail.salaryMax).toLocaleString("en-IN")}`
-                        : ""}
-                    </div>
-                  )}
-
-                  {/* Apply & Save Actions */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <Link
-                      href={
-                        isAuthenticated && user?.role === "JOB_SEEKER"
-                          ? `/job-seeker/jobs/${detailId}`
-                          : `/login?role=job-seeker&redirect=${encodeURIComponent(
-                              `/job-seeker/jobs/${detailId}`
-                            )}`
-                      }
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-indigo"
-                    >
-                      <Send size={14} />
-                      Apply Now
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => void handleToggleSave(detailId)}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-brand-dark hover:bg-slate-50"
-                    >
-                      <Heart
-                        size={14}
-                        className={
-                          savedIds[detailId]
-                            ? "fill-brand-primary text-brand-primary"
-                            : ""
-                        }
-                      />
-                      {savedIds[detailId] ? "Saved" : "Save Job"}
-                    </button>
-                  </div>
-
-                  {/* Job Overview */}
-                  {Boolean(detail.description) && (
-                    <div className="border-t border-slate-100 pt-4">
-                      <h3 className="flex items-center gap-1.5 text-sm font-bold text-brand-dark">
-                        <FileText size={15} className="text-brand-primary" />
-                        Job Overview
-                      </h3>
-                      <p className="mt-2 line-clamp-5 whitespace-pre-line text-xs leading-6 text-slate-600">
-                        {String(detail.description)}
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Requirements */}
-                  {detailRequirements.length > 0 && (
-                    <div className="border-t border-slate-100 pt-4">
-                      <h3 className="flex items-center gap-1.5 text-sm font-bold text-brand-dark">
-                        <BriefcaseBusiness
-                          size={15}
-                          className="text-brand-primary"
-                        />
-                        Requirements
-                      </h3>
-                      <ul className="mt-2 space-y-2">
-                        {detailRequirements.slice(0, 5).map((item, idx) => (
-                          <li
-                            key={idx}
-                            className="flex items-start gap-2 text-xs leading-5 text-slate-600"
-                          >
-                            <CheckCircle2
-                              size={15}
-                              className="mt-0.5 shrink-0 text-brand-secondary"
-                            />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  <div className="border-t border-slate-100 pt-3 text-right">
-                    <Link
-                      href={`/jobs/${detailId}`}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:underline"
-                    >
-                      Open Full Job Page
-                      <ExternalLink size={12} />
-                    </Link>
-                  </div>
-                </div>
-              )}
+            <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5">
+              {jobDetailContent}
             </div>
           </aside>
         </div>
+
+        {/* Mobile/Tablet Job Detail Drawer */}
+        {mobileDetailOpen && (
+          <div className="fixed inset-0 z-50 flex items-end bg-slate-900/40 backdrop-blur-[1px] sm:items-center sm:justify-center lg:hidden">
+            <div className="max-h-[88vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:max-w-lg sm:rounded-2xl">
+              <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-brand-primary">
+                  Job Details
+                </span>
+                <button
+                  type="button"
+                  aria-label="Close job details"
+                  onClick={() => setMobileDetailOpen(false)}
+                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              {jobDetailContent}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
