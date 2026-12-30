@@ -16,11 +16,13 @@ import { savedJobService } from "@/services/savedJobService";
 interface JobActionsProps {
   jobId: string;
   jobTitle: string;
+  variant?: "card" | "sticky-bar";
 }
 
 export default function JobActions({
   jobId,
   jobTitle,
+  variant = "card",
 }: JobActionsProps) {
   const router = useRouter();
   const { user, isAuthenticated } = useAuth();
@@ -81,6 +83,45 @@ export default function JobActions({
         "Unable to share. Copy the page URL instead."
       );
     }
+  }
+
+  if (variant === "sticky-bar") {
+    return (
+      <div className="flex items-center gap-2.5">
+        <Link
+          href={
+            isAuthenticated && user?.role === "JOB_SEEKER"
+              ? targetDashboardJob
+              : `/login?role=job-seeker&redirect=${redirectUrl}`
+          }
+          className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-secondary"
+        >
+          Apply Now
+          <ArrowRight size={16} />
+        </Link>
+        <button
+          type="button"
+          aria-label={saved ? "Unsave job" : "Save job"}
+          aria-pressed={saved}
+          onClick={() => void handleSaveJob()}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+            saved
+              ? "border-brand-soft-sky bg-brand-ice-blue text-brand-primary"
+              : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          {saved ? <Check size={18} /> : <Bookmark size={18} />}
+        </button>
+        <button
+          type="button"
+          aria-label="Share job"
+          onClick={handleShare}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+        >
+          <Share2 size={18} />
+        </button>
+      </div>
+    );
   }
 
   return (

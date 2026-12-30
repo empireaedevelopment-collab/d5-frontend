@@ -383,7 +383,7 @@ export default function EmployerListing() {
 
             {/* Employer Results */}
 
-            <div>
+            <div className="min-w-0">
               <PublicFetchBanner
                 loading={loading}
                 error={error}
@@ -479,36 +479,43 @@ export default function EmployerListing() {
 
               </div>
 
-              {/* Mobile Filters */}
+              {/* Mobile Filter Bottom Sheet */}
 
               {showMobileFilters && (
-                <div className="mb-6 lg:hidden">
+                <div className="fixed inset-0 z-50 flex items-end bg-slate-900/40 backdrop-blur-[1px] sm:items-center sm:justify-center lg:hidden">
+                  <div className="max-h-[85vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:max-w-md sm:rounded-2xl">
+                    <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-3">
+                      <span className="text-sm font-bold text-brand-dark">
+                        Filter Employers
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Close filters"
+                        onClick={() => setShowMobileFilters(false)}
+                        className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
 
-                  <div className="mb-3 flex justify-end">
+                    <EmployerFilters
+                      filters={filters}
+                      organizationTypes={organizationTypes}
+                      onChange={updateFilters}
+                      onReset={resetFilters}
+                    />
 
                     <button
                       type="button"
-                      onClick={() =>
-                        setShowMobileFilters(false)
-                      }
-                      className="flex items-center gap-1 text-sm text-slate-500"
+                      onClick={() => setShowMobileFilters(false)}
+                      className="mt-4 w-full rounded-xl bg-brand-primary py-3 text-xs font-semibold text-white"
                     >
-
-                      <X size={16} />
-
-                      Close Filters
-
+                      Show {filteredEmployers.length}{" "}
+                      {filteredEmployers.length === 1
+                        ? "Employer"
+                        : "Employers"}
                     </button>
-
                   </div>
-
-                  <EmployerFilters
-                    filters={filters}
-                    organizationTypes={organizationTypes}
-                    onChange={updateFilters}
-                    onReset={resetFilters}
-                  />
-
                 </div>
               )}
 

@@ -582,37 +582,44 @@ export default function ProfessionalListing() {
 
               </div>
 
-              {/* Mobile Filters */}
+              {/* Mobile Filter Bottom Sheet */}
 
               {showMobileFilters && (
-                <div className="mb-6 lg:hidden">
+                <div className="fixed inset-0 z-50 flex items-end bg-slate-900/40 backdrop-blur-[1px] sm:items-center sm:justify-center lg:hidden">
+                  <div className="max-h-[85vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:max-w-md sm:rounded-2xl">
+                    <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-3">
+                      <span className="text-sm font-bold text-brand-dark">
+                        Filter Professionals
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Close filters"
+                        onClick={() => setShowMobileFilters(false)}
+                        className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
 
-                  <div className="mb-3 flex justify-end">
+                    <ProfessionalFilters
+                      filters={filters}
+                      specialties={specialties}
+                      qualifications={qualifications}
+                      onChange={updateFilters}
+                      onReset={resetFilters}
+                    />
 
                     <button
                       type="button"
-                      onClick={() =>
-                        setShowMobileFilters(false)
-                      }
-                      className="flex items-center gap-1 text-sm text-slate-500"
+                      onClick={() => setShowMobileFilters(false)}
+                      className="mt-4 w-full rounded-xl bg-brand-primary py-3 text-xs font-semibold text-white"
                     >
-
-                      <X size={16} />
-
-                      Close Filters
-
+                      Show {filteredProfessionals.length}{" "}
+                      {filteredProfessionals.length === 1
+                        ? "Professional"
+                        : "Professionals"}
                     </button>
-
                   </div>
-
-                  <ProfessionalFilters
-                    filters={filters}
-                    specialties={specialties}
-                    qualifications={qualifications}
-                    onChange={updateFilters}
-                    onReset={resetFilters}
-                  />
-
                 </div>
               )}
 

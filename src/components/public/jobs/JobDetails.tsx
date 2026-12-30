@@ -537,6 +537,15 @@ export default function JobDetails({
 
       </div>
 
+      {/* Sticky Mobile Action Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur lg:hidden">
+        <JobActions
+          jobId={job.id}
+          jobTitle={job.title}
+          variant="sticky-bar"
+        />
+      </div>
+
     </div>
   );
 }
