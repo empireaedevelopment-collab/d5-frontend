@@ -23,6 +23,12 @@ import {
 import { publicService } from "@/services/publicService";
 import PublicFetchBanner from "@/components/common/PublicFetchBanner";
 import {
+  formatCurrencyAmount,
+  getStoredCurrency,
+  setStoredCurrency,
+  type SupportedCurrencyDto,
+} from "@/lib/currency";
+import {
   subscriptionPlans as fallbackPlansMeta,
   pricingFAQs,
   derivePlanFeatures,
@@ -33,13 +39,10 @@ import {
 
 function formatPrice(
   price: number,
-  currency: string
+  currency: string,
+  decimalPlaces = 2
 ) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(price);
+  return formatCurrencyAmount(price, currency, decimalPlaces);
 }
 
 function formatDuration(months: number) {
@@ -55,6 +58,10 @@ export default function PricingPlans() {
     useState<number | null>(0);
 
   const [livePlans, setLivePlans] = useState<SubscriptionPlan[]>([]);
+  const [currencies, setCurrencies] = useState<SupportedCurrencyDto[]>([]);
+  const [selectedCurrency, setSelectedCurrency] = useState<string>(
+    () => getStoredCurrency() || ""
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
@@ -62,7 +69,36 @@ export default function PricingPlans() {
   useEffect(() => {
     let active = true;
     publicService
-      .listPlans()
+      .listCurrencies()
+      .then((currRes) => {
+        if (!active) return;
+        setCurrencies(currRes.currencies);
+        setSelectedCurrency((prev) => {
+          const stored = getStoredCurrency();
+          if (stored && currRes.currencies.some((c) => c.code === stored)) {
+            return stored;
+          }
+          if (prev && currRes.currencies.some((c) => c.code === prev)) {
+            return prev;
+          }
+          return currRes.detectedCurrency.code || "INR";
+        });
+      })
+      .catch(() => {
+        if (active) {
+          setSelectedCurrency((prev) => prev || "INR");
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const currencyParam = selectedCurrency || undefined;
+    publicService
+      .listPlans(currencyParam ? { currency: currencyParam } : undefined)
       .then((rows) => {
         if (!active) return;
         const mapped: SubscriptionPlan[] = rows
@@ -94,6 +130,20 @@ export default function PricingPlans() {
             price: resolvedPrice,
             durationMonths: resolvedDuration,
             currency: String(p.currency || "INR"),
+            prices: Array.isArray(p.prices)
+              ? (p.prices as SubscriptionPlan["prices"])
+              : undefined,
+            displayCurrency: p.displayCurrency
+              ? String(p.displayCurrency)
+              : String(p.currency || "INR"),
+            displayPrice:
+              p.displayPrice === null || p.displayPrice === undefined
+                ? null
+                : Number(p.displayPrice),
+            isAvailableInRequestedCurrency:
+              p.isAvailableInRequestedCurrency === undefined
+                ? true
+                : Boolean(p.isAvailableInRequestedCurrency),
             applicationLimit,
             isUnlimitedApplications,
             jobPostLimit,
@@ -144,7 +194,7 @@ export default function PricingPlans() {
     return () => {
       active = false;
     };
-  }, [reloadKey]);
+  }, [reloadKey, selectedCurrency]);
 
   const plans = livePlans.filter((plan) => plan.audience === audience);
 
@@ -224,6 +274,30 @@ export default function PricingPlans() {
             </button>
 
           </div>
+
+          {currencies.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <span className="text-xs font-medium text-slate-500">
+                Currency:
+              </span>
+              <select
+                aria-label="Select display currency"
+                value={selectedCurrency || "INR"}
+                onChange={(e) => {
+                  const nextCode = e.target.value;
+                  setSelectedCurrency(nextCode);
+                  setStoredCurrency(nextCode);
+                }}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-brand-dark outline-none focus:border-brand-accent"
+              >
+                {currencies.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code} ({c.symbol}) — {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
         </div>
 
@@ -326,27 +400,48 @@ export default function PricingPlans() {
 
                 <div className="mt-7">
 
-                  <div className="flex flex-wrap items-end gap-2">
+                  {(() => {
+                    const activeCode =
+                      selectedCurrency || plan.displayCurrency || plan.currency;
+                    const currMeta = currencies.find(
+                      (c) => c.code === activeCode
+                    );
+                    const matchedPrice =
+                      plan.prices?.find((pp) => pp.currencyCode === activeCode)
+                        ?.price ??
+                      (plan.isAvailableInRequestedCurrency === false
+                        ? null
+                        : plan.displayPrice ?? plan.price);
 
-                    <span className="font-sans text-5xl font-semibold tracking-tight">
+                    if (matchedPrice === null) {
+                      return (
+                        <div className="rounded-xl border border-dashed border-slate-300/60 px-3 py-3 text-xs font-medium text-slate-500">
+                          Not configured in {activeCode}
+                        </div>
+                      );
+                    }
 
-                      {formatPrice(plan.price, plan.currency)}
-
-                    </span>
-
-                    <span
-                      className={`pb-1 text-sm ${
-                        plan.isPopular
-                          ? "text-brand-pale-blue"
-                          : "text-slate-500"
-                      }`}
-                    >
-
-                      / {formatDuration(plan.durationMonths)}
-
-                    </span>
-
-                  </div>
+                    return (
+                      <div className="flex flex-wrap items-end gap-2">
+                        <span className="font-sans text-4xl font-semibold tracking-tight sm:text-5xl">
+                          {formatPrice(
+                            matchedPrice,
+                            activeCode,
+                            currMeta?.decimalPlaces ?? 2
+                          )}
+                        </span>
+                        <span
+                          className={`pb-1 text-sm ${
+                            plan.isPopular
+                              ? "text-brand-pale-blue"
+                              : "text-slate-500"
+                          }`}
+                        >
+                          / {formatDuration(plan.durationMonths)}
+                        </span>
+                      </div>
+                    );
+                  })()}
 
                   <p
                     className={`mt-3 min-h-6 text-xs ${

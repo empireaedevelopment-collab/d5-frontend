@@ -498,8 +498,71 @@ export const adminService = {
     return res.data;
   },
 
+  async listCurrencies() {
+    const res = await apiRequest<
+      Array<{
+        code: string;
+        name: string;
+        symbol: string;
+        decimalPlaces: number;
+        countryCodes: string[];
+        isActive: boolean;
+        isDefault: boolean;
+        sortOrder: number;
+      }>
+    >("/admin/currencies");
+    return res.data;
+  },
+
+  async upsertCurrency(payload: {
+    code: string;
+    name: string;
+    symbol: string;
+    decimalPlaces: number;
+    countryCodes: string[];
+    isActive?: boolean;
+    isDefault?: boolean;
+    sortOrder?: number;
+  }) {
+    const res = await apiRequest<unknown>("/admin/currencies", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    return res.data;
+  },
+
+  async updateCurrency(
+    code: string,
+    payload: {
+      name?: string;
+      symbol?: string;
+      decimalPlaces?: number;
+      countryCodes?: string[];
+      isActive?: boolean;
+      isDefault?: boolean;
+      sortOrder?: number;
+    }
+  ) {
+    const res = await apiRequest<unknown>(
+      `/admin/currencies/${encodeURIComponent(code)}`,
+      { method: "PATCH", body: JSON.stringify(payload) }
+    );
+    return res.data;
+  },
+
   async listPlans() {
     const res = await apiRequest<Array<Record<string, unknown>>>("/admin/plans");
+    return res.data;
+  },
+
+  async updatePlanPrices(
+    planId: string,
+    prices: Array<{ currencyCode: string; price: number; isActive?: boolean }>
+  ) {
+    const res = await apiRequest<unknown>(
+      `/admin/plans/${encodeURIComponent(planId)}/prices`,
+      { method: "PUT", body: JSON.stringify({ prices }) }
+    );
     return res.data;
   },
 

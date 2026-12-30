@@ -193,15 +193,27 @@ export interface EmployerInterviewItem {
   candidateId: string;
   candidateName: string;
   candidateEmail: string;
+  candidatePhone?: string;
   candidateDesignation: string;
-  mode: "ONLINE" | "IN_PERSON";
+  mode: "ONLINE" | "IN_PERSON" | "TELEPHONE";
   scheduledAt: string;
   durationMinutes: number;
+  roundNumber: number;
+  roundName: string;
+  interviewerName: string;
+  interviewerRole: string;
   location: string;
   meetingLink: string;
+  contactPhone: string;
   instructions: string;
   status: "SCHEDULED" | "RESCHEDULED" | "COMPLETED" | "CANCELLED";
   cancelReason: string;
+  candidateResponse: "PENDING" | "ACCEPTED" | "DECLINED" | "RESCHEDULE_REQUESTED";
+  candidateResponseNote: string;
+  requestedRescheduleAt: string | null;
+  employerFeedback: string;
+  outcome: "PROCEED" | "HOLD" | "REJECT" | "SELECT" | null;
+  reminderSentAt: string | null;
 }
 
 export const employerService = {
@@ -502,13 +514,22 @@ export const employerService = {
       }>;
       interviews: Array<{
         id: string;
-        mode: string;
+        mode: "ONLINE" | "IN_PERSON" | "TELEPHONE";
         scheduledAt: string;
         durationMinutes: number;
+        roundNumber?: number;
+        roundName?: string;
+        interviewerName?: string;
+        interviewerRole?: string;
         location: string;
         meetingLink: string;
+        contactPhone?: string;
         instructions: string;
         status: string;
+        cancelReason?: string;
+        candidateResponse?: string;
+        employerFeedback?: string;
+        outcome?: string | null;
       }>;
     }>(`/employer/applications/${encodeURIComponent(id)}`);
     return res.data;
@@ -575,11 +596,16 @@ export const employerService = {
 
   async scheduleInterview(payload: {
     applicationId: string;
-    mode: "ONLINE" | "IN_PERSON";
+    mode: "ONLINE" | "IN_PERSON" | "TELEPHONE";
     scheduledAt: string;
     durationMinutes?: number;
+    roundNumber?: number;
+    roundName?: string;
+    interviewerName?: string;
+    interviewerRole?: string;
     location?: string;
     meetingLink?: string;
+    contactPhone?: string;
     instructions?: string;
   }) {
     const res = await apiRequest<unknown>("/employer/interviews", {
@@ -600,10 +626,26 @@ export const employerService = {
     return res.data;
   },
 
-  async completeInterview(id: string) {
+  async completeInterview(
+    id: string,
+    payload?: {
+      employerFeedback?: string;
+      outcome?: "PROCEED" | "HOLD" | "REJECT" | "SELECT";
+    }
+  ) {
     await apiRequest<unknown>(
       `/employer/interviews/${encodeURIComponent(id)}/complete`,
-      { method: "PATCH" }
+      {
+        method: "PATCH",
+        body: payload ? JSON.stringify(payload) : undefined,
+      }
+    );
+  },
+
+  async sendInterviewReminder(id: string) {
+    await apiRequest<unknown>(
+      `/employer/interviews/${encodeURIComponent(id)}/remind`,
+      { method: "POST" }
     );
   },
 

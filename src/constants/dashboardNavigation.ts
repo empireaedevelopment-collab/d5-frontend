@@ -59,6 +59,11 @@ export const jobSeekerNavigation: DashboardNavGroup[] = [
         icon: ClipboardList,
       },
       {
+        label: "My Interviews",
+        href: "/job-seeker/interviews",
+        icon: CalendarClock,
+      },
+      {
         label: "Saved Jobs",
         href: "/job-seeker/saved-jobs",
         icon: Bookmark,

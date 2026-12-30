@@ -26,6 +26,16 @@ export interface MembershipPlanDto {
   features: string[];
   isActive: boolean;
   isPopular: boolean;
+  prices?: Array<{
+    currencyCode: string;
+    price: number;
+    symbol: string;
+    name?: string;
+    decimalPlaces: number;
+  }>;
+  displayCurrency?: string;
+  displayPrice?: number | null;
+  isAvailableInRequestedCurrency?: boolean;
 }
 
 export interface PlanEntitlementsDto {
@@ -95,8 +105,50 @@ export interface PaymentDto {
 }
 
 export const billingService = {
-  async listPlans() {
-    const res = await apiRequest<MembershipPlanDto[]>("/billing/plans");
+  async listPlans(currency?: string) {
+    const qs = currency ? `?currency=${encodeURIComponent(currency)}` : "";
+    const res = await apiRequest<MembershipPlanDto[]>(`/billing/plans${qs}`);
+    return res.data;
+  },
+
+  async getCurrencyPreference() {
+    const res = await apiRequest<{
+      currencies: Array<{
+        code: string;
+        name: string;
+        symbol: string;
+        decimalPlaces: number;
+        countryCodes: string[];
+        isActive: boolean;
+        isDefault: boolean;
+        sortOrder: number;
+      }>;
+      activeCurrency: {
+        code: string;
+        name: string;
+        symbol: string;
+        decimalPlaces: number;
+        countryCodes: string[];
+        isActive: boolean;
+        isDefault: boolean;
+        sortOrder: number;
+      };
+      source: string;
+      detectedCountry: string | null;
+    }>("/billing/currency-preference");
+    return res.data;
+  },
+
+  async updateCurrencyPreference(currencyCode: string) {
+    const res = await apiRequest<{
+      code: string;
+      name: string;
+      symbol: string;
+      decimalPlaces: number;
+    }>("/billing/currency-preference", {
+      method: "PATCH",
+      body: JSON.stringify({ currencyCode }),
+    });
     return res.data;
   },
 
@@ -140,6 +192,7 @@ export const billingService = {
 
   async testCheckout(payload: {
     planId: string;
+    currency?: string;
     mode?: "NEW" | "RENEW";
     idempotencyKey?: string;
   }) {

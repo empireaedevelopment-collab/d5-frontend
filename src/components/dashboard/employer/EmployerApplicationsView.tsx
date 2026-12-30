@@ -71,11 +71,18 @@ export default function EmployerApplicationsView({
 
   // Interview modal state
   const [interviewOpen, setInterviewOpen] = useState(false);
-  const [ivMode, setIvMode] = useState<"ONLINE" | "IN_PERSON">("ONLINE");
+  const [ivMode, setIvMode] = useState<"ONLINE" | "IN_PERSON" | "TELEPHONE">(
+    "ONLINE"
+  );
   const [ivDateTime, setIvDateTime] = useState("");
   const [ivDuration, setIvDuration] = useState("45");
+  const [ivRoundNumber, setIvRoundNumber] = useState("1");
+  const [ivRoundName, setIvRoundName] = useState("");
+  const [ivInterviewerName, setIvInterviewerName] = useState("");
+  const [ivInterviewerRole, setIvInterviewerRole] = useState("");
   const [ivLocation, setIvLocation] = useState("");
   const [ivLink, setIvLink] = useState("");
+  const [ivPhone, setIvPhone] = useState("");
   const [ivInstructions, setIvInstructions] = useState("");
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState("");
@@ -274,14 +281,23 @@ export default function EmployerApplicationsView({
         mode: ivMode,
         scheduledAt: new Date(ivDateTime).toISOString(),
         durationMinutes: Number(ivDuration) || 45,
+        roundNumber: Number(ivRoundNumber) || 1,
+        roundName: ivRoundName.trim() || undefined,
+        interviewerName: ivInterviewerName.trim() || undefined,
+        interviewerRole: ivInterviewerRole.trim() || undefined,
         location: ivLocation.trim() || undefined,
         meetingLink: ivLink.trim() || undefined,
+        contactPhone: ivPhone.trim() || undefined,
         instructions: ivInstructions.trim() || undefined,
       });
       setInterviewOpen(false);
       setIvDateTime("");
+      setIvRoundName("");
+      setIvInterviewerName("");
+      setIvInterviewerRole("");
       setIvLocation("");
       setIvLink("");
+      setIvPhone("");
       setIvInstructions("");
       await Promise.all([openDetail(detail.id), loadList()]);
       setMessage("Interview scheduled and candidate notified.");
@@ -331,7 +347,7 @@ export default function EmployerApplicationsView({
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {[
           { key: "total", label: "Total" },
-          { key: "SUBMITTED", label: "Submitted" },
+          { key: "SUBMITTED", label: "Received" },
           { key: "UNDER_REVIEW", label: "Under Review" },
           { key: "SHORTLISTED", label: "Shortlisted" },
           { key: "INTERVIEW_SCHEDULED", label: "Interviews" },
@@ -406,7 +422,7 @@ export default function EmployerApplicationsView({
           className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none"
         >
           <option value="">All Statuses</option>
-          <option value="SUBMITTED">Submitted</option>
+          <option value="SUBMITTED">Received</option>
           <option value="UNDER_REVIEW">Under Review</option>
           <option value="SHORTLISTED">Shortlisted</option>
           <option value="INTERVIEW_SCHEDULED">Interview Scheduled</option>
@@ -571,17 +587,23 @@ export default function EmployerApplicationsView({
                         Move to {nextStatus.replace(/_/g, " ")}
                       </button>
                     ))}
-                    {detail.status !== "REJECTED" &&
-                      detail.status !== "WITHDRAWN" && (
-                        <button
-                          type="button"
-                          onClick={() => setInterviewOpen(true)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
-                        >
-                          <CalendarPlus size={14} />
-                          Schedule Interview
-                        </button>
-                      )}
+                    {(detail.status === "SHORTLISTED" ||
+                      detail.status === "INTERVIEW_SCHEDULED") && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const completedRounds = detail.interviews.filter(
+                            (i) => i.status === "COMPLETED"
+                          ).length;
+                          setIvRoundNumber(String(completedRounds + 1));
+                          setInterviewOpen(true);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                      >
+                        <CalendarPlus size={14} />
+                        Schedule Interview
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
@@ -972,12 +994,15 @@ export default function EmployerApplicationsView({
                   <select
                     value={ivMode}
                     onChange={(e) =>
-                      setIvMode(e.target.value as "ONLINE" | "IN_PERSON")
+                      setIvMode(
+                        e.target.value as "ONLINE" | "IN_PERSON" | "TELEPHONE"
+                      )
                     }
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   >
                     <option value="ONLINE">Online</option>
                     <option value="IN_PERSON">In Person</option>
+                    <option value="TELEPHONE">Telephone</option>
                   </select>
                 </div>
                 <div>
@@ -986,9 +1011,60 @@ export default function EmployerApplicationsView({
                   </label>
                   <input
                     type="number"
-                    min={15}
+                    min={10}
+                    max={240}
                     value={ivDuration}
                     onChange={(e) => setIvDuration(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="text-xs font-medium text-slate-600">
+                    Round Number
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={10}
+                    value={ivRoundNumber}
+                    onChange={(e) => setIvRoundNumber(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-slate-600">
+                    Round Name (optional)
+                  </label>
+                  <input
+                    value={ivRoundName}
+                    onChange={(e) => setIvRoundName(e.target.value)}
+                    placeholder="e.g. Clinical Panel"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="text-xs font-medium text-slate-600">
+                    Interviewer Name
+                  </label>
+                  <input
+                    value={ivInterviewerName}
+                    onChange={(e) => setIvInterviewerName(e.target.value)}
+                    placeholder="Dr. Nair"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-slate-600">
+                    Interviewer Role
+                  </label>
+                  <input
+                    value={ivInterviewerRole}
+                    onChange={(e) => setIvInterviewerRole(e.target.value)}
+                    placeholder="Medical Director"
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   />
                 </div>
@@ -1007,7 +1083,7 @@ export default function EmployerApplicationsView({
               {ivMode === "ONLINE" ? (
                 <div>
                   <label className="text-xs font-medium text-slate-600">
-                    Meeting Link
+                    External Meeting Link *
                   </label>
                   <input
                     type="url"
@@ -1017,15 +1093,28 @@ export default function EmployerApplicationsView({
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   />
                 </div>
-              ) : (
+              ) : ivMode === "IN_PERSON" ? (
                 <div>
                   <label className="text-xs font-medium text-slate-600">
-                    Interview Venue / Location
+                    Interview Venue / Location *
                   </label>
                   <input
                     value={ivLocation}
                     onChange={(e) => setIvLocation(e.target.value)}
                     placeholder="Hospital HR Block, Floor 2"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  />
+                </div>
+              ) : (
+                <div>
+                  <label className="text-xs font-medium text-slate-600">
+                    Contact Phone Number *
+                  </label>
+                  <input
+                    type="tel"
+                    value={ivPhone}
+                    onChange={(e) => setIvPhone(e.target.value)}
+                    placeholder="+91 98765 43210"
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   />
                 </div>

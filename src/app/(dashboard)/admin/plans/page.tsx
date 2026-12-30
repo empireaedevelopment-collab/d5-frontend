@@ -6,10 +6,13 @@ import {
   Plus,
   Pencil,
   X,
+  Globe,
+  Coins,
 } from "lucide-react";
 import { adminService } from "@/services/adminService";
 import { derivePlanFeatures } from "@/constants/subscriptionPlans";
 import { notify } from "@/lib/notify";
+import type { SupportedCurrencyDto } from "@/lib/currency";
 
 const inputClass =
   "mt-1 w-full rounded-xl border border-brand-border bg-white px-3 py-2 text-sm outline-none transition-colors focus:border-brand-accent focus:ring-2 focus:ring-brand-soft-sky";
@@ -58,18 +61,137 @@ const emptyForm: PlanFormState = {
 
 export default function AdminPlansPage() {
   const [plans, setPlans] = useState<Array<Record<string, unknown>>>([]);
+  const [currencies, setCurrencies] = useState<SupportedCurrencyDto[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<PlanFormState>(emptyForm);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  // Add/update currency form
+  const [currCode, setCurrCode] = useState("");
+  const [currName, setCurrName] = useState("");
+  const [currSymbol, setCurrSymbol] = useState("");
+  const [currDecimals, setCurrDecimals] = useState("2");
+  const [currCountries, setCurrCountries] = useState("");
+  const [savingCurrency, setSavingCurrency] = useState(false);
+
+  // Per-plan multi-currency pricing modal
+  const [pricingPlan, setPricingPlan] = useState<Record<string, unknown> | null>(null);
+  const [priceDrafts, setPriceDrafts] = useState<
+    Record<string, { price: string; isActive: boolean }>
+  >({});
+  const [savingPrices, setSavingPrices] = useState(false);
+
   async function loadPlans() {
     try {
-      const data = await adminService.listPlans();
-      setPlans(data);
+      const [plansData, currData] = await Promise.all([
+        adminService.listPlans(),
+        adminService.listCurrencies(),
+      ]);
+      setPlans(plansData);
+      setCurrencies(currData);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load plans.");
+    }
+  }
+
+  async function handleAddCurrency(e: FormEvent) {
+    e.preventDefault();
+    setSavingCurrency(true);
+    try {
+      await adminService.upsertCurrency({
+        code: currCode.trim().toUpperCase(),
+        name: currName.trim(),
+        symbol: currSymbol.trim(),
+        decimalPlaces: Number(currDecimals) || 2,
+        countryCodes: currCountries
+          .split(",")
+          .map((c) => c.trim().toUpperCase())
+          .filter(Boolean),
+        isActive: true,
+      });
+      setCurrCode("");
+      setCurrName("");
+      setCurrSymbol("");
+      setCurrCountries("");
+      await loadPlans();
+      notify.success("Currency saved", "Supported currency updated.");
+    } catch (err) {
+      notify.error(
+        "Currency save failed",
+        err instanceof Error ? err.message : "Unable to save currency."
+      );
+    } finally {
+      setSavingCurrency(false);
+    }
+  }
+
+  async function handleToggleCurrency(c: SupportedCurrencyDto) {
+    try {
+      await adminService.updateCurrency(c.code, { isActive: !c.isActive });
+      await loadPlans();
+      notify.success(
+        "Currency updated",
+        `${c.code} is now ${!c.isActive ? "active" : "inactive"}.`
+      );
+    } catch (err) {
+      notify.error(
+        "Update failed",
+        err instanceof Error ? err.message : "Unable to update currency."
+      );
+    }
+  }
+
+  function openPricingModal(p: Record<string, unknown>) {
+    const existing = Array.isArray(p.planPrices)
+      ? (p.planPrices as Array<{
+          currencyCode: string;
+          price: number;
+          isActive: boolean;
+        }>)
+      : [];
+    const nextDrafts: Record<string, { price: string; isActive: boolean }> = {};
+    for (const c of currencies.filter((item) => item.isActive)) {
+      const match = existing.find((e) => e.currencyCode === c.code);
+      nextDrafts[c.code] = {
+        price: match ? String(match.price) : "",
+        isActive: match ? match.isActive : true,
+      };
+    }
+    setPriceDrafts(nextDrafts);
+    setPricingPlan(p);
+  }
+
+  async function handleSavePlanPrices() {
+    if (!pricingPlan) return;
+    const entries = Object.entries(priceDrafts)
+      .filter(([, val]) => val.price.trim() !== "")
+      .map(([currencyCode, val]) => ({
+        currencyCode,
+        price: Number(val.price),
+        isActive: val.isActive,
+      }));
+    if (entries.length === 0) {
+      notify.error("No prices entered", "Enter at least one currency price.");
+      return;
+    }
+    setSavingPrices(true);
+    try {
+      await adminService.updatePlanPrices(String(pricingPlan.id), entries);
+      setPricingPlan(null);
+      await loadPlans();
+      notify.success(
+        "Multi-currency prices saved",
+        "Fixed currency prices updated for this plan."
+      );
+    } catch (err) {
+      notify.error(
+        "Save failed",
+        err instanceof Error ? err.message : "Unable to save currency prices."
+      );
+    } finally {
+      setSavingPrices(false);
     }
   }
 
@@ -559,23 +681,232 @@ export default function AdminPlansPage() {
                 </div>
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                 <span className="text-[11px] text-slate-400">
                   {String(p.subscriptionsCount ?? 0)} subscription(s)
                 </span>
-                <button
-                  type="button"
-                  onClick={() => startEdit(p)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-brand-primary hover:bg-emerald-50"
-                >
-                  <Pencil size={13} />
-                  Edit
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openPricingModal(p)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-brand-soft-sky bg-brand-ice-blue px-3 py-1.5 text-xs font-medium text-brand-primary hover:bg-brand-pale-blue"
+                  >
+                    <Coins size={13} />
+                    Prices (
+                    {Array.isArray(p.planPrices) ? p.planPrices.length : 1})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => startEdit(p)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-brand-primary hover:bg-emerald-50"
+                  >
+                    <Pencil size={13} />
+                    Edit
+                  </button>
+                </div>
               </div>
             </div>
           );
         })}
       </div>
+
+      {/* Supported Currencies Management */}
+      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="flex items-center gap-2">
+          <Globe size={18} className="text-brand-secondary" />
+          <h2 className="text-base font-semibold text-brand-dark">
+            Supported Currencies ({currencies.length})
+          </h2>
+        </div>
+
+        <div className="flex flex-wrap gap-2.5">
+          {currencies.map((c) => (
+            <div
+              key={c.code}
+              className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+            >
+              <span className="font-bold text-brand-dark">
+                {c.code} ({c.symbol})
+              </span>
+              <span className="text-slate-500">
+                {c.decimalPlaces} dec · {c.countryCodes.join(", ") || "Manual"}
+              </span>
+              <button
+                type="button"
+                disabled={c.isDefault}
+                onClick={() => void handleToggleCurrency(c)}
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                  c.isActive
+                    ? "bg-emerald-50 text-emerald-700"
+                    : "bg-slate-200 text-slate-600"
+                } disabled:opacity-70`}
+              >
+                {c.isDefault ? "Default" : c.isActive ? "Active" : "Inactive"}
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <form
+          onSubmit={handleAddCurrency}
+          className="grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-6"
+        >
+          <input
+            required
+            maxLength={3}
+            value={currCode}
+            onChange={(e) => setCurrCode(e.target.value.toUpperCase())}
+            placeholder="Code (e.g. KWD)"
+            className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
+          />
+          <input
+            required
+            value={currName}
+            onChange={(e) => setCurrName(e.target.value)}
+            placeholder="Currency Name"
+            className="rounded-xl border border-slate-200 px-3 py-2 text-xs sm:col-span-2"
+          />
+          <input
+            required
+            value={currSymbol}
+            onChange={(e) => setCurrSymbol(e.target.value)}
+            placeholder="Symbol (e.g. KD)"
+            className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
+          />
+          <select
+            value={currDecimals}
+            onChange={(e) => setCurrDecimals(e.target.value)}
+            className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
+          >
+            <option value="0">0 decimals</option>
+            <option value="2">2 decimals</option>
+            <option value="3">3 decimals</option>
+          </select>
+          <div className="flex gap-2">
+            <input
+              value={currCountries}
+              onChange={(e) => setCurrCountries(e.target.value)}
+              placeholder="Countries (KW)"
+              className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs"
+            />
+            <button
+              type="submit"
+              disabled={savingCurrency}
+              className="rounded-xl bg-brand-primary px-3 py-2 text-xs font-semibold text-white hover:bg-brand-indigo disabled:opacity-50"
+            >
+              Add
+            </button>
+          </div>
+        </form>
+      </section>
+
+      {/* Multi-Currency Plan Prices Modal */}
+      {pricingPlan && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-bold text-brand-dark">
+                Fixed Currency Prices — {String(pricingPlan.name)}
+              </h3>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setPricingPlan(null)}
+                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p className="mt-2 text-xs text-slate-500">
+              Leave a currency blank if this plan should not be purchasable in
+              that currency. Updating INR keeps legacy plan pricing synced.
+            </p>
+            <div className="mt-4 space-y-3">
+              {currencies
+                .filter((c) => c.isActive)
+                .map((c) => {
+                  const draft = priceDrafts[c.code] || {
+                    price: "",
+                    isActive: true,
+                  };
+                  return (
+                    <div
+                      key={c.code}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-xs"
+                    >
+                      <div>
+                        <p className="font-bold text-brand-dark">
+                          {c.code} ({c.symbol})
+                        </p>
+                        <p className="text-slate-500">
+                          {c.name} · max {c.decimalPlaces} decimals
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="number"
+                          step={
+                            c.decimalPlaces === 0
+                              ? "1"
+                              : c.decimalPlaces === 3
+                                ? "0.001"
+                                : "0.01"
+                          }
+                          min="0"
+                          value={draft.price}
+                          onChange={(e) =>
+                            setPriceDrafts((prev) => ({
+                              ...prev,
+                              [c.code]: {
+                                ...draft,
+                                price: e.target.value,
+                              },
+                            }))
+                          }
+                          placeholder="Not set"
+                          className="w-28 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
+                        />
+                        <label className="flex items-center gap-1.5 text-slate-600">
+                          <input
+                            type="checkbox"
+                            checked={draft.isActive}
+                            onChange={(e) =>
+                              setPriceDrafts((prev) => ({
+                                ...prev,
+                                [c.code]: {
+                                  ...draft,
+                                  isActive: e.target.checked,
+                                },
+                              }))
+                            }
+                          />
+                          Active
+                        </label>
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setPricingPlan(null)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={savingPrices}
+                onClick={() => void handleSavePlanPrices()}
+                className="rounded-xl bg-brand-primary px-5 py-2 text-xs font-semibold text-white hover:bg-brand-indigo disabled:opacity-50"
+              >
+                {savingPrices ? "Saving..." : "Save Prices"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

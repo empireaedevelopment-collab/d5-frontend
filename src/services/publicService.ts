@@ -150,9 +150,45 @@ export const publicService = {
     return res.data;
   },
 
-  async listPlans(audience?: "JOB_SEEKER" | "EMPLOYER") {
+  async listCurrencies() {
+    const res = await apiRequest<{
+      currencies: Array<{
+        code: string;
+        name: string;
+        symbol: string;
+        decimalPlaces: number;
+        countryCodes: string[];
+        isActive: boolean;
+        isDefault: boolean;
+        sortOrder: number;
+      }>;
+      detectedCurrency: {
+        code: string;
+        name: string;
+        symbol: string;
+        decimalPlaces: number;
+        countryCodes: string[];
+        isActive: boolean;
+        isDefault: boolean;
+        sortOrder: number;
+      };
+      detectedCountry: string | null;
+      source: string;
+    }>("/public/currencies");
+    return res.data;
+  },
+
+  async listPlans(params?: "JOB_SEEKER" | "EMPLOYER" | { audience?: string; currency?: string }) {
+    const query = new URLSearchParams();
+    if (typeof params === "string") {
+      query.set("audience", params);
+    } else if (params) {
+      if (params.audience) query.set("audience", params.audience);
+      if (params.currency) query.set("currency", params.currency);
+    }
+    const qs = query.toString();
     const res = await apiRequest<Array<Record<string, unknown>>>(
-      `/public/plans${audience ? `?audience=${audience}` : ""}`
+      `/public/plans${qs ? `?${qs}` : ""}`
     );
     return res.data;
   },

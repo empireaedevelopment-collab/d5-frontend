@@ -19,6 +19,12 @@ import {
 } from "@/services/billingService";
 import { derivePlanFeatures } from "@/constants/subscriptionPlans";
 import { notify } from "@/lib/notify";
+import {
+  formatCurrencyAmount,
+  getStoredCurrency,
+  setStoredCurrency,
+  type SupportedCurrencyDto,
+} from "@/lib/currency";
 
 function formatDuration(months: number) {
   return months === 1 ? "1 month" : `${months} months`;
@@ -39,13 +45,29 @@ export default function MembershipBillingView() {
   const [entitlements, setEntitlements] =
     useState<PlanEntitlementsDto | null>(null);
   const [payments, setPayments] = useState<PaymentDto[]>([]);
+  const [currencies, setCurrencies] = useState<SupportedCurrencyDto[]>([]);
+  const [selectedCurrency, setSelectedCurrency] = useState<string>(
+    () => getStoredCurrency() || "INR"
+  );
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState<string | null>(null);
 
-  async function loadAll() {
+  async function loadAll(currencyOverride?: string) {
     try {
+      const prefData = await billingService.getCurrencyPreference();
+      setCurrencies(prefData.currencies);
+      const stored = getStoredCurrency();
+      const targetCurrency =
+        currencyOverride ||
+        (stored && prefData.currencies.some((c) => c.code === stored)
+          ? stored
+          : prefData.activeCurrency.code) ||
+        "INR";
+      setSelectedCurrency(targetCurrency);
+      setStoredCurrency(targetCurrency);
+
       const [plansData, subData, paymentData] = await Promise.all([
-        billingService.listPlans(),
+        billingService.listPlans(targetCurrency),
         billingService.getMySubscription(),
         billingService.listPayments(),
       ]);
@@ -61,6 +83,20 @@ export default function MembershipBillingView() {
       );
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleCurrencyChange(nextCode: string) {
+    setSelectedCurrency(nextCode);
+    setStoredCurrency(nextCode);
+    try {
+      await billingService.updateCurrencyPreference(nextCode);
+      await loadAll(nextCode);
+    } catch (err) {
+      notify.error(
+        "Currency update failed",
+        err instanceof Error ? err.message : "Unable to update preferred currency."
+      );
     }
   }
 
@@ -95,15 +131,16 @@ export default function MembershipBillingView() {
     try {
       await billingService.testCheckout({
         planId: plan.id,
+        currency: selectedCurrency,
         mode,
         idempotencyKey,
       });
       const successMsg =
         mode === "RENEW"
-          ? `Renewal scheduled for ${plan.name} (${formatDuration(plan.durationMonths)}) via development test payment.`
-          : `Activated ${plan.name} (${formatDuration(plan.durationMonths)}) via development test payment.`;
+          ? `Renewal scheduled for ${plan.name} (${formatDuration(plan.durationMonths)}) in ${selectedCurrency} via development test payment.`
+          : `Activated ${plan.name} (${formatDuration(plan.durationMonths)}) in ${selectedCurrency} via development test payment.`;
       notify.success("Membership updated", successMsg);
-      await loadAll();
+      await loadAll(selectedCurrency);
     } catch (err) {
       notify.error(
         "Membership payment failed",
@@ -141,6 +178,29 @@ export default function MembershipBillingView() {
             history.
           </p>
         </div>
+
+        {currencies.length > 0 && (
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="billing-currency-select"
+              className="text-xs font-semibold text-slate-600"
+            >
+              Currency:
+            </label>
+            <select
+              id="billing-currency-select"
+              value={selectedCurrency}
+              onChange={(e) => void handleCurrencyChange(e.target.value)}
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-brand-dark outline-none focus:border-brand-accent"
+            >
+              {currencies.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.code} ({c.symbol})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       {/* Current Plan Summary */}
@@ -159,8 +219,12 @@ export default function MembershipBillingView() {
               <div className="mt-2 space-y-1 text-sm text-brand-dark">
                 <p>
                   Purchased {formatDuration(currentSub.durationMonthsSnapshot)}{" "}
-                  at ₹{currentSub.priceSnapshot.toLocaleString("en-IN")} · Valid
-                  until{" "}
+                  at{" "}
+                  {formatCurrencyAmount(
+                    currentSub.priceSnapshot,
+                    currentSub.currency
+                  )}{" "}
+                  · Valid until{" "}
                   {new Date(currentSub.endsAt).toLocaleDateString("en-IN")}
                 </p>
                 {currentSub.plan.audience === "JOB_SEEKER" && entitlements && (
@@ -271,10 +335,18 @@ export default function MembershipBillingView() {
               <p className="mt-5 text-3xl font-bold text-brand-dark">
                 {isFreePlan ? (
                   "Free"
+                ) : plan.isAvailableInRequestedCurrency === false ||
+                  plan.displayPrice === null ? (
+                  <span className="text-base font-semibold text-slate-500">
+                    Unavailable in {selectedCurrency}
+                  </span>
                 ) : (
-                  <>
-                    ₹{plan.price.toLocaleString("en-IN")}
-                  </>
+                  formatCurrencyAmount(
+                    plan.displayPrice ?? plan.price,
+                    selectedCurrency,
+                    currencies.find((c) => c.code === selectedCurrency)
+                      ?.decimalPlaces ?? 2
+                  )
                 )}
                 <span className="ml-1 text-xs font-normal text-slate-500">
                   / {formatDuration(plan.durationMonths)}
@@ -295,7 +367,12 @@ export default function MembershipBillingView() {
 
               <button
                 type="button"
-                disabled={disabled}
+                disabled={
+                  disabled ||
+                  (!isFreePlan &&
+                    (plan.isAvailableInRequestedCurrency === false ||
+                      plan.displayPrice === null))
+                }
                 onClick={() =>
                   isFreePlan
                     ? void handleActivateFree(plan)
@@ -360,7 +437,10 @@ export default function MembershipBillingView() {
                       {p.planName} ({p.billingCycle})
                     </td>
                     <td className="py-3 pr-4 font-semibold text-brand-dark">
-                      ₹{p.amount.toLocaleString("en-IN")}
+                      {formatCurrencyAmount(p.amount, p.currency)}
+                      <span className="ml-1.5 text-[11px] font-normal text-slate-400">
+                        {p.currency}
+                      </span>
                     </td>
                     <td className="py-3 pr-4">
                       <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">

@@ -22,6 +22,15 @@ export interface SubscriptionPlan {
   features: string[];
   isPopular: boolean;
   buttonText: string;
+  prices?: Array<{
+    currencyCode: string;
+    price: number;
+    symbol: string;
+    decimalPlaces: number;
+  }>;
+  displayCurrency?: string;
+  displayPrice?: number | null;
+  isAvailableInRequestedCurrency?: boolean;
 }
 
 export interface AuthoritativePlanFields {
