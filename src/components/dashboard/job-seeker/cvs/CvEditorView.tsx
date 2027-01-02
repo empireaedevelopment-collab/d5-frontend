@@ -63,6 +63,14 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [lastAiRequest, setLastAiRequest] = useState<{
+    section: AiGenerateSection;
+    experienceIndex?: number;
+  } | null>(null);
+  const [aiError, setAiError] = useState<{
+    message: string;
+    retryable: boolean;
+  } | null>(null);
   const [runningAts, setRunningAts] = useState(false);
   const [exportingFormat, setExportingFormat] = useState<"pdf" | "docx" | null>(
     null
@@ -351,6 +359,8 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
     }
 
     setIsGenerating(true);
+    setAiError(null);
+    setLastAiRequest({ section, experienceIndex });
     try {
       const res = await cvService.generateAiContent(cvId, {
         section,
@@ -361,16 +371,27 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
       hydrateFromServer(res.data);
       const listRes = await cvService.listMyCvs().catch(() => null);
       if (listRes) setMeta(listRes.data.meta);
-      notify.success("AI CV content generated and saved.");
+      setLastAiRequest(null);
+      notify.success("CV content updated successfully.");
     } catch (err) {
-      if (err instanceof ApiError && err.status === 409) {
-        setVersionConflict(err.message);
-      }
-      notify.error(
+      const status = err instanceof ApiError ? err.status : 0;
+      const msg =
         err instanceof ApiError
           ? err.message
-          : "AI generation failed. Your existing CV content was preserved."
-      );
+          : "Generation failed. Your existing CV content was preserved.";
+      if (status === 409) {
+        setVersionConflict(msg);
+      }
+      const isTimeoutOrTransient =
+        status === 408 || status === 502 || status === 504 || status === 0;
+      setAiError({
+        message:
+          status === 408 || status === 504
+            ? "The request timed out before completion. Your CV edits are safe — you can retry manually or continue editing."
+            : msg,
+        retryable: isTimeoutOrTransient,
+      });
+      notify.error(msg);
     } finally {
       setIsGenerating(false);
     }
@@ -585,7 +606,7 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
 
           <button
             type="button"
-            disabled={saving}
+            disabled={saving || isGenerating}
             onClick={() => void handleSave(false)}
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#0C0671] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#16108E] disabled:opacity-50"
           >
@@ -625,6 +646,47 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
               className="rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-800"
             >
               Overwrite with My Edits
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Active Generation Loading Banner */}
+      {isGenerating ? (
+        <div className="flex items-center gap-2.5 rounded-xl border border-[#50C4FA] bg-[#F0F9FF] px-4 py-3 text-xs font-medium text-[#0C0671]">
+          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#0284C7]" />
+          <span>
+            Generating tailored CV content... Please wait and avoid refreshing this page.
+          </span>
+        </div>
+      ) : null}
+
+      {/* Safe Manual Retry Banner on AI Error */}
+      {aiError && !isGenerating ? (
+        <div className="flex flex-col gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800 sm:flex-row sm:items-center sm:justify-between">
+          <span>{aiError.message}</span>
+          <div className="flex shrink-0 items-center gap-2">
+            {aiError.retryable && lastAiRequest ? (
+              <button
+                type="button"
+                onClick={() =>
+                  void handleAiGenerate(
+                    lastAiRequest.section,
+                    lastAiRequest.experienceIndex
+                  )
+                }
+                className="inline-flex items-center gap-1 rounded-lg border border-red-300 bg-white px-2.5 py-1 font-semibold text-red-800 hover:bg-red-100"
+              >
+                <RefreshCw className="h-3 w-3" />
+                Retry
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => setAiError(null)}
+              className="rounded-lg px-2 py-1 font-semibold text-red-700 hover:bg-red-100"
+            >
+              Dismiss
             </button>
           </div>
         </div>

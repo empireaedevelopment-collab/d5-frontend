@@ -90,14 +90,20 @@ async function fetchWithTimeout(
   }
 }
 
+export interface ApiRequestOptions extends RequestInit {
+  timeoutMs?: number;
+}
+
 async function executeFetchWithRetries(
   endpoint: string,
-  options: RequestInit = {}
+  options: ApiRequestOptions = {}
 ): Promise<Response> {
-  const method = (options.method || "GET").toUpperCase();
+  const { timeoutMs, ...fetchOptions } = options;
+  const method = (fetchOptions.method || "GET").toUpperCase();
   const canRetry = RETRYABLE_METHODS.has(method);
   const maxAttempts = canRetry ? RETRY_DELAYS_MS.length + 1 : 1;
-  const deadline = Date.now() + TOTAL_REQUEST_TIMEOUT_MS;
+  const effectiveTotalMs = timeoutMs ?? TOTAL_REQUEST_TIMEOUT_MS;
+  const deadline = Date.now() + effectiveTotalMs;
 
   let response: Response | null = null;
 
@@ -118,7 +124,7 @@ async function executeFetchWithRetries(
       response = await fetchWithTimeout(
         `${API_URL}${endpoint}`,
         {
-          ...options,
+          ...fetchOptions,
           credentials: "include",
           cache: "no-store",
         },
@@ -182,7 +188,7 @@ async function executeFetchWithRetries(
 
 export async function apiRequest<T>(
   endpoint: string,
-  options: RequestInit = {}
+  options: ApiRequestOptions = {}
 ): Promise<ApiResponse<T>> {
   const headers = new Headers(options.headers);
 

@@ -67,6 +67,7 @@ export const cvService = {
       {
         method: "POST",
         body: JSON.stringify(payload),
+        timeoutMs: 30_000,
       }
     );
   },

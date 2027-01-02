@@ -27,6 +27,15 @@ export const authService = {
     );
   },
 
+  async getSession() {
+    return apiRequest<{
+      authenticated: boolean;
+      user: AuthUser | null;
+    }>("/auth/session", {
+      method: "GET",
+    });
+  },
+
   async getCurrentUser() {
     return apiRequest<{ user: AuthUser }>(
       "/auth/me",

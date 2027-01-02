@@ -61,10 +61,13 @@ export function AuthProvider({
       setLoading(true);
       setSessionError(null);
 
-      const response =
-        await authService.getCurrentUser();
+      const response = await authService.getSession();
 
-      setUser(response.data.user);
+      setUser(
+        response.data.authenticated
+          ? response.data.user
+          : null
+      );
     } catch (error) {
       setUser(null);
 
@@ -88,10 +91,14 @@ export function AuthProvider({
 
     const verifySession = async () => {
       try {
-        const response = await authService.getCurrentUser();
+        const response = await authService.getSession();
 
         if (active) {
-          setUser(response.data.user);
+          setUser(
+            response.data.authenticated
+              ? response.data.user
+              : null
+          );
           setSessionError(null);
         }
       } catch (error) {
