@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import type { HealthcareEvent } from "@/types/event";
+import { useScrollToError } from "@/hooks/useScrollToError";
 
 interface EventRegistrationModalProps {
   event: HealthcareEvent;
@@ -35,6 +36,7 @@ export default function EventRegistrationModal({
   const dialogRef =
     useRef<HTMLDialogElement>(null);
 
+  const errorRef = useRef<HTMLDivElement>(null);
   const submittingRef = useRef(false);
 
   const [confirmed, setConfirmed] =
@@ -44,6 +46,7 @@ export default function EventRegistrationModal({
     useState(false);
 
   const [error, setError] = useState("");
+  useScrollToError(error, errorRef);
 
   const isPaid = event.price > 0;
 
@@ -257,8 +260,10 @@ export default function EventRegistrationModal({
 
           {error && (
             <div
+              ref={errorRef}
+              tabIndex={-1}
               role="alert"
-              className="flex items-start gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-700"
+              className="flex items-start gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-700 outline-none focus:ring-2 focus:ring-red-400"
             >
               <AlertCircle size={19} className="shrink-0" />
               {error}

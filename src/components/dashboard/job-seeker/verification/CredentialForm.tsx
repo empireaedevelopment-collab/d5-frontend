@@ -27,6 +27,7 @@ import {
 } from "@/types/credential";
 
 import { formatFileSize } from "@/types/resume";
+import { useScrollToError } from "@/hooks/useScrollToError";
 
 interface CredentialFormProps {
   credential?: Credential;
@@ -50,6 +51,7 @@ export default function CredentialForm({
   const fileInputRef =
     useRef<HTMLInputElement>(null);
 
+  const errorRef = useRef<HTMLDivElement>(null);
   const submittingRef = useRef(false);
 
   const [type, setType] =
@@ -86,6 +88,7 @@ export default function CredentialForm({
     useState(false);
 
   const [error, setError] = useState("");
+  useScrollToError(error, errorRef);
 
   const requiresRegistration = [
     "MEDICAL_COUNCIL_REGISTRATION",
@@ -518,8 +521,10 @@ export default function CredentialForm({
 
           {error && (
             <div
+              ref={errorRef}
+              tabIndex={-1}
               role="alert"
-              className="flex items-start gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-700"
+              className="flex items-start gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-700 outline-none focus:ring-2 focus:ring-red-400"
             >
               <AlertCircle
                 size={20}

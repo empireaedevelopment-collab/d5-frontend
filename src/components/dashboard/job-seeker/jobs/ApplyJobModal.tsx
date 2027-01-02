@@ -6,6 +6,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import { createPortal } from "react-dom";
 
 import {
   X,
@@ -22,6 +23,8 @@ import {
 } from "lucide-react";
 
 import Link from "next/link";
+import { useScrollToError } from "@/hooks/useScrollToError";
+import { notify } from "@/lib/notify";
 import type { ApplyJobPayload } from "@/types/jobApplication";
 import { resumeService } from "@/services/resumeService";
 import { credentialService } from "@/services/credentialService";
@@ -48,7 +51,8 @@ export default function ApplyJobModal({
   onClose,
   onSubmit,
 }: ApplyJobModalProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
   const submittingRef = useRef(false);
 
   const [resumes, setResumes] = useState<Resume[]>([]);
@@ -61,6 +65,7 @@ export default function ApplyJobModal({
   const [inlineResumeName, setInlineResumeName] = useState("");
   const [credentials, setCredentials] = useState<Credential[]>([]);
   const [loadingCredentials, setLoadingCredentials] = useState(true);
+  const [credentialsLoadFailed, setCredentialsLoadFailed] = useState(false);
   const [selectedCredentialIds, setSelectedCredentialIds] = useState<string[]>(
     []
   );
@@ -69,6 +74,13 @@ export default function ApplyJobModal({
   const [confirmed, setConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  useScrollToError(error, errorRef);
+
+  function reportValidationError(message: string) {
+    setError(message);
+    notify.error(message);
+  }
 
   useEffect(() => {
     let active = true;
@@ -87,12 +99,14 @@ export default function ApplyJobModal({
           res.data[0];
         if (def) setSelectedResumeId(def.id);
         if (credRes?.data?.credentials) {
+          setCredentialsLoadFailed(false);
           setCredentials(credRes.data.credentials);
           const verifiedIds = credRes.data.credentials
             .filter(
               (c) =>
                 c.status === "VERIFIED" &&
                 c.fileAvailable !== false &&
+                c.availabilityStatus !== "TEMPORARY_ERROR" &&
                 (!c.expiryDate || new Date(c.expiryDate).getTime() >= Date.now())
             )
             .map((c) => c.id);
@@ -101,6 +115,7 @@ export default function ApplyJobModal({
               (c) =>
                 c.status !== "REJECTED" &&
                 c.fileAvailable !== false &&
+                c.availabilityStatus !== "TEMPORARY_ERROR" &&
                 (!c.expiryDate || new Date(c.expiryDate).getTime() >= Date.now())
             )
             .map((c) => c.id);
@@ -109,6 +124,8 @@ export default function ApplyJobModal({
           } else if (eligibleIds.length > 0) {
             setSelectedCredentialIds([eligibleIds[0]]);
           }
+        } else {
+          setCredentialsLoadFailed(true);
         }
       } catch {
         if (active) setResumesLoadFailed(true);
@@ -181,6 +198,55 @@ export default function ApplyJobModal({
     );
   }
 
+  const eligibleVerifiedCredentials = credentials.filter(
+    (c) =>
+      c.status === "VERIFIED" &&
+      !isCredentialExpired(c) &&
+      c.fileAvailable !== false &&
+      c.availabilityStatus !== "TEMPORARY_ERROR"
+  );
+
+  const selectedVerifiedCredentials = eligibleVerifiedCredentials.filter((c) =>
+    selectedCredentialIds.includes(c.id)
+  );
+
+  const hasEligibleVerifiedCredential = eligibleVerifiedCredentials.length > 0;
+  const hasSelectedVerifiedCredential = selectedVerifiedCredentials.length > 0;
+
+  function getCredentialEligibilityReason(): string {
+    if (credentialsLoadFailed) {
+      return "We could not verify your credential status right now. Please retry or open Credential Verification.";
+    }
+    if (
+      credentials.some(
+        (c) => c.status === "VERIFIED" && c.availabilityStatus === "TEMPORARY_ERROR"
+      )
+    ) {
+      return "Your verified credential document check is temporarily unavailable. Please retry checking availability before submitting.";
+    }
+    if (
+      credentials.some(
+        (c) => c.status === "PENDING" || c.status === "UNDER_REVIEW"
+      )
+    ) {
+      return "Your uploaded credentials are currently pending review and must be verified before you can apply for this role.";
+    }
+    if (credentials.some((c) => isCredentialExpired(c))) {
+      return "Your uploaded professional credential has expired. Please upload a renewed credential for verification.";
+    }
+    if (credentials.some((c) => c.status === "REJECTED")) {
+      return "Your previously submitted credential was rejected. Please resubmit a valid credential for verification.";
+    }
+    if (
+      credentials.some(
+        (c) => c.status === "VERIFIED" && c.fileAvailable === false
+      )
+    ) {
+      return "Your verified credential document is missing or unavailable on the server. Please re-upload it in Credential Verification.";
+    }
+    return "This job requires at least one verified, active professional licence or credential before you can apply.";
+  }
+
   function toggleCredentialSelection(id: string) {
     setSelectedCredentialIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -188,12 +254,19 @@ export default function ApplyJobModal({
   }
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) {
-      dialog.showModal();
-    }
-    return () => dialog?.close();
-  }, []);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !submittingRef.current) {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onClose]);
 
   function handleClose() {
     if (!submittingRef.current) {
@@ -208,45 +281,35 @@ export default function ApplyJobModal({
     setError("");
 
     if (!selectedResumeId) {
-      setError(
+      reportValidationError(
         "Please select or upload a resume before submitting your application."
       );
       return;
     }
 
     if (selectedResumeUnavailable) {
-      setError(
+      reportValidationError(
         "Selected resume file is missing or unavailable on the server. Please select an available resume or upload a new PDF below."
       );
       return;
     }
 
-    if (requiresVerifiedCredential) {
-      const selectedDocs = credentials.filter((c) =>
-        selectedCredentialIds.includes(c.id)
+    if (requiresVerifiedCredential && !hasSelectedVerifiedCredential) {
+      reportValidationError(
+        hasEligibleVerifiedCredential
+          ? "Please select at least one verified, active professional licence or credential below."
+          : getCredentialEligibilityReason()
       );
-      if (
-        !selectedDocs.some(
-          (c) =>
-            c.status === "VERIFIED" &&
-            !isCredentialExpired(c) &&
-            c.fileAvailable !== false
-        )
-      ) {
-        setError(
-          "This job requires at least one verified, active, and available professional licence or credential."
-        );
-        return;
-      }
+      return;
     }
 
     if (!confirmed) {
-      setError("Please confirm before submitting your application.");
+      reportValidationError("Please confirm before submitting your application.");
       return;
     }
 
     if (coverLetter.trim().length > 2000) {
-      setError("Cover letter must not exceed 2000 characters.");
+      reportValidationError("Cover letter must not exceed 2000 characters.");
       return;
     }
 
@@ -262,7 +325,7 @@ export default function ApplyJobModal({
       });
       onClose();
     } catch (err) {
-      setError(
+      reportValidationError(
         err instanceof Error
           ? err.message
           : "Unable to submit your application. Please try again."
@@ -273,42 +336,86 @@ export default function ApplyJobModal({
     }
   }
 
-  return (
-    <dialog
-      ref={dialogRef}
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
       aria-labelledby="apply-job-title"
-      onCancel={(event) => {
-        event.preventDefault();
-        handleClose();
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          handleClose();
+        }
       }}
-      className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-3xl border-0 bg-white p-0 shadow-2xl backdrop:bg-slate-950/50"
+      className="fixed inset-0 z-[110] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-xs sm:items-center sm:p-4"
     >
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white p-6">
-        <div>
-          <h2
-            id="apply-job-title"
-            className="text-xl font-semibold text-brand-dark"
+      <div className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+        <header className="flex shrink-0 items-center justify-between border-b border-slate-100 bg-white p-6">
+          <div>
+            <h2
+              id="apply-job-title"
+              className="text-xl font-semibold text-brand-dark"
+            >
+              Apply for Job
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">
+              Submit your application directly to {job.employerName}.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            aria-label="Close application"
+            disabled={submitting}
+            onClick={handleClose}
+            className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 disabled:opacity-50"
           >
-            Apply for Job
-          </h2>
-          <p className="mt-1 text-xs text-slate-500">
-            Submit your application directly to {job.employerName}.
-          </p>
-        </div>
+            <X size={23} />
+          </button>
+        </header>
 
-        <button
-          type="button"
-          aria-label="Close application"
-          disabled={submitting}
-          onClick={handleClose}
-          className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 disabled:opacity-50"
-        >
-          <X size={23} />
-        </button>
-      </header>
-
-      <form onSubmit={handleSubmit}>
-        <div className="space-y-6 p-6">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div ref={scrollContainerRef} className="min-h-0 flex-1 space-y-6 overflow-y-auto p-6">
+            {requiresVerifiedCredential && !loadingCredentials && !hasEligibleVerifiedCredential && (
+              <div
+                role="alert"
+                className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
+              >
+                <div className="flex items-start gap-3">
+                  <AlertCircle size={20} className="mt-0.5 shrink-0 text-amber-700" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-amber-950">
+                      Credential verification required
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-amber-900">
+                      {getCredentialEligibilityReason()}
+                    </p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <Link
+                        href="/job-seeker/verification"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-brand-primary px-4 py-2 text-xs font-semibold text-white hover:bg-brand-secondary"
+                      >
+                        <ShieldCheck size={14} />
+                        Complete Credential Verification
+                      </Link>
+                      {(credentialsLoadFailed || hasTemporaryStorageWarning) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLoadingCredentials(true);
+                            setStorageCheckReloadKey((k) => k + 1);
+                          }}
+                          className="rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+                        >
+                          Retry Check
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           <section className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5">
             <div className="flex items-start gap-4">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white text-brand-secondary">
@@ -680,8 +787,10 @@ export default function ApplyJobModal({
 
           {error && (
             <div
+              ref={errorRef}
+              tabIndex={-1}
               role="alert"
-              className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+              className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 outline-none focus:ring-2 focus:ring-red-400"
             >
               <AlertCircle size={20} className="shrink-0" />
               <span>{error}</span>
@@ -689,7 +798,7 @@ export default function ApplyJobModal({
           )}
         </div>
 
-        <footer className="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 bg-white p-6">
+        <footer className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-slate-100 bg-white p-6">
           <button
             type="button"
             disabled={submitting}
@@ -701,7 +810,13 @@ export default function ApplyJobModal({
 
           <button
             type="submit"
-            disabled={submitting || !confirmed || selectedResumeUnavailable}
+            disabled={
+              submitting ||
+              !confirmed ||
+              selectedResumeUnavailable ||
+              (requiresVerifiedCredential &&
+                (loadingCredentials || !hasSelectedVerifiedCredential))
+            }
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-brand-secondary disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting ? (
@@ -713,6 +828,8 @@ export default function ApplyJobModal({
           </button>
         </footer>
       </form>
-    </dialog>
+      </div>
+    </div>,
+    document.body
   );
 }

@@ -2,10 +2,12 @@
 
 import {
   useEffect,
+  useRef,
   useState,
   type FormEvent,
   type ReactNode,
 } from "react";
+import { useScrollToError } from "@/hooks/useScrollToError";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -139,7 +141,9 @@ export default function RegisterForm({
   ] = useState(false);
 
   const [loading, setLoading] = useState(false);
+  const errorRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState("");
+  useScrollToError(error, errorRef);
 
   const updateField = <
     K extends keyof typeof form,
@@ -342,8 +346,10 @@ export default function RegisterForm({
 
       {error && (
         <div
+          ref={errorRef}
+          tabIndex={-1}
           role="alert"
-          className="mb-5 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+          className="mb-5 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 outline-none focus:ring-2 focus:ring-red-400"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
