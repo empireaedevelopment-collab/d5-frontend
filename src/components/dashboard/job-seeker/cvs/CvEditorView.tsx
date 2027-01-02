@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   ArrowDown,
   ArrowLeft,
+  ArrowRight,
   ArrowUp,
-  Bot,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -15,18 +16,18 @@ import {
   Download,
   Eye,
   FileCheck2,
+  FileText,
   FolderPlus,
   Loader2,
   Maximize2,
-  PenLine,
   Plus,
   RefreshCw,
   RotateCcw,
   Save,
   ShieldCheck,
+  Sparkles,
   Trash2,
   UserPlus,
-  X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -112,7 +113,6 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
     retryable: boolean;
   } | null>(null);
   const [pendingAiDiff, setPendingAiDiff] = useState<PendingAiDiff | null>(null);
-  const [mobileAiOpen, setMobileAiOpen] = useState(false);
 
   const [runningAts, setRunningAts] = useState(false);
   const [exportingFormat, setExportingFormat] = useState<"pdf" | "docx" | null>(
@@ -124,13 +124,17 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
   const [setAsDefaultResume, setSetAsDefaultResume] = useState(false);
   const [savingToResumes, setSavingToResumes] = useState(false);
 
+  const searchParams = useSearchParams();
   const [dirty, setDirty] = useState(false);
   const [versionConflict, setVersionConflict] = useState<string | null>(null);
+  const [workspaceStep, setWorkspaceStep] = useState<"details" | "preview">(
+    () => (searchParams.get("step") === "preview" ? "preview" : "details")
+  );
+  const [downloadMenuOpen, setDownloadMenuOpen] = useState(false);
+  const [tailorEnabled, setTailorEnabled] = useState(false);
   const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
-  const [rightTab, setRightTab] = useState<"preview" | "ats" | "ai">("preview");
   const [zoomPercent, setZoomPercent] = useState<number>(100);
   const [fullScreenPreview, setFullScreenPreview] = useState(false);
-  const [activeNav, setActiveNav] = useState<SectionId>("contact");
   const [collapsed, setCollapsed] = useState<Record<SectionId, boolean>>({
     settings: false,
     contact: false,
@@ -150,6 +154,7 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
     setTemplateKey(record.templateKey);
     setTargetRole(record.targetRole ?? "");
     setTargetJobId(record.targetJobId ?? "");
+    setTailorEnabled(Boolean(record.targetJobId));
     setCvData(record.cvData);
     setAtsReport(record.atsReport ?? null);
     setVersion(record.version);
@@ -287,14 +292,14 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
   }
 
   function jumpToSection(id: SectionId) {
-    setActiveNav(id);
+    setWorkspaceStep("details");
     setCollapsed((prev) => ({ ...prev, [id]: false }));
     setMobileTab("edit");
     setTimeout(() => {
       document
         .getElementById(`cv-section-${id}`)
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 50);
+    }, 60);
   }
 
   async function saveDraftBeforeAction(): Promise<boolean> {
@@ -452,7 +457,6 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
         summaryBefore: previousSnapshot.professionalSummary,
         summaryAfter: res.data.cvData.professionalSummary,
       });
-      setRightTab("ai");
       notify.success("AI suggestion ready for review.");
     } catch (err) {
       const status = err instanceof ApiError ? err.status : 0;
@@ -506,7 +510,7 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
     try {
       const res = await cvService.runAtsCheck(cvId);
       setAtsReport(res.data);
-      setRightTab("ats");
+      setWorkspaceStep("preview");
       notify.success("ATS compatibility check completed.");
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
@@ -621,221 +625,55 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
   const remainingToday = meta?.remainingToday ?? 0;
   const aiDisabled = !aiEnabled || remainingToday <= 0 || isGenerating;
 
-  const sectionItems: Array<{
-    id: SectionId;
-    label: string;
-    done: boolean;
-  }> = [
-    { id: "settings", label: "CV Settings", done: Boolean(title.trim()) },
-    {
-      id: "contact",
-      label: "Contact Info",
-      done: Boolean(cvData.contact.fullName.trim() && cvData.contact.email.trim()),
-    },
-    {
-      id: "summary",
-      label: "Summary",
-      done: Boolean(cvData.professionalSummary.trim()),
-    },
-    {
-      id: "experience",
-      label: `Experience (${cvData.workExperience.length})`,
-      done: cvData.workExperience.length > 0,
-    },
-    {
-      id: "education",
-      label: `Education (${cvData.education.length})`,
-      done: cvData.education.length > 0,
-    },
-    {
-      id: "skills",
-      label: `Skills (${cvData.skills.length})`,
-      done: cvData.skills.length > 0,
-    },
-    {
-      id: "certifications",
-      label: `Certifications (${cvData.certifications.length})`,
-      done: cvData.certifications.length > 0,
-    },
-    {
-      id: "languages",
-      label: `Languages (${cvData.languages.length})`,
-      done: cvData.languages.length > 0,
-    },
-  ];
-  const completedCount = sectionItems.filter((s) => s.done).length;
-  const completenessPct = Math.round(
-    (completedCount / sectionItems.length) * 100
-  );
-
-  const aiAssistantBody = (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Bot className="h-4 w-4 text-[#0284C7]" />
-          <h3 className="text-sm font-bold text-[#0C0671]">
-            Healthcare Writing Assistant
-          </h3>
+  const inlineAiSuggestionCard = pendingAiDiff ? (
+    <div className="space-y-3 rounded-xl border border-[#50C4FA] bg-[#EAF7FD]/70 p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-bold text-[#0C0671]">
+          AI Suggestion Ready — Review Changes
+        </span>
+        <div className="flex gap-1.5">
+          <button
+            type="button"
+            onClick={() => setPendingAiDiff(null)}
+            className="rounded-lg bg-[#06B59A] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#059669]"
+          >
+            Accept
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleRejectAiSuggestion()}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <RotateCcw className="h-3 w-3" />
+            Keep Original
+          </button>
+          <button
+            type="button"
+            disabled={aiDisabled}
+            onClick={() => void handleAiGenerate(pendingAiDiff.section)}
+            className="rounded-lg border border-[#50C4FA] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0C0671] hover:bg-slate-50 disabled:opacity-50"
+          >
+            Try Again
+          </button>
         </div>
-        {meta ? (
-          <span className="rounded-full bg-[#EAF7FD] px-2.5 py-0.5 text-[11px] font-semibold text-[#0C0671]">
-            {meta.remainingToday}/{meta.dailyUserLimit} left today
-          </span>
-        ) : null}
       </div>
 
-      {!aiEnabled ? (
-        <div className="rounded-xl border border-sky-200 bg-[#EAF7FD] p-3 text-xs text-slate-700">
-          AI generation is currently disabled in this environment. You can edit all sections manually, run ATS checks, and export PDF/DOCX.
-        </div>
-      ) : (
-        <p className="text-xs text-slate-600">
-          Generate or refine your summary and experience bullets grounded strictly in your profile and selected job.
-        </p>
-      )}
-
-      <div className="grid gap-2 sm:grid-cols-3">
-        <button
-          type="button"
-          disabled={aiDisabled}
-          onClick={() => void handleAiGenerate("SUMMARY")}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#50C4FA] bg-white px-3 py-2 text-xs font-semibold text-[#0C0671] hover:bg-[#EAF7FD] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <PenLine className="h-3.5 w-3.5 text-[#0284C7]" />
-          Summary
-        </button>
-        <button
-          type="button"
-          disabled={aiDisabled || cvData.workExperience.length === 0}
-          onClick={() => void handleAiGenerate("EXPERIENCE")}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#50C4FA] bg-white px-3 py-2 text-xs font-semibold text-[#0C0671] hover:bg-[#EAF7FD] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <PenLine className="h-3.5 w-3.5 text-[#0284C7]" />
-          Experience
-        </button>
-        <button
-          type="button"
-          disabled={aiDisabled}
-          onClick={() => void handleAiGenerate("ALL")}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0C0671] px-3 py-2 text-xs font-semibold text-white hover:bg-[#16108E] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {isGenerating ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <Bot className="h-3.5 w-3.5" />
-          )}
-          Polish All
-        </button>
-      </div>
-
-      {pendingAiDiff ? (
-        <div className="space-y-3 rounded-xl border border-sky-200 bg-[#EAF7FD]/70 p-3.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#0C0671]">
-              Review Suggestion ({pendingAiDiff.section})
-            </span>
-            <div className="flex gap-1.5">
-              <button
-                type="button"
-                onClick={() => setPendingAiDiff(null)}
-                className="rounded-lg bg-[#06B59A] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#059669]"
-              >
-                Accept
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleRejectAiSuggestion()}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                <RotateCcw className="h-3 w-3" />
-                Reject
-              </button>
-              <button
-                type="button"
-                disabled={aiDisabled}
-                onClick={() => void handleAiGenerate(pendingAiDiff.section)}
-                className="rounded-lg border border-[#50C4FA] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0C0671] hover:bg-slate-50 disabled:opacity-50"
-              >
-                Regenerate
-              </button>
-            </div>
-          </div>
-
-          <div className="grid gap-2 sm:grid-cols-2">
-            <div className="rounded-lg border border-slate-200 bg-white p-2.5">
-              <p className="text-[11px] font-semibold text-slate-500">Original</p>
-              <p className="mt-1 text-xs text-slate-700">
-                {pendingAiDiff.summaryBefore || "(Empty)"}
-              </p>
-            </div>
-            <div className="rounded-lg border border-[#50C4FA] bg-white p-2.5">
-              <p className="text-[11px] font-semibold text-[#0284C7]">Suggested</p>
-              <p className="mt-1 text-xs text-slate-900">
-                {pendingAiDiff.summaryAfter || "(No change)"}
-              </p>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      {cv.aiSuggestions &&
-      (cv.aiSuggestions.missingSkills.length > 0 ||
-        cv.aiSuggestions.suggestedKeywords.length > 0) ? (
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-          <p className="text-xs font-bold text-[#0C0671]">
-            Skill & Keyword Suggestions (Separate from CV)
+      <div className="grid gap-2 sm:grid-cols-2">
+        <div className="rounded-lg border border-slate-200 bg-white p-2.5">
+          <p className="text-[11px] font-semibold text-slate-500">Before</p>
+          <p className="mt-1 text-xs text-slate-700">
+            {pendingAiDiff.summaryBefore || "(Empty)"}
           </p>
-          {cv.aiSuggestions.suggestedKeywords.length > 0 ? (
-            <div>
-              <p className="text-[11px] font-semibold text-slate-600">
-                Suggested Keywords
-              </p>
-              <div className="mt-1 flex flex-wrap gap-1.5">
-                {cv.aiSuggestions.suggestedKeywords.map((kw) => (
-                  <span
-                    key={kw}
-                    className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200"
-                  >
-                    {kw}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ) : null}
-          {cv.aiSuggestions.missingSkills.length > 0 ? (
-            <div>
-              <p className="text-[11px] font-semibold text-slate-600">
-                Missing Skills (Add only if verified)
-              </p>
-              <div className="mt-1 flex flex-wrap gap-1.5">
-                {cv.aiSuggestions.missingSkills.map((sk) => (
-                  <button
-                    key={sk}
-                    type="button"
-                    onClick={() => {
-                      const exists = cvData.skills.some(
-                        (s) => s.name.trim().toLowerCase() === sk.toLowerCase()
-                      );
-                      if (!exists) {
-                        updateCvData((p) => ({
-                          ...p,
-                          skills: [...p.skills, { name: sk, level: null }],
-                        }));
-                        notify.success(`Added "${sk}" to Skills.`);
-                      }
-                    }}
-                    className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100"
-                  >
-                    + {sk}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : null}
         </div>
-      ) : null}
+        <div className="rounded-lg border border-[#50C4FA] bg-white p-2.5">
+          <p className="text-[11px] font-semibold text-[#0284C7]">Suggested</p>
+          <p className="mt-1 text-xs text-slate-900">
+            {pendingAiDiff.summaryAfter || "(No change)"}
+          </p>
+        </div>
+      </div>
     </div>
-  );
+  ) : null;
 
   const atsPanelBody = (
     <div className="space-y-4">
@@ -992,8 +830,8 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
   );
 
   return (
-    <div className="space-y-4 pb-20 lg:pb-6">
-      {/* Sticky Top Workspace Toolbar */}
+    <div className="space-y-4 pb-24 lg:pb-8">
+      {/* Top Workspace Toolbar */}
       <div className="sticky top-0 z-20 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3.5 shadow-xs backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between sm:p-4">
         <div className="min-w-0">
           <Link
@@ -1007,9 +845,6 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
             <h1 className="truncate text-lg font-bold text-[#0C0671] sm:text-xl">
               {title || "Untitled CV"}
             </h1>
-            <span className="rounded-full bg-[#EAF7FD] px-2.5 py-0.5 text-xs font-semibold text-[#0C0671]">
-              v{version}
-            </span>
             {autoSaving || saving ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -1022,7 +857,7 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
             ) : (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
                 <Check className="h-3 w-3" />
-                Saved
+                All changes saved
               </span>
             )}
           </div>
@@ -1040,79 +875,154 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
             ) : (
               <UserPlus className="h-3.5 w-3.5 text-[#0284C7]" />
             )}
-            Import Profile
-          </button>
-
-          <button
-            type="button"
-            disabled={runningAts}
-            onClick={() => void handleRunAtsCheck()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
-          >
-            {runningAts ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <ShieldCheck className="h-3.5 w-3.5" />
-            )}
-            Check ATS
-          </button>
-
-          <button
-            type="button"
-            disabled={exportingFormat !== null}
-            onClick={() => void handleExport("pdf")}
-            className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:inline-flex"
-          >
-            {exportingFormat === "pdf" ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Download className="h-3.5 w-3.5" />
-            )}
-            PDF
-          </button>
-
-          <button
-            type="button"
-            disabled={exportingFormat !== null}
-            onClick={() => void handleExport("docx")}
-            className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:inline-flex"
-          >
-            {exportingFormat === "docx" ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Download className="h-3.5 w-3.5" />
-            )}
-            DOCX
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setResumeName(title.trim() || "Generated CV");
-              setSetAsDefaultResume(false);
-              setSaveResumeOpen(true);
-            }}
-            className="hidden items-center gap-1.5 rounded-xl border border-[#50C4FA] bg-white px-3 py-2 text-xs font-semibold text-[#0C0671] hover:bg-[#EAF7FD] md:inline-flex"
-          >
-            <FolderPlus className="h-3.5 w-3.5 text-[#0284C7]" />
-            Save to Resumes
+            Prefill from Profile
           </button>
 
           <button
             type="button"
             disabled={saving || isGenerating}
             onClick={() => void handleSave(false)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0C0671] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16108E] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0C0671] hover:bg-slate-50 disabled:opacity-50"
           >
             {saving ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
               <Save className="h-3.5 w-3.5" />
             )}
-            Save CV
+            Save
           </button>
+
+          {/* Prominent Download Menu */}
+          <div className="relative">
+            <button
+              type="button"
+              disabled={exportingFormat !== null}
+              onClick={() => setDownloadMenuOpen((o) => !o)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0C0671] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16108E] disabled:opacity-50"
+            >
+              {exportingFormat !== null ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5" />
+              )}
+              Download
+              <ChevronDown className="h-3.5 w-3.5" />
+            </button>
+
+            {downloadMenuOpen ? (
+              <div
+                onMouseLeave={() => setDownloadMenuOpen(false)}
+                className="absolute right-0 z-30 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDownloadMenuOpen(false);
+                    void handleExport("pdf");
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-[#EAF7FD] hover:text-[#0C0671]"
+                >
+                  <FileText className="h-4 w-4 text-[#0284C7]" />
+                  Download as PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDownloadMenuOpen(false);
+                    void handleExport("docx");
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-[#EAF7FD] hover:text-[#0C0671]"
+                >
+                  <FileText className="h-4 w-4 text-[#06B59A]" />
+                  Download as Word (.docx)
+                </button>
+                <div className="my-1 border-t border-slate-100" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDownloadMenuOpen(false);
+                    setResumeName(title.trim() || "Generated CV");
+                    setSetAsDefaultResume(false);
+                    setSaveResumeOpen(true);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-[#0C0671] hover:bg-[#EAF7FD]"
+                >
+                  <FolderPlus className="h-4 w-4 text-[#06B59A]" />
+                  Save to My Resumes
+                </button>
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
+
+      {/* Simple 3-Step Progress Bar */}
+      <nav
+        aria-label="CV Builder Steps"
+        className="grid grid-cols-3 gap-2 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-xs"
+      >
+        <Link
+          href="/job-seeker/cvs/new"
+          className="flex items-center gap-2.5 rounded-xl bg-[#EAF7FD] px-3 py-2.5 text-[#0C0671] hover:bg-[#D8F0FC]"
+        >
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#06B59A] text-xs font-bold text-white">
+            <Check className="h-3.5 w-3.5" />
+          </span>
+          <span className="truncate text-xs font-semibold sm:text-sm">
+            Choose Template
+          </span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => setWorkspaceStep("details")}
+          className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition ${
+            workspaceStep === "details"
+              ? "bg-[#0C0671] text-white"
+              : "bg-[#EAF7FD] text-[#0C0671] hover:bg-[#D8F0FC]"
+          }`}
+        >
+          <span
+            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+              workspaceStep === "details"
+                ? "bg-white text-[#0C0671]"
+                : "bg-[#06B59A] text-white"
+            }`}
+          >
+            {workspaceStep === "preview" ? (
+              <Check className="h-3.5 w-3.5" />
+            ) : (
+              "2"
+            )}
+          </span>
+          <span className="truncate text-xs font-semibold sm:text-sm">
+            Complete Details
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setWorkspaceStep("preview")}
+          className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition ${
+            workspaceStep === "preview"
+              ? "bg-[#0C0671] text-white"
+              : "bg-slate-50 text-slate-600 hover:bg-slate-100"
+          }`}
+        >
+          <span
+            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+              workspaceStep === "preview"
+                ? "bg-white text-[#0C0671]"
+                : "bg-white text-slate-600"
+            }`}
+          >
+            3
+          </span>
+          <span className="truncate text-xs font-semibold sm:text-sm">
+            Preview & Download
+          </span>
+        </button>
+      </nav>
 
       {/* Banners */}
       {isGenerating ? (
@@ -1184,221 +1094,178 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
         </div>
       ) : null}
 
-      {/* Mobile Edit / Preview / AI Switcher */}
-      <div className="flex items-center gap-2 lg:hidden">
-        <div className="grid flex-1 grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-white p-1">
-          <button
-            type="button"
-            onClick={() => setMobileTab("edit")}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold ${
-              mobileTab === "edit"
-                ? "bg-[#0C0671] text-white"
-                : "text-slate-600"
-            }`}
-          >
-            <PenLine className="h-3.5 w-3.5" />
-            Edit
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileTab("preview")}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold ${
-              mobileTab === "preview"
-                ? "bg-[#0C0671] text-white"
-                : "text-slate-600"
-            }`}
-          >
-            <Eye className="h-3.5 w-3.5" />
-            Preview
-          </button>
-        </div>
-        <button
-          type="button"
-          onClick={() => setMobileAiOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#50C4FA] bg-[#EAF7FD] px-3 py-2.5 text-xs font-semibold text-[#0C0671]"
-        >
-          <Bot className="h-4 w-4 text-[#0284C7]" />
-          Assistant
-        </button>
-      </div>
-
-      {/* 3-Pane Desktop Split-Screen Workspace */}
-      <div className="grid gap-5 xl:grid-cols-12">
-        {/* Left Pane: Section Navigation & Completion */}
-        <aside className="hidden xl:col-span-2 xl:block">
-          <div className="sticky top-24 space-y-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs">
-            <div>
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
-                <span>Completeness</span>
-                <span className="text-[#0C0671]">{completenessPct}%</span>
-              </div>
-              <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                <div
-                  className="h-full rounded-full bg-[#06B59A] transition-all duration-300"
-                  style={{ width: `${completenessPct}%` }}
-                />
-              </div>
-            </div>
-
-            <nav className="space-y-1">
-              {sectionItems.map((sec) => (
-                <button
-                  key={sec.id}
-                  type="button"
-                  onClick={() => jumpToSection(sec.id)}
-                  className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition ${
-                    activeNav === sec.id
-                      ? "bg-[#EAF7FD] text-[#0C0671]"
-                      : "text-slate-600 hover:bg-slate-50"
-                  }`}
-                >
-                  <span className="truncate">{sec.label}</span>
-                  <span
-                    className={`h-2 w-2 shrink-0 rounded-full ${
-                      sec.done ? "bg-[#06B59A]" : "bg-slate-200"
-                    }`}
-                  />
-                </button>
-              ))}
-            </nav>
-
-            <div className="border-t border-slate-100 pt-2.5 space-y-1">
-              <button
-                type="button"
-                onClick={() => setRightTab("ats")}
-                className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-[#06B59A] hover:bg-emerald-50"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                ATS Checker
-              </button>
-              <button
-                type="button"
-                onClick={() => setRightTab("ai")}
-                className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-[#0284C7] hover:bg-[#EAF7FD]"
-              >
-                <Bot className="h-3.5 w-3.5" />
-                AI Assistant
-              </button>
-            </div>
-          </div>
-        </aside>
-
-        {/* Center Pane: Editable Form Sections */}
-        <div
-          className={`space-y-4 lg:col-span-6 xl:col-span-5 ${
-            mobileTab === "preview" ? "hidden lg:block" : "block"
-          }`}
-        >
-          {/* CV Settings */}
-          <section
-            id="cv-section-settings"
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
-          >
+      {/* Step 2: Two-Column Editor & Live A4 Preview */}
+      {workspaceStep === "details" ? (
+        <>
+          {/* Mobile Edit / Preview Tabs */}
+          <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-white p-1 lg:hidden">
             <button
               type="button"
-              onClick={() =>
-                setCollapsed((p) => ({ ...p, settings: !p.settings }))
-              }
-              className="flex w-full items-center justify-between text-left"
+              onClick={() => setMobileTab("edit")}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold ${
+                mobileTab === "edit"
+                  ? "bg-[#0C0671] text-white"
+                  : "text-slate-600"
+              }`}
             >
-              <h2 className="text-sm font-bold text-[#0C0671]">CV Settings</h2>
-              {collapsed.settings ? (
-                <ChevronDown className="h-4 w-4 text-slate-400" />
-              ) : (
-                <ChevronUp className="h-4 w-4 text-slate-400" />
-              )}
+              Edit Details
             </button>
-            {!collapsed.settings ? (
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    CV Title *
-                  </label>
-                  <input
-                    type="text"
-                    value={title}
-                    onChange={(e) => {
-                      setTitle(e.target.value);
-                      setDirty(true);
-                    }}
-                    maxLength={160}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#50C4FA]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    ATS Template
-                  </label>
-                  <select
-                    value={templateKey}
-                    onChange={(e) => {
-                      setTemplateKey(e.target.value as CvTemplateKey);
-                      setDirty(true);
-                    }}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#50C4FA]"
-                  >
-                    {CV_TEMPLATE_OPTIONS.map((t) => (
-                      <option key={t.key} value={t.key}>
-                        {t.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Target Role
-                  </label>
-                  <input
-                    type="text"
-                    value={targetRole}
-                    onChange={(e) => {
-                      setTargetRole(e.target.value);
-                      setDirty(true);
-                    }}
-                    placeholder="e.g., ICU Staff Nurse"
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#50C4FA]"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Tailored Vacancy (Optional)
-                  </label>
-                  <select
-                    value={targetJobId}
-                    onChange={(e) => {
-                      setTargetJobId(e.target.value);
-                      setAtsReport(null);
-                      setDirty(true);
-                    }}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#50C4FA]"
-                  >
-                    <option value="">General CV (No specific vacancy)</option>
-                    {jobs.map((job) => (
-                      <option key={job.id} value={job.id}>
-                        {job.title} — {job.employerName}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            ) : null}
-          </section>
-
-          {/* Contact Information */}
-          <section
-            id="cv-section-contact"
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
-          >
             <button
               type="button"
-              onClick={() =>
-                setCollapsed((p) => ({ ...p, contact: !p.contact }))
-              }
-              className="flex w-full items-center justify-between text-left"
+              onClick={() => setMobileTab("preview")}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold ${
+                mobileTab === "preview"
+                  ? "bg-[#0C0671] text-white"
+                  : "text-slate-600"
+              }`}
             >
-              <h2 className="text-sm font-bold text-[#0C0671]">
-                Contact Information
-              </h2>
+              <Eye className="h-3.5 w-3.5" />
+              Live Preview
+            </button>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-12">
+            {/* Left Column: Expandable CV Form Sections */}
+            <div
+              className={`space-y-4 lg:col-span-6 ${
+                mobileTab === "preview" ? "hidden lg:block" : "block"
+              }`}
+            >
+              {/* CV Title & Optional Job Tailoring */}
+              <section
+                id="cv-section-settings"
+                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCollapsed((p) => ({ ...p, settings: !p.settings }))
+                  }
+                  className="flex w-full items-center justify-between text-left"
+                >
+                  <h2 className="text-sm font-bold text-[#0C0671]">
+                    CV Title & Job Tailoring
+                  </h2>
+                  {collapsed.settings ? (
+                    <ChevronDown className="h-4 w-4 text-slate-400" />
+                  ) : (
+                    <ChevronUp className="h-4 w-4 text-slate-400" />
+                  )}
+                </button>
+                {!collapsed.settings ? (
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-semibold text-slate-700">
+                        CV Name *
+                      </label>
+                      <input
+                        type="text"
+                        value={title}
+                        onChange={(e) => {
+                          setTitle(e.target.value);
+                          setDirty(true);
+                        }}
+                        maxLength={160}
+                        className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#50C4FA]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700">
+                        Template
+                      </label>
+                      <select
+                        value={templateKey}
+                        onChange={(e) => {
+                          setTemplateKey(e.target.value as CvTemplateKey);
+                          setDirty(true);
+                        }}
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#50C4FA]"
+                      >
+                        {CV_TEMPLATE_OPTIONS.map((t) => (
+                          <option key={t.key} value={t.key}>
+                            {t.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700">
+                        Target Role (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={targetRole}
+                        onChange={(e) => {
+                          setTargetRole(e.target.value);
+                          setDirty(true);
+                        }}
+                        placeholder="e.g., ICU Staff Nurse"
+                        className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#50C4FA]"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-[#F6F7FB] px-3 py-2.5">
+                        <input
+                          type="checkbox"
+                          checked={tailorEnabled}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setTailorEnabled(checked);
+                            if (!checked) {
+                              setTargetJobId("");
+                              setAtsReport(null);
+                              setDirty(true);
+                            }
+                          }}
+                          className="h-4 w-4 accent-[#0C0671]"
+                        />
+                        <div>
+                          <span className="text-xs font-bold text-[#0C0671]">
+                            Tailor to a Job (Optional)
+                          </span>
+                          <span className="block text-[11px] text-slate-500">
+                            Select a job opening to match keywords and improve your summary.
+                          </span>
+                        </div>
+                      </label>
+                      {tailorEnabled ? (
+                        <select
+                          value={targetJobId}
+                          onChange={(e) => {
+                            setTargetJobId(e.target.value);
+                            setAtsReport(null);
+                            setDirty(true);
+                          }}
+                          className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#50C4FA]"
+                        >
+                          <option value="">Choose a published job...</option>
+                          {jobs.map((job) => (
+                            <option key={job.id} value={job.id}>
+                              {job.title} — {job.employerName}
+                            </option>
+                          ))}
+                        </select>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : null}
+              </section>
+
+              {/* Personal Information */}
+              <section
+                id="cv-section-contact"
+                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCollapsed((p) => ({ ...p, contact: !p.contact }))
+                  }
+                  className="flex w-full items-center justify-between text-left"
+                >
+                  <h2 className="text-sm font-bold text-[#0C0671]">
+                    Personal Information
+                  </h2>
               {collapsed.contact ? (
                 <ChevronDown className="h-4 w-4 text-slate-400" />
               ) : (
@@ -1534,10 +1401,22 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
                   type="button"
                   disabled={aiDisabled}
                   onClick={() => void handleAiGenerate("SUMMARY")}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#50C4FA] bg-[#EAF7FD] px-2.5 py-1 text-xs font-semibold text-[#0C0671] disabled:opacity-50"
+                  title={
+                    remainingToday <= 0
+                      ? "Daily AI limit reached"
+                      : "Generate or improve summary with AI"
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#50C4FA] bg-[#EAF7FD] px-2.5 py-1 text-xs font-semibold text-[#0C0671] hover:bg-[#D8F0FC] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <Bot className="h-3 w-3 text-[#0284C7]" />
-                  Draft
+                  <Sparkles className="h-3.5 w-3.5 text-[#0284C7]" />
+                  {cvData.professionalSummary.trim()
+                    ? "Improve with AI"
+                    : "Generate with AI"}
+                  {meta ? (
+                    <span className="text-[10px] text-slate-500">
+                      ({remainingToday}/{meta.dailyUserLimit})
+                    </span>
+                  ) : null}
                 </button>
               ) : null}
             </div>
@@ -1572,6 +1451,10 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#50C4FA]"
                   />
                 </div>
+                {pendingAiDiff?.section === "SUMMARY" ||
+                pendingAiDiff?.section === "ALL"
+                  ? inlineAiSuggestionCard
+                  : null}
               </div>
             ) : null}
           </section>
@@ -1685,10 +1568,10 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
                               onClick={() =>
                                 void handleAiGenerate("EXPERIENCE", idx)
                               }
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#50C4FA] bg-white px-2 py-1 text-[11px] font-semibold text-[#0C0671] disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#50C4FA] bg-[#EAF7FD] px-2.5 py-1 text-[11px] font-semibold text-[#0C0671] hover:bg-[#D8F0FC] disabled:opacity-50"
                             >
-                              <Bot className="h-3 w-3 text-[#0284C7]" />
-                              Refine
+                              <Sparkles className="h-3 w-3 text-[#0284C7]" />
+                              Improve with AI
                             </button>
                           ) : null}
                           <button
@@ -2285,88 +2168,70 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
               </div>
             ) : null}
           </section>
-        </div>
 
-        {/* Right Pane: Live A4 Preview / ATS Checker / AI Assistant */}
-        <div
-          className={`lg:col-span-6 xl:col-span-5 ${
-            mobileTab === "edit" ? "hidden lg:block" : "block"
-          }`}
-        >
-          <div className="sticky top-24 space-y-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4">
-            {/* Right Pane Mode Tabs */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-              <div className="flex gap-1 rounded-xl bg-slate-100 p-1">
+              {pendingAiDiff?.section === "EXPERIENCE"
+                ? inlineAiSuggestionCard
+                : null}
+
+              <div className="flex justify-end pt-2">
                 <button
                   type="button"
-                  onClick={() => setRightTab("preview")}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                    rightTab === "preview"
-                      ? "bg-white text-[#0C0671] shadow-xs"
-                      : "text-slate-600"
-                  }`}
+                  onClick={() => setWorkspaceStep("preview")}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0C0671] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#16108E]"
                 >
-                  A4 Preview
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRightTab("ats")}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                    rightTab === "ats"
-                      ? "bg-white text-[#0C0671] shadow-xs"
-                      : "text-slate-600"
-                  }`}
-                >
-                  ATS Check{atsReport ? ` (${atsReport.atsScore}%)` : ""}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRightTab("ai")}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                    rightTab === "ai"
-                      ? "bg-white text-[#0C0671] shadow-xs"
-                      : "text-slate-600"
-                  }`}
-                >
-                  AI Assistant
+                  Next: Preview & Download
+                  <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
-
-              {rightTab === "preview" ? (
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setZoomPercent((z) => Math.max(75, z - 15))}
-                    className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
-                    aria-label="Zoom out"
-                  >
-                    <ZoomOut className="h-3.5 w-3.5" />
-                  </button>
-                  <span className="min-w-[40px] text-center text-xs font-semibold text-slate-700">
-                    {zoomPercent}%
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setZoomPercent((z) => Math.min(125, z + 15))}
-                    className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
-                    aria-label="Zoom in"
-                  >
-                    <ZoomIn className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFullScreenPreview(true)}
-                    className="rounded-lg border border-slate-200 p-1.5 text-[#0C0671] hover:bg-slate-50"
-                    aria-label="Full screen preview"
-                  >
-                    <Maximize2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ) : null}
             </div>
 
-            {rightTab === "preview" ? (
-              <div className="space-y-3">
+            {/* Right Column: Live A4 Preview */}
+            <div
+              className={`lg:col-span-6 ${
+                mobileTab === "edit" ? "hidden lg:block" : "block"
+              }`}
+            >
+              <div className="sticky top-24 space-y-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2">
+                    <Eye className="h-4 w-4 text-[#0284C7]" />
+                    <span className="text-xs font-bold text-[#0C0671]">
+                      Live A4 Preview
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setZoomPercent((z) => Math.max(75, z - 15))}
+                      className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
+                      aria-label="Zoom out"
+                    >
+                      <ZoomOut className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="min-w-[40px] text-center text-xs font-semibold text-slate-700">
+                      {zoomPercent}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setZoomPercent((z) => Math.min(125, z + 15))
+                      }
+                      className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
+                      aria-label="Zoom in"
+                    >
+                      <ZoomIn className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFullScreenPreview(true)}
+                      className="rounded-lg border border-slate-200 p-1.5 text-[#0C0671] hover:bg-slate-50"
+                      aria-label="Full screen preview"
+                    >
+                      <Maximize2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+
                 <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
                   {CV_TEMPLATE_OPTIONS.map((tpl) => (
                     <button
@@ -2396,82 +2261,196 @@ export default function CvEditorView({ cvId }: CvEditorViewProps) {
                   />
                 </div>
               </div>
-            ) : rightTab === "ats" ? (
-              <div className="max-h-[72vh] overflow-y-auto pr-1">
-                {atsPanelBody}
+            </div>
+          </div>
+        </>
+      ) : (
+        /* Step 3: Preview, ATS Check & Download */
+        <div className="grid gap-5 lg:grid-cols-12">
+          <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs lg:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <button
+                type="button"
+                onClick={() => setWorkspaceStep("details")}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0C0671] hover:underline"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back to Edit Details
+              </button>
+              <div className="flex items-center gap-1.5">
+                {CV_TEMPLATE_OPTIONS.map((tpl) => (
+                  <button
+                    key={tpl.key}
+                    type="button"
+                    onClick={() => {
+                      setTemplateKey(tpl.key);
+                      setDirty(true);
+                    }}
+                    className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                      templateKey === tpl.key
+                        ? "bg-[#0C0671] text-white"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    }`}
+                  >
+                    {tpl.name}
+                  </button>
+                ))}
               </div>
-            ) : (
-              <div className="max-h-[72vh] overflow-y-auto pr-1">
-                {aiAssistantBody}
+            </div>
+            <div className="max-h-[75vh] overflow-auto rounded-xl bg-[#F6F7FB] p-3">
+              <CvA4Preview
+                cvData={cvData}
+                templateKey={templateKey}
+                targetRole={targetRole}
+                zoomPercent={zoomPercent}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-4 lg:col-span-5">
+            {/* Download & Save Card */}
+            <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <h2 className="text-base font-bold text-[#0C0671]">
+                Download & Save Your CV
+              </h2>
+              <p className="text-xs text-slate-600">
+                Download your CV as a searchable PDF or editable Word document, or save it directly to My Resumes for job applications.
+              </p>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <button
+                  type="button"
+                  disabled={exportingFormat !== null}
+                  onClick={() => void handleExport("pdf")}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0C0671] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#16108E] disabled:opacity-50"
+                >
+                  {exportingFormat === "pdf" ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Download className="h-4 w-4" />
+                  )}
+                  Download PDF
+                </button>
+                <button
+                  type="button"
+                  disabled={exportingFormat !== null}
+                  onClick={() => void handleExport("docx")}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#0C0671] hover:bg-slate-50 disabled:opacity-50"
+                >
+                  {exportingFormat === "docx" ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Download className="h-4 w-4" />
+                  )}
+                  Download DOCX
+                </button>
               </div>
-            )}
+              <button
+                type="button"
+                onClick={() => {
+                  setResumeName(title.trim() || "Generated CV");
+                  setSetAsDefaultResume(false);
+                  setSaveResumeOpen(true);
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#50C4FA] bg-[#EAF7FD] px-4 py-2.5 text-xs font-semibold text-[#0C0671] hover:bg-[#D8F0FC]"
+              >
+                <FolderPlus className="h-4 w-4 text-[#0284C7]" />
+                Save to My Resumes
+              </button>
+            </section>
+
+            {/* Simplified ATS Compatibility Check Card */}
+            <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              {atsPanelBody}
+
+              {cv.aiSuggestions &&
+              (cv.aiSuggestions.missingSkills.length > 0 ||
+                cv.aiSuggestions.suggestedKeywords.length > 0) ? (
+                <div className="space-y-2.5 border-t border-slate-100 pt-4">
+                  <p className="text-xs font-bold text-[#0C0671]">
+                    Suggested Keywords & Skills (Optional)
+                  </p>
+                  {cv.aiSuggestions.suggestedKeywords.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {cv.aiSuggestions.suggestedKeywords.map((kw) => (
+                        <span
+                          key={kw}
+                          className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700"
+                        >
+                          {kw}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                  {cv.aiSuggestions.missingSkills.length > 0 ? (
+                    <div>
+                      <p className="mb-1 text-[11px] font-semibold text-slate-600">
+                        Missing Skills (Add only if you have them)
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {cv.aiSuggestions.missingSkills.map((sk) => (
+                          <button
+                            key={sk}
+                            type="button"
+                            onClick={() => {
+                              const exists = cvData.skills.some(
+                                (s) =>
+                                  s.name.trim().toLowerCase() === sk.toLowerCase()
+                              );
+                              if (!exists) {
+                                updateCvData((p) => ({
+                                  ...p,
+                                  skills: [...p.skills, { name: sk, level: null }],
+                                }));
+                                notify.success(`Added "${sk}" to Skills.`);
+                              }
+                            }}
+                            className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100"
+                          >
+                            + {sk}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </section>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Mobile Sticky Bottom Save & Export Bar */}
+      {/* Mobile Sticky Bottom Save & Download Bar */}
       <div className="fixed inset-x-0 bottom-14 z-20 flex items-center justify-between gap-2 border-t border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur-sm lg:hidden">
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            disabled={exportingFormat !== null}
-            onClick={() => void handleExport("pdf")}
-            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700"
-          >
-            PDF
-          </button>
-          <button
-            type="button"
-            disabled={exportingFormat !== null}
-            onClick={() => void handleExport("docx")}
-            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700"
-          >
-            DOCX
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setResumeName(title.trim() || "Generated CV");
-              setSetAsDefaultResume(false);
-              setSaveResumeOpen(true);
-            }}
-            className="rounded-lg border border-[#50C4FA] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0C0671]"
-          >
-            Save Resume
-          </button>
-        </div>
         <button
           type="button"
           disabled={saving || isGenerating}
           onClick={() => void handleSave(false)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0C0671] px-4 py-2 text-xs font-semibold text-white"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0C0671]"
         >
           <Save className="h-3.5 w-3.5" />
           Save
         </button>
-      </div>
-
-      {/* Mobile AI Assistant Bottom Sheet */}
-      {mobileAiOpen ? (
-        <div className="fixed inset-0 z-50 flex items-end bg-slate-900/40 lg:hidden">
-          <div className="max-h-[82vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                Writing Assistant
-              </span>
-              <button
-                type="button"
-                onClick={() => setMobileAiOpen(false)}
-                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"
-                aria-label="Close assistant"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            {aiAssistantBody}
-          </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={exportingFormat !== null}
+            onClick={() => void handleExport("pdf")}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#50C4FA] bg-[#EAF7FD] px-3.5 py-2 text-xs font-semibold text-[#0C0671]"
+          >
+            <Download className="h-3.5 w-3.5" />
+            PDF
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setWorkspaceStep((s) => (s === "details" ? "preview" : "details"))
+            }
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0C0671] px-4 py-2 text-xs font-semibold text-white"
+          >
+            {workspaceStep === "details" ? "Preview & Download" : "Edit Details"}
+          </button>
         </div>
-      ) : null}
+      </div>
 
       {/* Full-Screen Preview Modal */}
       <AppModal

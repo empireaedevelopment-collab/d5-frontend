@@ -75,12 +75,39 @@ export const resumeService = {
     );
   },
 
-  // Download resume
+  // Download or preview resume
 
-  async downloadResume(resumeId: string) {
+  async downloadResume(resumeId: string, preview = false) {
+    const query = preview ? "?preview=true" : "";
     return apiDownloadBlob(
-      `/job-seeker/resumes/${encodeURIComponent(resumeId)}/download`,
-      "Unable to download resume."
+      `/job-seeker/resumes/${encodeURIComponent(resumeId)}/download${query}`,
+      "Unable to access resume file."
+    );
+  },
+
+  // Re-upload file for an existing resume (preserves ID and applications)
+
+  reuploadResume(resumeId: string, file: File) {
+    const formData = new FormData();
+    formData.append("resume", file);
+
+    return apiRequest<Resume>(
+      `/job-seeker/resumes/${encodeURIComponent(resumeId)}/reupload`,
+      {
+        method: "POST",
+        body: formData,
+      }
+    );
+  },
+
+  // Regenerate PDF file from matching saved CV
+
+  regenerateResume(resumeId: string) {
+    return apiRequest<Resume>(
+      `/job-seeker/resumes/${encodeURIComponent(resumeId)}/regenerate`,
+      {
+        method: "POST",
+      }
     );
   },
 };

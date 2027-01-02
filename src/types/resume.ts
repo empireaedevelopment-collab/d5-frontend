@@ -8,6 +8,7 @@ export interface Resume {
   fileUrl: string;
   fileAvailable?: boolean;
   availabilityStatus?: "AVAILABLE" | "MISSING" | "TEMPORARY_ERROR";
+  matchedCvId?: string | null;
   isDefault: boolean;
   uploadedAt: string;
   updatedAt: string;

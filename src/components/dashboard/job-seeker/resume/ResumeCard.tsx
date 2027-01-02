@@ -10,6 +10,11 @@ import {
   Star,
   CalendarDays,
   CheckCircle2,
+  AlertTriangle,
+  RefreshCw,
+  UploadCloud,
+  Sparkles,
+  Loader2,
 } from "lucide-react";
 
 import {
@@ -19,19 +24,34 @@ import {
 
 interface ResumeCardProps {
   resume: Resume;
+  busyAction?: "preview" | "download" | "reupload" | "regenerate" | "retry" | null;
   onRename: (resume: Resume) => void;
   onDelete: (resume: Resume) => void;
   onSetDefault: (resumeId: string) => void;
   onDownload?: (resume: Resume, preview?: boolean) => void;
+  onReupload?: (resume: Resume) => void;
+  onRegenerate?: (resume: Resume) => void;
+  onRetryAvailability?: (resume: Resume) => void;
 }
 
 export default function ResumeCard({
   resume,
+  busyAction = null,
   onRename,
   onDelete,
   onSetDefault,
   onDownload,
+  onReupload,
+  onRegenerate,
+  onRetryAvailability,
 }: ResumeCardProps) {
+  const status =
+    resume.availabilityStatus ??
+    (resume.fileAvailable === false ? "MISSING" : "AVAILABLE");
+  const isAvailable = status === "AVAILABLE";
+  const isMissing = status === "MISSING";
+  const isTempError = status === "TEMPORARY_ERROR";
+  const isBusy = Boolean(busyAction);
   const uploadedDate = new Intl.DateTimeFormat(
     "en-IN",
     {
@@ -95,29 +115,123 @@ export default function ResumeCard({
         Uploaded on {uploadedDate}
       </div>
 
+      {/* Availability Warning */}
+      {isMissing && (
+        <div className="mt-4 rounded-xl border border-red-200 bg-red-50/80 px-3.5 py-2.5 text-xs text-red-700">
+          <div className="flex items-start gap-2">
+            <AlertTriangle size={15} className="mt-0.5 shrink-0" />
+            <div>
+              <p className="font-semibold">File unavailable on server</p>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-red-600">
+                {resume.matchedCvId
+                  ? "Regenerate the PDF from your saved CV or re-upload a PDF file."
+                  : "Please re-upload this PDF to restore preview, download, and application access."}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isTempError && (
+        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
+          <div className="flex items-start gap-2">
+            <AlertTriangle size={15} className="mt-0.5 shrink-0" />
+            <div>
+              <p className="font-semibold">Storage temporarily unreachable</p>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-amber-700">
+                Unable to verify file availability right now. Please retry in a moment.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Primary Actions */}
 
-      <div className="mt-5 grid grid-cols-2 gap-3">
+      {isAvailable ? (
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={() => onDownload?.(resume, true)}
+            className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+          >
+            {busyAction === "preview" ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <Eye size={17} />
+            )}
+            Preview
+          </button>
 
-        <button
-          type="button"
-          onClick={() => onDownload?.(resume, true)}
-          className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-        >
-          <Eye size={17} />
-          Preview
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onDownload?.(resume, false)}
-          className="flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-3 py-3 text-xs font-semibold text-white hover:bg-brand-secondary"
-        >
-          <Download size={17} />
-          Download
-        </button>
-
-      </div>
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={() => onDownload?.(resume, false)}
+            className="flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-3 py-3 text-xs font-semibold text-white hover:bg-brand-secondary disabled:opacity-50"
+          >
+            {busyAction === "download" ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <Download size={17} />
+            )}
+            Download
+          </button>
+        </div>
+      ) : isMissing ? (
+        <div className="mt-5 flex flex-col gap-2.5">
+          {resume.matchedCvId && (
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() => onRegenerate?.(resume)}
+              className="flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-3 py-3 text-xs font-semibold text-white hover:bg-brand-secondary disabled:opacity-50"
+            >
+              {busyAction === "regenerate" ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <Sparkles size={16} />
+              )}
+              {busyAction === "regenerate"
+                ? "Regenerating PDF..."
+                : "Regenerate from Saved CV"}
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={() => onReupload?.(resume)}
+            className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-semibold disabled:opacity-50 ${
+              resume.matchedCvId
+                ? "border border-slate-200 text-slate-700 hover:bg-slate-50"
+                : "bg-brand-primary text-white hover:bg-brand-secondary"
+            }`}
+          >
+            {busyAction === "reupload" ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <UploadCloud size={16} />
+            )}
+            {busyAction === "reupload" ? "Uploading..." : "Re-upload PDF"}
+          </button>
+        </div>
+      ) : (
+        <div className="mt-5">
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={() => onRetryAvailability?.(resume)}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-3 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+          >
+            {busyAction === "retry" ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <RefreshCw size={16} />
+            )}
+            {busyAction === "retry" ? "Checking..." : "Retry Availability Check"}
+          </button>
+        </div>
+      )}
 
       {/* Secondary Actions */}
 

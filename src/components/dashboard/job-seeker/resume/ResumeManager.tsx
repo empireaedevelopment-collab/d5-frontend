@@ -18,8 +18,11 @@ import {
   CheckCircle2,
   Loader2,
   ShieldCheck,
+  Download,
+  ExternalLink,
 } from "lucide-react";
 
+import { ApiError } from "@/lib/api";
 import { resumeService } from "@/services/resumeService";
 import { notify } from "@/lib/notify";
 import AppModal from "@/components/ui/modal";
@@ -61,7 +64,30 @@ export default function ResumeManager() {
     resumes.find((item) => item.isDefault) || resumes[0];
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const reuploadInputRef = useRef<HTMLInputElement>(null);
   const uploadingRef = useRef(false);
+  const previewBlobUrlRef = useRef<string | null>(null);
+
+  const [reuploadTarget, setReuploadTarget] = useState<Resume | null>(null);
+  const [busyByResumeId, setBusyByResumeId] = useState<
+    Record<
+      string,
+      "preview" | "download" | "reupload" | "regenerate" | "retry" | null
+    >
+  >({});
+  const [previewState, setPreviewState] = useState<{
+    resume: Resume;
+    blobUrl: string;
+  } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (previewBlobUrlRef.current) {
+        URL.revokeObjectURL(previewBlobUrlRef.current);
+        previewBlobUrlRef.current = null;
+      }
+    };
+  }, []);
 
   const [selectedFile, setSelectedFile] =
     useState<File | null>(null);
@@ -239,12 +265,37 @@ export default function ResumeManager() {
     }
   }
 
+  function closePreviewModal() {
+    if (previewBlobUrlRef.current) {
+      URL.revokeObjectURL(previewBlobUrlRef.current);
+      previewBlobUrlRef.current = null;
+    }
+    setPreviewState(null);
+  }
+
+  function setResumeBusy(
+    resumeId: string,
+    action: "preview" | "download" | "reupload" | "regenerate" | "retry" | null
+  ) {
+    setBusyByResumeId((prev) => ({ ...prev, [resumeId]: action }));
+  }
+
   async function handleDownload(resume: Resume, preview = false) {
+    setResumeBusy(resume.id, preview ? "preview" : "download");
     try {
-      const blob = await resumeService.downloadResume(resume.id);
-      const url = URL.createObjectURL(blob);
+      const rawBlob = await resumeService.downloadResume(resume.id, preview);
+      const pdfBlob =
+        rawBlob.type === "application/pdf"
+          ? rawBlob
+          : new Blob([rawBlob], { type: "application/pdf" });
+      const url = URL.createObjectURL(pdfBlob);
+
       if (preview) {
-        window.open(url, "_blank", "noopener,noreferrer");
+        if (previewBlobUrlRef.current) {
+          URL.revokeObjectURL(previewBlobUrlRef.current);
+        }
+        previewBlobUrlRef.current = url;
+        setPreviewState({ resume, blobUrl: url });
       } else {
         const anchor = document.createElement("a");
         anchor.href = url;
@@ -252,13 +303,144 @@ export default function ResumeManager() {
         document.body.appendChild(anchor);
         anchor.click();
         anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) {
+        setResumes((prev) =>
+          prev.map((item) =>
+            item.id === resume.id
+              ? { ...item, fileAvailable: false, availabilityStatus: "MISSING" }
+              : item
+          )
+        );
+        notify.error(
+          "File unavailable",
+          "Requested file is not available on the server. Please re-upload or regenerate it."
+        );
+      } else if (
+        err instanceof ApiError &&
+        (err.status === 502 || err.status === 503 || err.status === 0)
+      ) {
+        setResumes((prev) =>
+          prev.map((item) =>
+            item.id === resume.id
+              ? { ...item, availabilityStatus: "TEMPORARY_ERROR" }
+              : item
+          )
+        );
+        notify.error(
+          "Storage temporarily unavailable",
+          err.message || "Unable to access file right now.",
+          {
+            action: {
+              label: "Retry",
+              onClick: () => void handleDownload(resume, preview),
+            },
+          }
+        );
+      } else {
+        notify.error(
+          "Unable to access file",
+          err instanceof Error ? err.message : "Unable to access resume file."
+        );
+      }
+    } finally {
+      setResumeBusy(resume.id, null);
+    }
+  }
+
+  function triggerReupload(resume: Resume) {
+    setReuploadTarget(resume);
+    reuploadInputRef.current?.click();
+  }
+
+  async function handleReuploadFileSelected(file?: File) {
+    const target = reuploadTarget;
+    setReuploadTarget(null);
+    if (!target || !file) return;
+
+    if (
+      file.type !== "application/pdf" ||
+      !file.name.toLowerCase().endsWith(".pdf")
+    ) {
+      notify.error("Invalid file format", "Please select a PDF file.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      notify.error("File too large", "File size must not exceed 5 MB.");
+      return;
+    }
+
+    if (file.size === 0) {
+      notify.error("Empty file", "The selected file is empty.");
+      return;
+    }
+
+    setResumeBusy(target.id, "reupload");
+    try {
+      const res = await resumeService.reuploadResume(target.id, file);
+      setResumes((prev) =>
+        prev.map((item) => (item.id === target.id ? res.data : item))
+      );
+      notify.success(
+        "Resume restored",
+        `"${target.name}" has been re-uploaded and is now available.`
+      );
     } catch (err) {
       notify.error(
-        "Unable to access file",
-        err instanceof Error ? err.message : "Unable to access resume file."
+        "Re-upload failed",
+        err instanceof Error ? err.message : "Unable to re-upload resume."
       );
+    } finally {
+      setResumeBusy(target.id, null);
+    }
+  }
+
+  async function handleRegenerate(resume: Resume) {
+    setResumeBusy(resume.id, "regenerate");
+    try {
+      const res = await resumeService.regenerateResume(resume.id);
+      setResumes((prev) =>
+        prev.map((item) => (item.id === resume.id ? res.data : item))
+      );
+      notify.success(
+        "Resume regenerated",
+        `"${resume.name}" PDF has been regenerated from your saved CV.`
+      );
+    } catch (err) {
+      notify.error(
+        "Regeneration failed",
+        err instanceof Error ? err.message : "Unable to regenerate resume PDF."
+      );
+    } finally {
+      setResumeBusy(resume.id, null);
+    }
+  }
+
+  async function handleRetryAvailability(resume: Resume) {
+    setResumeBusy(resume.id, "retry");
+    try {
+      const res = await resumeService.getResumeDetails(resume.id);
+      setResumes((prev) =>
+        prev.map((item) => (item.id === resume.id ? res.data : item))
+      );
+      if (res.data.availabilityStatus === "AVAILABLE") {
+        notify.success("File available", `"${resume.name}" is ready.`);
+      } else if (res.data.availabilityStatus === "TEMPORARY_ERROR") {
+        notify.warning(
+          "Still temporarily unavailable",
+          "Storage did not respond yet. Please try again shortly."
+        );
+      }
+    } catch (err) {
+      notify.error(
+        "Check failed",
+        err instanceof Error ? err.message : "Unable to check availability."
+      );
+    } finally {
+      setResumeBusy(resume.id, null);
     }
   }
 
@@ -535,10 +717,14 @@ export default function ResumeManager() {
               <ResumeCard
                 key={resume.id}
                 resume={resume}
+                busyAction={busyByResumeId[resume.id] ?? null}
                 onRename={openRenameDialog}
                 onDelete={openDeleteDialog}
                 onSetDefault={handleSetDefault}
                 onDownload={handleDownload}
+                onReupload={triggerReupload}
+                onRegenerate={handleRegenerate}
+                onRetryAvailability={handleRetryAvailability}
               />
             ))}
 
@@ -616,6 +802,68 @@ export default function ResumeManager() {
         </div>
 
       </section>
+
+      {/* Hidden Re-upload Input */}
+      <input
+        ref={reuploadInputRef}
+        type="file"
+        accept=".pdf,application/pdf"
+        className="hidden"
+        onChange={(event) => {
+          void handleReuploadFileSelected(event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
+
+      {/* Responsive PDF Preview Modal */}
+      <AppModal
+        open={Boolean(previewState)}
+        onClose={closePreviewModal}
+        title={previewState?.resume.name ?? "Resume Preview"}
+        subtitle={previewState?.resume.fileName}
+        icon={<FileText size={19} />}
+        maxWidthClass="max-w-4xl"
+      >
+        {previewState && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-slate-500">
+                PDF · {formatFileSize(previewState.resume.fileSize)}
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={previewState.blobUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  <ExternalLink size={14} />
+                  Open in Tab
+                </a>
+                <a
+                  href={previewState.blobUrl}
+                  download={
+                    previewState.resume.fileName ||
+                    `${previewState.resume.name}.pdf`
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-brand-primary px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-secondary"
+                >
+                  <Download size={14} />
+                  Download PDF
+                </a>
+              </div>
+            </div>
+
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+              <iframe
+                src={previewState.blobUrl}
+                title={`Preview of ${previewState.resume.name}`}
+                className="h-[65vh] w-full sm:h-[72vh]"
+              />
+            </div>
+          </div>
+        )}
+      </AppModal>
 
       {/* Rename Modal */}
       <AppModal
