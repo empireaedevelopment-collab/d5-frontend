@@ -3,8 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, CheckCircle2, LayoutTemplate, Loader2 } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Eye,
+  LayoutTemplate,
+  Loader2,
+} from "lucide-react";
 
+import AppModal from "@/components/ui/modal";
 import { ApiError } from "@/lib/api";
 import { notify } from "@/lib/notify";
 import { cvService } from "@/services/cvService";
@@ -73,6 +80,7 @@ export default function CvTemplatesView() {
   const existingCvId = searchParams.get("cvId");
 
   const [selected, setSelected] = useState<CvTemplateKey>("ATS_CLASSIC");
+  const [modalTemplate, setModalTemplate] = useState<CvTemplateKey | null>(null);
   const [applying, setApplying] = useState(false);
 
   async function handleUseTemplate(key: CvTemplateKey) {
@@ -80,7 +88,7 @@ export default function CvTemplatesView() {
       setApplying(true);
       try {
         await cvService.updateCv(existingCvId, { templateKey: key });
-        notify.success("Template updated.");
+        notify.success("Template updated without losing CV content.");
         router.push(`/job-seeker/cvs/${existingCvId}`);
       } catch (err) {
         notify.error(
@@ -100,7 +108,11 @@ export default function CvTemplatesView() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link
-            href={existingCvId ? `/job-seeker/cvs/${existingCvId}` : "/job-seeker/cvs"}
+            href={
+              existingCvId
+                ? `/job-seeker/cvs/${existingCvId}`
+                : "/job-seeker/cvs"
+            }
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#0C0671]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -131,7 +143,7 @@ export default function CvTemplatesView() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="inline-block rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-[11px] font-semibold text-[#0C0671]">
+                    <span className="inline-block rounded-full bg-[#EAF7FD] px-2.5 py-0.5 text-[11px] font-semibold text-[#0C0671]">
                       {tpl.badge}
                     </span>
                     <h2 className="mt-2 text-base font-bold text-[#0C0671]">
@@ -145,9 +157,11 @@ export default function CvTemplatesView() {
                   )}
                 </div>
 
-                <p className="mt-1.5 text-xs text-slate-600">{tpl.description}</p>
+                <p className="mt-1.5 text-xs text-slate-600">
+                  {tpl.description}
+                </p>
                 <p className="mt-2 text-xs font-medium text-slate-700">
-                  Best for: {tpl.bestFor}
+                  Career level: {tpl.bestFor}
                 </p>
 
                 <div className="mt-3 flex flex-wrap gap-1.5">
@@ -161,20 +175,33 @@ export default function CvTemplatesView() {
                   ))}
                 </div>
 
-                <button
-                  type="button"
-                  disabled={applying}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    void handleUseTemplate(tpl.key);
-                  }}
-                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0C0671] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#16108E] disabled:opacity-50"
-                >
-                  {applying && active ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : null}
-                  {existingCvId ? "Apply Template to CV" : "Use This Template"}
-                </button>
+                <div className="mt-4 flex gap-2">
+                  <button
+                    type="button"
+                    disabled={applying}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void handleUseTemplate(tpl.key);
+                    }}
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#0C0671] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#16108E] disabled:opacity-50"
+                  >
+                    {applying && active ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : null}
+                    {existingCvId ? "Apply Template" : "Use This Template"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setModalTemplate(tpl.key);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    Full View
+                  </button>
+                </div>
               </div>
             );
           })}
@@ -182,9 +209,20 @@ export default function CvTemplatesView() {
 
         <div className="lg:col-span-7">
           <div className="rounded-2xl border border-slate-200 bg-[#F6F7FB] p-4 sm:p-6">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Sample Structural Preview ({CV_TEMPLATE_OPTIONS.find((t) => t.key === selected)?.name})
-            </p>
+            <div className="mb-3 flex items-center justify-between">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Realistic A4 Preview (
+                {CV_TEMPLATE_OPTIONS.find((t) => t.key === selected)?.name})
+              </p>
+              <button
+                type="button"
+                onClick={() => setModalTemplate(selected)}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#0C0671] hover:bg-slate-50"
+              >
+                <Eye className="h-3.5 w-3.5" />
+                Enlarge
+              </button>
+            </div>
             <CvA4Preview
               cvData={SAMPLE_PREVIEW_DATA}
               templateKey={selected}
@@ -192,6 +230,40 @@ export default function CvTemplatesView() {
           </div>
         </div>
       </div>
+
+      <AppModal
+        open={Boolean(modalTemplate)}
+        onClose={() => setModalTemplate(null)}
+        title={
+          modalTemplate
+            ? `${CV_TEMPLATE_OPTIONS.find((t) => t.key === modalTemplate)?.name} — Full Preview`
+            : "Template Preview"
+        }
+      >
+        {modalTemplate ? (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-slate-600">
+                {CV_TEMPLATE_OPTIONS.find((t) => t.key === modalTemplate)?.bestFor}
+              </p>
+              <button
+                type="button"
+                disabled={applying}
+                onClick={() => void handleUseTemplate(modalTemplate)}
+                className="rounded-xl bg-[#0C0671] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16108E]"
+              >
+                {existingCvId ? "Apply This Template" : "Start with This Template"}
+              </button>
+            </div>
+            <div className="max-h-[72vh] overflow-y-auto rounded-xl bg-[#F6F7FB] p-3 sm:p-5">
+              <CvA4Preview
+                cvData={SAMPLE_PREVIEW_DATA}
+                templateKey={modalTemplate}
+              />
+            </div>
+          </div>
+        ) : null}
+      </AppModal>
     </div>
   );
 }

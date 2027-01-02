@@ -6,6 +6,8 @@ interface CvA4PreviewProps {
   cvData: CvData;
   templateKey: CvTemplateKey;
   targetRole?: string | null;
+  zoomPercent?: number;
+  thumbnail?: boolean;
 }
 
 function formatLocation(cvData: CvData): string {
@@ -151,6 +153,8 @@ export default function CvA4Preview({
   cvData,
   templateKey,
   targetRole,
+  zoomPercent,
+  thumbnail = false,
 }: CvA4PreviewProps) {
   const location = formatLocation(cvData);
   const contactItems = [
@@ -190,8 +194,53 @@ export default function CvA4Preview({
             renderLanguages(cvData),
           ];
 
+  if (thumbnail) {
+    return (
+      <div className="relative h-44 w-full overflow-hidden rounded-xl border border-slate-200 bg-white select-none">
+        <div
+          className="origin-top-left p-8"
+          style={{
+            width: "760px",
+            transform: "scale(0.36)",
+            transformOrigin: "top left",
+          }}
+        >
+          <header className="mb-4 border-b border-slate-300 pb-2.5">
+            <h1 className="text-xl font-bold tracking-tight text-slate-950">
+              {cvData.contact.fullName || "Your Name"}
+            </h1>
+            {cvData.headline || targetRole ? (
+              <p className="mt-0.5 text-xs font-semibold text-slate-700">
+                {cvData.headline || targetRole}
+              </p>
+            ) : null}
+            {contactItems.length > 0 ? (
+              <p className="mt-1 text-[11px] text-slate-600">
+                {contactItems.join("  |  ")}
+              </p>
+            ) : null}
+          </header>
+          <div>{orderedSections}</div>
+        </div>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white to-transparent" />
+      </div>
+    );
+  }
+
   return (
-    <div className="mx-auto w-full max-w-[794px] rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+    <div
+      className="mx-auto w-full max-w-[794px] origin-top rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-transform duration-150 sm:p-10"
+      style={
+        zoomPercent && zoomPercent !== 100
+          ? {
+              width: "794px",
+              transform: `scale(${zoomPercent / 100})`,
+              marginBottom:
+                zoomPercent > 100 ? `${(zoomPercent - 100) * 6}px` : undefined,
+            }
+          : undefined
+      }
+    >
       {/* Single-column ATS-friendly header */}
       <header className="mb-5 border-b border-slate-300 pb-3">
         <h1 className="text-xl font-bold tracking-tight text-slate-950">
